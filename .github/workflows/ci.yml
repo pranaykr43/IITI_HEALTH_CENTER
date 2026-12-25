@@ -17,7 +17,15 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm run lint
+      - name: Unit tests
+        # The names of failed tests also become notes on the run, readable without the full log.
+        run: |
+          set -o pipefail
+          npm test -- --test-reporter=tap | tee tests.tap || {
+            grep -E '^ *not ok|^ *error: ' tests.tap | head -20 | sed 's/^ */::error::/'
+            exit 1
+          }
       - run: npm run demo
       - name: Check deployment shell scripts
         run: shellcheck -S error deploy/*.sh scripts/*.sh

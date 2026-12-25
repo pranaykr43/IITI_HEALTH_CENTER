@@ -168,18 +168,19 @@ test('failing pages raise their own alarm', async () => {
 
 test('time spent waiting behind somebody else is counted, and files are not pages', async () => {
   const system = createSystem();
-  const agent = await slowDoctorList(system, 300);
-  const server = http.createServer(system.app).listen(0);
+  const server = http.createServer(system.app);
+  // Runs right after the app has seen the request, like another visitor's slow query would.
+  server.on('request', () => { const end = Date.now() + 300; while (Date.now() < end); });
+  server.listen(0);
   cleanups.push(() => server.close());
   await new Promise((resolve) => { server.once('listening', resolve); });
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  await fetch(`${origin}/app.css`).then((response) => response.text());
-  const cookie = (await agent.post('/api/auth/login').send({ email: 'patient@health.local', password: system.config.demoPassword })).headers['set-cookie'][0].split(';')[0];
-  const open = (address) => fetch(origin + address, { headers: { cookie } }).then((response) => response.text());
-  await Promise.all([...Array.from({ length: 6 }, () => open('/api/doctors')), ...Array.from({ length: 6 }, () => open('/login'))]);
-  const quick = await until(() => system.monitor.report().hour.pages.find((page) => page.route === 'GET /login' && page.count === 6));
-  assert.ok(quick.p95Ms > 250, `a quick page behind slow ones took ${quick.p95Ms} ms`);
-  assert.equal(system.monitor.report().hour.pages.some((page) => page.route === 'other'), false);
+  for (const address of ['/app.css', '/login']) {
+    assert.equal((await request(server).get(address)).status, 200);
+  }
+  await until(() => system.monitor.report().hour.requests);
+  const { pages } = system.monitor.report().hour;
+  assert.deepEqual(pages.map((page) => page.route), ['GET /login']);
+  assert.ok(pages[0].p95Ms >= 290, `the page took ${pages[0].p95Ms} ms`);
 });
 
 test('unknown addresses, floods and health checks cannot make the app look healthy', async () => {
