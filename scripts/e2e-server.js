@@ -83,7 +83,25 @@ try {
       '2026-11-08T00:00:00.000Z', '2026-11-08T00:00:00.000Z', 'ECONNRESET', '2026-11-08T00:00:00.000Z')
   `).run();
 
-  server = http.createServer(system.app);
+  // TEMPORARY: serves variants of each page to compare them. Goes away before the merge.
+  const preload = (html) => html.replace(/<link rel="preload"[^>]*>/, '');
+  const version = (html) => html.replace(/\?v=[\w-]+/g, '');
+  const style = (css) => (html) => html.replace('</head>', `<style>${css}</style></head>`);
+  const variants = {
+    'no-preload': preload, 'no-version': version, 'no-preload-no-version': (html) => preload(version(html)),
+    'no-css-animation': style('*,*::before,*::after{animation:none!important;transition:none!important}'),
+    'no-smooth-scroll': style('html{scroll-behavior:auto!important}'), 'no-rule': (html) => html.replace(/<style>@supports[^<]*<\/style>/, ''),
+  };
+  let variant = null;
+  const render = system.app.render;
+  system.app.render = function renderVariant(view, options, done) {
+    return render.call(this, view, options, (error, html) => done(error, html && variant ? variant(html) : html));
+  };
+  server = http.createServer((req, res) => {
+    if (!req.url.startsWith('/__e2e/variant')) return system.app(req, res);
+    variant = variants[new URL(req.url, 'http://e2e.test').searchParams.get('name')] || null;
+    return res.end('ok');
+  });
   server.on('error', (error) => {
     console.error(`E2E server failed: ${error.message}`);
     cleanup();
