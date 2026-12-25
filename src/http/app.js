@@ -20,7 +20,10 @@ const { formatClinicDateTime, clinicDateParts } = require('../domain/clinic-time
 const { createInsightsService } = require('../services/insights-service');
 const { createAuditService } = require('../services/audit-service');
 const { createUnconfiguredPasswordResetAdapter, createResendPasswordResetAdapter } = require('../notifications/password-reset-adapter');
+const { createMonitor } = require('../monitoring/monitor');
+const { createAlarmWebhook } = require('../monitoring/alarm-webhook');
 const { createLabRouter } = require('./lab-routes');
+const { createStatusRouter } = require('./status-routes');
 const { createRouter, wantsJson, safeEqual } = require('./routes');
 
 function createApp(options = {}) {
@@ -47,6 +50,13 @@ function createApp(options = {}) {
   if (config.mfaEncryptionKeyIsDevelopmentDefault && config.nodeEnv === 'development') {
     logger.warn({ component: 'mfa' }, 'MFA_ENCRYPTION_KEY is not set; using the insecure development key');
   }
+  const monitor = createMonitor({
+    db,
+    logger,
+    readQueue: () => appointments.getOutboxMetrics(),
+    notify: createAlarmWebhook({ url: config.alarmWebhookUrl, logger }),
+    ...options.monitoring,
+  });
   const metrics = { requests: 0, errors: 0, appointmentsCreated: 0, startedAt: new Date().toISOString() };
   const app = express();
 
@@ -56,6 +66,7 @@ function createApp(options = {}) {
   app.set('view engine', 'ejs');
   app.locals.appName = 'Health Centre';
   app.locals.labEnabled = config.labEnabled;
+  app.locals.statusPageEnabled = config.statusPageEnabled;
   app.locals.metrics = metrics;
   app.locals.clinicTimeZone = config.clinicTimeZone;
   app.locals.slotMinutes = config.slotMinutes;
@@ -63,6 +74,7 @@ function createApp(options = {}) {
   app.locals.clinicDateParts = (value) => clinicDateParts(value, config.clinicTimeZone);
   app.locals.clinicZoneLabel = config.clinicTimeZone === 'Asia/Kolkata' ? 'IST' : config.clinicTimeZone;
 
+  app.use(monitor.middleware);
   app.use(helmet({
     strictTransportSecurity: config.nodeEnv === 'production' ? undefined : false,
     contentSecurityPolicy: {
@@ -95,6 +107,7 @@ function createApp(options = {}) {
     });
     next();
   });
+  app.use(monitor.countAsPage);
   app.use(rateLimit({
     windowMs: 60_000,
     limit: options.rateLimitLimit ?? 120,
@@ -154,6 +167,7 @@ function createApp(options = {}) {
       '# HELP health_centre_worker_heartbeat_age_seconds Seconds since the notification worker last polled; -1 if never seen.',
       '# TYPE health_centre_worker_heartbeat_age_seconds gauge',
       `health_centre_worker_heartbeat_age_seconds ${heartbeatAgeSeconds}`,
+      ...monitor.prometheusLines(),
     ].join('\n') + '\n');
   });
 
@@ -178,6 +192,7 @@ function createApp(options = {}) {
   }
 
   if (config.labEnabled) app.use(createLabRouter(options.lab));
+  if (config.statusPageEnabled) app.use(createStatusRouter({ monitor, clinicTimeZone: config.clinicTimeZone }));
   app.use(createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, metrics, config: routesConfig, options }));
 
   app.use((req, res) => {
@@ -201,7 +216,7 @@ function createApp(options = {}) {
     return res.status(statusCode).render('error', { title: 'Request failed', error: payload });
   });
 
-  return { app, db, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, logger, close: () => db.close() };
+  return { app, db, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, close: () => { monitor.stop(); db.close(); } };
 }
 
 module.exports = { createApp };

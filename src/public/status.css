@@ -1,0 +1,70 @@
+/* The live status page. Uses the colours from app.css. */
+
+.status{padding-block:48px 0}
+.status h1{font-size:clamp(2.2rem,5vw,3.4rem);letter-spacing:-.04em}
+.status h2{font-size:24px}
+.status [hidden]{display:none!important}
+.status .hero-lede{max-width:62ch;margin-top:12px}
+.status section{margin-top:48px}
+.status .section-note{max-width:75ch;margin:8px 0 16px}
+.status-headline{width:fit-content;margin-bottom:18px;padding:8px 16px;border-radius:999px;font-weight:650}
+.status .tone-ok{background:var(--completed-wash);color:var(--completed)}
+.status .tone-bad{background:var(--rejected-wash);color:var(--rejected)}
+.status .tone-unknown{background:var(--cancelled-wash);color:var(--cancelled)}
+.status-offline{margin-top:12px;color:var(--rejected)}
+.empty-note{margin-top:14px;color:var(--ink-soft)}
+
+.targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 0;padding:0;list-style:none}
+.targets li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:20px 22px;border:1px solid var(--line);border-radius:var(--radius-l);background:var(--surface)}
+.targets li[data-state="alarm"]{border-color:var(--rejected)}
+.targets h3{font-size:18px}
+.targets p{grid-column:1/-1}
+.targets .muted,.incidents .muted{font-size:14px}
+.state{padding:2px 10px;border-radius:999px;font-size:13.5px;font-weight:650;white-space:nowrap}
+
+.charts{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:18px}
+.chart{display:grid;grid-template-rows:1fr auto auto;min-width:0;margin:0}
+.chart figcaption{display:grid;align-content:start;gap:2px;margin-bottom:14px}
+.chart figcaption span{color:var(--ink-soft);font-size:14px}
+.legend{display:flex;align-items:center;gap:6px}
+.chart .key{width:10px;height:10px;border-radius:2px;background:var(--pen)}
+.chart .key-failed{margin-left:10px;background:var(--rejected)}
+.plot{position:relative;height:180px;border-block:1px solid var(--line);cursor:crosshair;touch-action:pan-y}
+.plot svg{display:block;width:100%;height:100%;overflow:visible}
+.plot .top{position:absolute;top:3px;left:0;color:var(--ink-faint);font-size:12.5px;pointer-events:none}
+.plot .line{fill:none;stroke:var(--pen);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.plot .limit{stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.plot .limit-label{position:absolute;left:0;transform:translateY(-100%);padding-bottom:2px;color:var(--ink-soft);font-size:12.5px;pointer-events:none}
+.plot .bar{fill:var(--pen)}
+.plot .bar-failed{fill:var(--rejected);stroke:var(--paper);stroke-width:1;vector-effect:non-scaling-stroke}
+.plot .cursor{position:absolute;inset-block:0;width:1px;background:var(--ink-faint);pointer-events:none}
+.axis{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:6px;color:var(--ink-faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.axis span:nth-child(2){text-align:center}
+.axis span:last-child{text-align:right}
+.chart-tip{position:absolute;z-index:2;max-width:100%;padding:6px 10px;border-radius:var(--radius-s);background:var(--ink);color:var(--paper);font-size:13px;pointer-events:none}
+
+.status summary{width:fit-content;margin-top:14px;color:var(--pen);font-size:14px;font-weight:600;cursor:pointer}
+.status .table-scroll{margin-top:14px;overflow-x:auto}
+.status details .table-scroll{max-height:320px;overflow-y:auto}
+.figures{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.figures th,.figures td{padding:10px 16px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.figures th{color:var(--ink-soft);font-weight:600;white-space:nowrap}
+.figures td:not(:first-child){white-space:nowrap}
+.status .sql{display:inline-block;max-width:74ch;overflow-wrap:anywhere}
+.status section>.table-scroll+.table-scroll{margin-top:28px}
+
+.incidents{display:grid;gap:0;margin:14px 0 0;padding:0;list-style:none}
+.incidents li{padding:16px 0;border-top:1px solid var(--line)}
+.incidents h3{font-size:17px}
+.incidents details p{margin-top:8px;overflow-wrap:anywhere}
+.incidents .sql{display:inline}
+
+@media (max-width:760px){
+  .targets,.charts{grid-template-columns:minmax(0,1fr)}
+  .figures td:first-child{min-width:240px}
+}
+@media (forced-colors:active){
+  .plot .line,.plot .limit{stroke:CanvasText}
+  .plot .bar{fill:CanvasText}
+  .plot .bar-failed{fill:Mark}
+}

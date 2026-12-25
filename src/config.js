@@ -33,6 +33,9 @@ function loadConfig(overrides = {}) {
     clinicTimeZone: overrides.clinicTimeZone ?? env.CLINIC_TIMEZONE ?? 'Asia/Kolkata',
     slotMinutes: Number(overrides.slotMinutes ?? env.APPOINTMENT_SLOT_MINUTES ?? 15),
     labEnabled: overrides.labEnabled ?? parseBoolean(env.LAB_ENABLED, true, 'LAB_ENABLED'),
+    // Shows how the app is doing to everyone, so a real clinic has to choose it.
+    statusPageEnabled: overrides.statusPageEnabled ?? parseBoolean(env.STATUS_PAGE_ENABLED, nodeEnv !== 'production', 'STATUS_PAGE_ENABLED'),
+    alarmWebhookUrl: overrides.alarmWebhookUrl ?? env.ALARM_WEBHOOK_URL ?? null,
     metricsToken: overrides.metricsToken ?? env.METRICS_TOKEN ?? null,
     mfaEncryptionKey: overrides.mfaEncryptionKey ?? env.MFA_ENCRYPTION_KEY ?? null,
     staffMfaRequired: overrides.staffMfaRequired ?? parseBoolean(env.STAFF_MFA_REQUIRED, nodeEnv === 'production', 'STAFF_MFA_REQUIRED'),
@@ -59,6 +62,12 @@ function loadConfig(overrides = {}) {
   if (config.metricsToken === '') config.metricsToken = null;
   if (config.metricsToken !== null && (typeof config.metricsToken !== 'string' || config.metricsToken.length < 32)) {
     throw new Error('METRICS_TOKEN must be at least 32 characters when configured');
+  }
+  if (config.alarmWebhookUrl === '') config.alarmWebhookUrl = null;
+  if (config.alarmWebhookUrl !== null) {
+    let parsed;
+    try { parsed = new URL(config.alarmWebhookUrl); } catch { throw new Error('ALARM_WEBHOOK_URL must be an absolute HTTPS URL'); }
+    if (parsed.protocol !== 'https:') throw new Error('ALARM_WEBHOOK_URL must be an absolute HTTPS URL');
   }
   const testOnlyMemoryDb = overrides.nodeEnv === 'production' && overrides.dbPath === ':memory:' && env.NODE_ENV !== 'production';
   if (nodeEnv === 'production' && !testOnlyMemoryDb) {

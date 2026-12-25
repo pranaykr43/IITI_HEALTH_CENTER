@@ -20,7 +20,8 @@ Password recovery responses do not disclose account existence or wait for provid
 
 - `GET /healthz` confirms the process is responding.
 - `GET /readyz` executes a database probe and returns `503` when the database cannot be used.
-- `GET /metrics` exposes request, 5xx, appointment, and process uptime counters.
+- `GET /metrics` exposes request, 5xx, appointment and uptime counters, answer times by route, query times, memory and active alarms.
+- `GET /status` shows the targets, the last hour and recent alarms. See [monitoring.md](monitoring.md).
 
 ## Recovery
 

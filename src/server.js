@@ -10,6 +10,8 @@ if (config.nodeEnv === 'production' && process.env.SEED_ON_START === 'true') {
 const system = createApp({ config });
 if (process.env.SEED_ON_START === 'true') seedDemoData({ db: system.db, config });
 
+system.monitor.start();
+
 const server = http.createServer(system.app);
 server.headersTimeout = 30_000;
 server.requestTimeout = 60_000;

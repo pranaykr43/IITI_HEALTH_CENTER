@@ -1,0 +1,102 @@
+<div data-headline-text="<%= status.headline.text %>" data-headline-tone="<%= status.headline.state %>" hidden></div>
+
+<section aria-labelledby="targets-title">
+  <h2 id="targets-title">Our targets</h2>
+  <ul class="targets">
+    <% status.targets.forEach((target) => { %>
+      <li data-target="<%= target.id %>" data-state="<%= target.alarm ? 'alarm' : target.state %>">
+        <h3><%= target.name %></h3>
+        <span class="state tone-<%= target.tone %>"><%= target.label %></span>
+        <p><%= target.text %></p>
+        <p class="muted">Target: <%= target.goal.charAt(0).toLowerCase() + target.goal.slice(1) %></p>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<section aria-labelledby="charts-title">
+  <h2 id="charts-title">The last hour</h2>
+  <% if (status.quiet) { %>
+    <p class="empty-note">Nobody visited in the last hour. Open a few pages, and they show up here within 10 seconds.</p>
+  <% } else { %>
+  <div class="charts" data-minutes="<%= JSON.stringify(status.minutes) %>">
+    <figure class="chart" data-chart="speed">
+      <figcaption><strong>Page speed</strong><span>95 of 100 pages were ready within this time. Sign-in and lab checks are left out.</span></figcaption>
+      <div class="plot">
+        <span class="top"><%= status.speed.top %></span>
+        <svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">
+          <line class="limit" x1="0" x2="60" y1="<%= status.speed.limitY %>" y2="<%= status.speed.limitY %>"></line>
+          <path class="line" d="<%= status.speed.line %>"></path>
+        </svg>
+        <span class="limit-label" style="top:<%= status.speed.limitY %>%">Target: <%= status.speed.limit %></span>
+        <span class="cursor" data-cursor hidden></span>
+      </div>
+      <div class="axis"><% status.axis.forEach((label) => { %><span><%= label %></span><% }) %></div>
+    </figure>
+    <figure class="chart" data-chart="visits">
+      <figcaption><strong>Page visits each minute</strong><span class="legend"><span class="key key-good"></span>Answered <span class="key key-failed"></span>Failed</span></figcaption>
+      <div class="plot">
+        <span class="top"><%= status.visits.top %></span>
+        <svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">
+          <% status.visits.bars.forEach((bar) => { %><rect class="bar" x="<%= bar.x + 0.15 %>" width="0.7" y="<%= bar.good %>" height="<%= (100 - bar.good).toFixed(2) %>"></rect><% if (bar.hasFailed) { %><rect class="bar-failed" x="<%= bar.x + 0.15 %>" width="0.7" y="<%= bar.all %>" height="<%= (bar.good - bar.all).toFixed(2) %>"></rect><% } %><% }) %>
+        </svg>
+        <span class="cursor" data-cursor hidden></span>
+      </div>
+      <div class="axis"><% status.axis.forEach((label) => { %><span><%= label %></span><% }) %></div>
+    </figure>
+    <p class="chart-tip" data-tip hidden></p>
+  </div>
+  <details id="numbers">
+    <summary>See the numbers</summary>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Numbers for each minute">
+      <table class="figures"><thead><tr><th scope="col">Time</th><th scope="col">Visits</th><th scope="col">Failed</th><th scope="col">95 of 100 within</th></tr></thead>
+        <tbody><% status.minutes.filter((minute) => minute.visits).reverse().forEach((minute) => { %><tr><td><%= minute.time %></td><td><%= minute.visits %></td><td><%= minute.failed %></td><td><%= minute.speed %></td></tr><% }) %></tbody>
+      </table>
+    </div>
+  </details>
+  <% } %>
+</section>
+
+<% if (!status.quiet) { %>
+<section aria-labelledby="time-title">
+  <h2 id="time-title">Where the time goes</h2>
+  <p class="section-note">The pages and database queries that used the most time in the last hour. A slow query makes every visitor wait, so a page can be slow because of another page’s query.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Pages that used the most time">
+    <table class="figures"><thead><tr><th scope="col">Page</th><th scope="col">Visits</th><th scope="col">Typical</th><th scope="col">95 of 100 within</th><th scope="col">Time in database</th></tr></thead>
+      <tbody><% status.pages.forEach((page) => { %><tr><td><code><%= page.route %></code></td><td><%= page.count %></td><td><%= page.typical %></td><td><%= page.p95 %></td><td><%= page.inDatabase %></td></tr><% }) %></tbody>
+    </table>
+  </div>
+  <% if (status.queries.length) { %>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Database queries that used the most time">
+    <table class="figures"><thead><tr><th scope="col">Database query</th><th scope="col">Runs</th><th scope="col">Typical</th><th scope="col">Slowest</th></tr></thead>
+      <tbody><% status.queries.forEach((query) => { %><tr><td><code class="sql"><%= query.sql %></code></td><td><%= query.count %></td><td><%= query.typical %></td><td><%= query.slowest %></td></tr><% }) %></tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<% } %>
+
+<section aria-labelledby="incidents-title">
+  <h2 id="incidents-title">Recent alarms</h2>
+  <% if (!status.incidents) { %>
+    <p class="empty-note">The list of alarms cannot be read right now.</p>
+  <% } else if (!status.incidents.length) { %>
+    <p class="empty-note">No alarms so far.</p>
+  <% } else { %>
+  <ol class="incidents">
+    <% status.incidents.forEach((incident) => { %>
+      <li>
+        <h3><%= incident.problem %></h3>
+        <p><%= incident.summary %></p>
+        <p class="muted"><%= formatDateTime(incident.raisedAt) %>. <%= incident.lasted %>.</p>
+        <% if (incident.topPage || incident.topQuery) { %>
+        <details id="incident-<%= incident.id %>"><summary>Evidence saved with the alarm</summary>
+          <% if (incident.topPage) { %><p>Most time on a page: <code><%= incident.topPage.route %></code>, <%= incident.topPage.count %> visits, 95 of 100 within <%= incident.pageP95 %>.</p><% } %>
+          <% if (incident.topQuery) { %><p>Most time in the database: <code class="sql"><%= incident.topQuery.sql %></code>, <%= incident.topQuery.count %> runs, <%= incident.queryTotal %> in total, slowest <%= incident.querySlowest %>.</p><% } %>
+        </details>
+        <% } %>
+      </li>
+    <% }) %>
+  </ol>
+  <% } %>
+</section>

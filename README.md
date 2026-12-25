@@ -24,6 +24,10 @@ The bug and the checks run live on a practice copy of the booking code. The AI's
 
 ![The repair lab: the broken clinic on the left, the AI team at work on the right](docs/screenshots/repair-lab.png)
 
+## It watches itself
+
+The [live status page](https://health-center.duckdns.org/status) shows how fast the site is, whether pages fail, and which database queries take the most time. When a target is missed for a while, the app raises an alarm and saves the evidence. [How the monitoring works](docs/monitoring.md).
+
 ## What it does
 
 **Patients**

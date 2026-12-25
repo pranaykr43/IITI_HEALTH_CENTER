@@ -1,0 +1,19 @@
+<%- include('partials/head', { useStatus: true }) %>
+<body class="site">
+<%- include('partials/public-header', { headerLink: { href: '/', label: 'Back to the Health Centre' } }) %>
+<main id="main" class="page-shell status" data-status>
+  <header>
+    <p class="status-headline tone-<%= status.headline.state %>" role="status" data-headline><%= status.headline.text %></p>
+    <h1>Live status</h1>
+    <p class="hero-lede">How this website is doing right now, measured on our server. It checks itself every 10 seconds, and this page updates with it.</p>
+    <p class="status-offline" data-offline hidden>The status could not be refreshed. Trying again.</p>
+  </header>
+  <div data-live><%- include('partials/status-live') %></div>
+  <section aria-labelledby="alarm-title">
+    <h2 id="alarm-title">When the alarm goes off</h2>
+    <p class="section-note">The app looks at the last 2 minutes. If a target is missed in 3 checks in a row, it raises an alarm and saves the slowest pages and database queries as evidence. After about a minute of good checks, the alarm ends. With fewer than 10 visits in 2 minutes, it does not judge speed or errors.</p>
+  </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

@@ -185,6 +185,8 @@ Audit rows are written transactionally for every privileged action, but administ
 
 ### P2-14 No alerting pipeline — Open
 
+**Update (2026-12-25):** the app now measures itself and raises alarms ([monitoring.md](monitoring.md)). A monitor outside the server is still missing.
+
 Metrics and health endpoints exist, but no Prometheus/Grafana/uptime monitor or alert rules are deployed. `docs/production-readiness-checklist.md` lists the thresholds to configure.
 
 ### P2-15 Signed-out visits to role pages returned a 401 page — Fixed
