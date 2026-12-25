@@ -6,6 +6,9 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$APP_DIR"
 grep -q '^NODE_ENV=demo$' .env || { echo 'Refusing to reset: .env is not a showcase (NODE_ENV=demo) deployment.' >&2; exit 1; }
+# Waits for a running update: stopping the app now would look like a broken new version.
+exec 9< "$APP_DIR"
+flock --timeout 3600 9 || { echo 'Skipped: an update is still running.' >&2; exit 1; }
 DOCKER="docker"
 docker info >/dev/null 2>&1 || DOCKER="sudo docker"
 

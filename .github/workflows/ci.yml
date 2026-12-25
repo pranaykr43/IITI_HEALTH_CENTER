@@ -52,6 +52,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  update-and-undo:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [live, trial]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Broken versions are refused or undone
+        run: bash deploy/test-update.sh ${{ matrix.part }}
+        timeout-minutes: 15
+
   arm64-container:
     runs-on: ubuntu-latest
     steps:

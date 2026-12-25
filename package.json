@@ -9,7 +9,7 @@
     "dev": "node --watch src/server.js",
     "seed": "node src/seed.js",
     "test": "node --test",
-    "lint": "eslint src lab test scripts e2e playwright.config.js",
+    "lint": "eslint src lab test scripts deploy e2e playwright.config.js",
     "check": "npm run lint && npm test",
     "demo": "node scripts/demo.js",
     "benchmark": "node scripts/benchmark.js",

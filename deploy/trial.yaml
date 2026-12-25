@@ -1,0 +1,17 @@
+# Used by update.sh on top of compose.yaml: starts the new version next to the live one, on a copy
+# of the newest backup. It is a separate Compose project, so it never touches the live database.
+services:
+  web:
+    image: health-centre:next
+    restart: "no"
+    environment:
+      ALARM_WEBHOOK_URL: ""
+    volumes:
+      - ${BACKUP_HOST_DIR:-/opt/health-centre/backups}:/var/lib/health/backups:ro
+    command:
+      - sh
+      - -ec
+      - |
+        cp "$$(ls -1 /var/lib/health/backups/health-centre-*.sqlite | sort | tail -n 1)" /tmp/before.sqlite
+        cp /tmp/before.sqlite "$$HEALTH_DB_PATH"
+        exec node src/server.js
