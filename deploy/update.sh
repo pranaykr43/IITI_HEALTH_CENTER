@@ -61,7 +61,9 @@ crash_problem() {
   done
 }
 
-new_alarm() { $DOCKER compose exec -T web node - alarms "$since" <<< "$RELEASE_CHECK" 2>/dev/null || true; }
+# The time limits matter: asking a container that is just stopping can wait forever, and a stuck
+# watch would never undo anything.
+new_alarm() { timeout --kill-after=5 20 $DOCKER compose exec -T web node - alarms "$since" <<< "$RELEASE_CHECK" 2>/dev/null || true; }
 
 start_containers() { # sets reason when the app does not come up
   $DOCKER compose up -d --no-build web || { reason='the app could not be started'; return 1; }
@@ -96,7 +98,7 @@ undo() {
   trap '' INT TERM HUP
   local why="$reason" log
   log="releases/$(date -u +%Y%m%dT%H%M%SZ)-${new:0:7}.log"
-  $DOCKER compose logs --no-color --since "$since" web worker > "$log" 2>&1 || true
+  timeout --kill-after=5 30 $DOCKER compose logs --no-color --since "$since" web worker > "$log" 2>&1 || true
   if [[ -z "$can_undo" ]]; then
     say "${new:0:7} is unhealthy: $why. It changed the database, so it was not undone."
     say "A person has to decide: repair it with a newer version, or restore the backup made just before"
@@ -153,7 +155,7 @@ try_new_version() {
     $DOCKER logs --tail 25 "$id" >&2 || true
     refuse "in the trial, $problem"
   fi
-  change="$("${trial[@]}" exec -T web sh -c 'node - database-change /tmp/before.sqlite "$HEALTH_DB_PATH"' <<< "$RELEASE_CHECK")" || refuse 'the database check failed'
+  change="$(timeout --kill-after=5 60 "${trial[@]}" exec -T web sh -c 'node - database-change /tmp/before.sqlite "$HEALTH_DB_PATH"' <<< "$RELEASE_CHECK")" || refuse 'the database check failed'
   if [[ -n "$change" ]]; then
     [[ -n "$allow_database_change" ]] || refuse "it changes the database ($change), so it could not be undone. If that is fine, run again with --allow-database-change"
     say "This version changes the database ($change), so it will not be undone automatically."

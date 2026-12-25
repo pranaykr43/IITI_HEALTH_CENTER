@@ -16,11 +16,14 @@ export GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.test GIT_COMMITTER_NAME=ci
 fail() { echo "::error::$*"; tail -n 8 "$out" 2>/dev/null | sed 's/^/::error::  /'; exit 1; }
 trap 'fail "line $LINENO failed"' ERR
 passed() { echo "::notice::$*"; }
+# If something hangs, say what, instead of waiting for GitHub to stop the job without a word.
+(sleep 540; echo "::error::Still running after 9 minutes: $(ps -eo etimes,args --sort=etimes | grep -E 'docker|curl|update.sh|sleep|node' | grep -v grep | head -n 12 | cut -c1-160 | tr '\n' '|')"; tail -n 6 "$out" | sed 's/^/::error::  /'; kill $$) & watchdog=$!
+trap 'kill "$watchdog" 2>/dev/null || true' EXIT
 
 base() { git -C "$dev" checkout -q "$start" -- . ; }
 release() { git -C "$dev" commit -qam "$1"; git -C "$dev" rev-parse HEAD; }
 live_version() { git -C "$app" rev-parse HEAD; }
-in_web() { docker compose --project-directory "$app" exec -T web "$@"; }
+in_web() { timeout --kill-after=5 20 docker compose --project-directory "$app" exec -T web "$@"; }
 
 update() { # expected exit code, options...
   local expected="$1" code=0
