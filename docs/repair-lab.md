@@ -44,6 +44,6 @@ Node's permission model reduces what a mistake can do. It is not a sandbox again
 
 1. Add it to `lab/breaks.js`, with a check in `lab/checks.js`.
 2. Run `npm test`. It proves that the check catches the bug and passes on the healthy code.
-3. Record the AI team with `record.py` from the bug pipeline project.
+3. Record the AI team with `record.py` from [the AI team's project](https://github.com/pranaykr43/break-the-fix).
 
 `npm test` also applies every recorded repair to today's code. If the booking code changes so much that a recording no longer fits, the test fails and the bug has to be recorded again.

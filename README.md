@@ -20,7 +20,7 @@ Please don't enter real personal or medical information. This is a student proje
 
 [**Open the repair lab**](https://health-center.duckdns.org/lab), choose a bug and break the app. Six AI agents then find the cause, write a test that proves it, fix the code and try to break their own fix. You approve the result.
 
-The bug and the checks run live on a practice copy of the booking code. The AI's work is a recording of a real run, and the page lists every run, including the ones that went wrong. [How the lab works](docs/repair-lab.md).
+The bug and the checks run live on a practice copy of the booking code. The AI's work is a recording of a real run, and the page lists every run, including the ones that went wrong. [How the lab works](docs/repair-lab.md), and [the code of the AI team](https://github.com/pranaykr43/break-the-fix).
 
 ![The repair lab: the broken clinic on the left, the AI team at work on the right](docs/screenshots/repair-lab.png)
 
