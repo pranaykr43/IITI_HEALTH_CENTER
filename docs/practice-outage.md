@@ -14,7 +14,7 @@ There is one outage at a time. Everybody else can watch it live, but only the pe
 
 ## What is real
 
-The code, the database, the slow query, the alarm and both repairs are real, and each dot on the page is a measured visit. The people are invented. The amount of history is chosen so that the slow page takes about a second on the computer it runs on. The alarm follows the rules in [monitoring.md](monitoring.md), five times as fast.
+The code, the database, the slow query, the alarm and both repairs are real, and each dot on the page is a measured visit. The people are invented. The amount of history is chosen so that the slow page takes about a second on the computer it runs on: the clinic measures that when it opens, and again on the real page after the bad release. The alarm follows the rules in [monitoring.md](monitoring.md), five times as fast.
 
 ## How the real website is protected
 

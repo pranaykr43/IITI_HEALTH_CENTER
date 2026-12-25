@@ -68,6 +68,16 @@ test('a bad release rings the alarm, its evidence shows the cause, and the index
   assert.equal(outage.isOn(), false);
 });
 
+test('the alarm rings even when the clinic misjudged the speed of the computer', async () => {
+  // As if the first measurement had been far too high: hardly any history when the release goes live.
+  const outage = createOutage({ clinic: { checkEveryMs: 1_000, windowMs: 14_000, misjudge: 8 } });
+  const token = outage.start();
+  const { until } = follow(outage, token);
+  await until('healthy');
+  outage.act(token, 'release');
+  await until('alarm', 45_000);
+});
+
 test('when nobody answers the alarm, the clinic goes back by itself', async () => {
   const outage = createOutage({ limits: { brokenMs: 3_000 } });
   const token = outage.start();

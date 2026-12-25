@@ -8,7 +8,7 @@ const { parentPort, workerData } = require('node:worker_threads');
 const express = require('express');
 const pino = require('pino');
 
-const { folder, checkEveryMs, windowMs, waiting, slowPageMs, maxHistory } = workerData;
+const { folder, checkEveryMs, windowMs, waiting, slowPageMs, maxHistory, misjudge = 1 } = workerData; // `misjudge` is for the tests
 const from = (state, file) => require(path.join(folder, state, 'src', file));
 const tell = (message) => parentPort.postMessage(message);
 
@@ -50,6 +50,7 @@ const logger = pino({ level: 'info', base: null }, {
 });
 
 let app = null;
+let live = null;
 let services = null;
 const monitor = createMonitor({
   db, logger, readQueue: () => services.appointments.getOutboxMetrics(), sliceMs: checkEveryMs, windowMs, memoryMb: () => 0,
@@ -72,6 +73,7 @@ function release(state) {
   next.use(createRouter({ ...services, metrics: { appointmentsCreated: 0 }, config: services.routesConfig, options: { limits: false } }));
   addErrorPages(next);
   app = next;
+  live = state;
 }
 
 function fill() {
@@ -94,36 +96,50 @@ function fill() {
 
 // Years of history in the audit log. Computers differ a lot in speed, so it adds history until the
 // page of the bad release would take about `slowPageMs` on this one.
-function addHistory() {
+let rows = 0;
+function add(amount) {
   const line = db.prepare("INSERT INTO audit_log (actor_user_id, action, aggregate_type, aggregate_id, metadata_json, created_at) VALUES (1, 'appointment.completed', 'appointment', ?, '{}', ?)");
-  const count = db.prepare('SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?');
-  let rows = 0;
-  const add = (amount) => db.transaction(() => {
+  db.transaction(() => {
     for (let index = 0; index < amount; index += 1) line.run(crypto.randomUUID(), new Date(Date.now() - (rows + index) * 600_000).toISOString());
-    rows += amount;
   })();
+  rows += amount;
+}
+// Returns whether the page was already slow enough.
+function matchHistory(pageMs) {
+  const wanted = Math.min(maxHistory, Math.round(rows * Math.min(4, slowPageMs / Math.max(1, pageMs))));
+  if (wanted < rows * 1.15) return true;
+  add(wanted - rows);
+  return false;
+}
+function addHistory() {
+  const count = db.prepare('SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?');
   const ids = db.prepare("SELECT id FROM appointments WHERE status = 'requested' LIMIT 8").pluck().all();
   add(5_000);
-  for (let round = 0; round < 4; round += 1) {
+  for (let round = 0; round < 6; round += 1) {
     // The quickest of a few tries, because a busy computer makes some of them look slow.
-    const page = Math.min(...ids.map((id) => { const started = performance.now(); count.get(id); return performance.now() - started; })) * waiting;
-    const wanted = Math.min(maxHistory, Math.round(rows * (slowPageMs / Math.max(1, page))));
-    if (wanted < rows * 1.15) break;
-    add(wanted - rows);
+    const page = Math.min(...ids.map((id) => { const started = performance.now(); count.get(id); return performance.now() - started; })) * waiting * misjudge;
+    if (matchHistory(page)) break;
   }
-  return rows;
 }
 
 release('healthy');
 fill();
-const history = addHistory();
+addHistory();
 
 const site = express();
 site.use(monitor.middleware);
 site.use(monitor.countAsPage);
-site.use((req, res, next) => app(req, res, next));
+// The first measurement can be wrong on a busy computer. So while the bad release is live, the desk's
+// real page is measured too. Without this the page could stay just below the alarm's limit.
+site.use((req, res, next) => {
+  if (live === 'broken' && req.get('x-practice-role') === 'admin') {
+    const started = performance.now();
+    res.on('finish', () => matchHistory((performance.now() - started) * 1.15));
+  }
+  app(req, res, next);
+});
 const server = http.createServer(site).listen(0, '127.0.0.1', () => {
-  tell({ type: 'open', port: server.address().port, history });
+  tell({ type: 'open', port: server.address().port, history: rows });
 });
 
 setInterval(async () => {
