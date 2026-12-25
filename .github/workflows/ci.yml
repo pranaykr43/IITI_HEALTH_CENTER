@@ -78,5 +78,30 @@ jobs:
       - name: Showcase seed runs in the image (demo mode)
         run: |
           docker run --rm --platform linux/arm64             -e NODE_ENV=demo -e HEALTH_DB_PATH=/tmp/showcase.sqlite             -e HEALTH_DEMO_PASSWORD=Ci-Showcase-Password-1             -e MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)"             health-centre:ci node scripts/seed-showcase.js
+      - name: The daily backup works for a normal user, and can be restored
+        env:
+          DOCKER_DEFAULT_PLATFORM: linux/arm64
+          BACKUP_HOST_DIR: /tmp/health-backups
+          PUBLIC_HOST: demo.example.test
+          PUBLIC_BASE_URL: https://demo.example.test
+        run: |
+          # The same owner and mode as deploy/install.sh. This user cannot read the folder.
+          sudo mkdir -p "$BACKUP_HOST_DIR"
+          sudo chown 1000:1000 "$BACKUP_HOST_DIR"
+          sudo chmod 700 "$BACKUP_HOST_DIR"
+          if ls "$BACKUP_HOST_DIR" 2>/dev/null; then echo 'The folder should be private' >&2; exit 1; fi
+          echo "MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env
+          docker tag health-centre:ci health-centre:local
+          docker compose up -d --no-build --wait web
+          bash scripts/run-host-backup.sh
+          docker compose exec -T web sh -ec '
+            backup=$(ls /var/lib/health/backups/health-centre-*.sqlite)
+            npm run -s db:backup -- /tmp/practice.sqlite
+            HEALTH_DB_PATH=/tmp/practice.sqlite npm run -s db:restore -- "$backup" --confirm-stopped'
+      - if: always()
+        run: docker compose down -v || true
+        env:
+          PUBLIC_HOST: demo.example.test
+          PUBLIC_BASE_URL: https://demo.example.test
       - if: always()
         run: docker rm -f health-centre-ci || true

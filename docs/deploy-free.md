@@ -119,7 +119,7 @@ Then sign in at `/login/admin`, enrol in two-factor authentication, and copy the
 | Deploy a new version | `bash /opt/health-centre/app/deploy/update.sh`. It takes a verified backup, fast-forwards to `main`, rebuilds, checks `/readyz`, and prints a rollback command if anything fails. |
 | Free uptime alerts | Create a free monitor at [UptimeRobot](https://uptimerobot.com) or [Better Stack](https://betterstack.com/uptime) for `https://your-host/readyz` (5-minute checks). |
 | Metrics (optional) | `curl -H "Authorization: Bearer $(grep ^METRICS_TOKEN= .env \| cut -d= -f2)" https://your-host/metrics` |
-| Off-VM backups | Daily backups land in `/opt/health-centre/backups` on the VM. Copy them off the machine, either with Oracle Object Storage (20 GB free; see [oracle-free-tier-setup.md](oracle-free-tier-setup.md) step 8) or by pulling them to your PC: `scp -i $HOME\Downloads\ssh-key.key ubuntu@YOUR_PUBLIC_IP:/opt/health-centre/backups/*.sqlite .` |
+| Off-VM backups | Daily backups land in `/opt/health-centre/backups` on the VM. Copy them off the machine, either with Oracle Object Storage (20 GB free; see [oracle-free-tier-setup.md](oracle-free-tier-setup.md) step 8) or by pulling them to your PC. The folder is private, so first copy the backups out on the VM: `sudo install -D -o ubuntu -m 600 -t ~/backup-copies /opt/health-centre/backups/$(sudo ls -1 /opt/health-centre/backups \| tail -n 1)`. Then run on your PC: `scp -i $HOME\Downloads\ssh-key.key ubuntu@YOUR_PUBLIC_IP:backup-copies/*.sqlite .` |
 | Restore | Follow [backup-and-restore-production.md](backup-and-restore-production.md). |
 
 ## 8. Put it on your résumé

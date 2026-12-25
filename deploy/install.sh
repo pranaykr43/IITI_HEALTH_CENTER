@@ -107,6 +107,8 @@ fi
 log "Fetching the application into $APP_DIR"
 sudo mkdir -p "$(dirname "$APP_DIR")" /opt/health-centre/backups
 sudo chown "$(id -un)":"$(id -gn)" "$(dirname "$APP_DIR")"
+# The app writes the backups, and it runs as user 1000 ("node") in its container.
+sudo chown 1000:1000 /opt/health-centre/backups
 sudo chmod 700 /opt/health-centre/backups
 if [[ -d "$APP_DIR/.git" ]]; then
   git -C "$APP_DIR" fetch --quiet origin "$BRANCH"
