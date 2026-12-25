@@ -1,0 +1,170 @@
+{
+  "id": "double-booking",
+  "date": "2026-12-25",
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "seconds": 111,
+  "outcome": "merge request ready",
+  "hiddenTests": "passed",
+  "ticket": "CLINIC-7",
+  "title": "Double booking allowed for same doctor and time slot",
+  "problem": "Double booking allowed for same doctor and time slot",
+  "correct": "The database and service must refuse the second booking when the same doctor is already booked for a confirmed or completed visit at that start time.",
+  "test": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('double booking the same doctor at the same time slot is refused', () => {\n  const clinic = createClinic();\n  const visit1 = clinic.request(clinic.patient, 'Cough');\n  const visit2 = clinic.request(clinic.otherPatient, 'Fever');\n\n  clinic.schedule(visit1, '2030-01-07T10:30', clinic.doctor);\n\n  assert.throws(() => {\n    clinic.schedule(visit2, '2030-01-07T10:30', clinic.doctor);\n  });\n});\n",
+  "rules": [
+    "R1"
+  ],
+  "criteria": [
+    "Booking two patients with the same doctor at the same time slot results in a conflict/error on the second booking",
+    "The unique index uq_confirmed_doctor_slot in schema.sql correctly restricts duplicate doctor/time slots for confirmed or completed visits"
+  ],
+  "rootCause": "The unique index `uq_confirmed_doctor_slot` in `src/db/schema.sql` erroneously included `patient_id` in the index columns (`ON appointments(doctor_id, scheduled_for, patient_id)`), which allowed multiple different patients to be booked with the same doctor at the same time slot.",
+  "whatChanged": "Updated `src/db/schema.sql` to remove `patient_id` from the unique index `uq_confirmed_doctor_slot` so that it correctly restricts duplicate doctor/time slots (`ON appointments(doctor_id, scheduled_for)`) for confirmed or completed visits.",
+  "fixRounds": 1,
+  "attacksProven": 0,
+  "watcherScore": 100,
+  "edits": [
+    [
+      "src/db/schema.sql",
+      "CREATE INDEX IF NOT EXISTS idx_appointments_status ON appointments(status, requested_at DESC);\nCREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments(doctor_id, scheduled_for);\nCREATE UNIQUE INDEX IF NOT EXISTS uq_confirmed_doctor_slot\n  ON appointments(doctor_id, scheduled_for, patient_id)\n  WHERE doctor_id IS NOT NULL AND scheduled_for IS NOT NULL AND status IN ('confirmed', 'completed');\n\nCREATE TABLE IF NOT EXISTS idempotency_keys (\n",
+      "CREATE INDEX IF NOT EXISTS idx_appointments_status ON appointments(status, requested_at DESC);\nCREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments(doctor_id, scheduled_for);\nCREATE UNIQUE INDEX IF NOT EXISTS uq_confirmed_doctor_slot\n  ON appointments(doctor_id, scheduled_for)\n  WHERE doctor_id IS NOT NULL AND scheduled_for IS NOT NULL AND status IN ('confirmed', 'completed');\n\nCREATE TABLE IF NOT EXISTS idempotency_keys (\n"
+    ]
+  ],
+  "events": [
+    {
+      "at": 0.0,
+      "who": "code",
+      "what": "new feedback: health-center-double-booking"
+    },
+    {
+      "at": 1.9,
+      "who": "triage",
+      "what": "Double booking allowed for same doctor and time slot"
+    },
+    {
+      "at": 3.1,
+      "who": "reproducer",
+      "what": "list files"
+    },
+    {
+      "at": 4.5,
+      "who": "reproducer",
+      "what": "read lab/clinic.js, src/domain/appointments.js, src/services/appointment-service.js, src/db/schema.sql, test/visits.test.js"
+    },
+    {
+      "at": 7.4,
+      "who": "code",
+      "what": "test FAILS on the current code: problem shown",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('double booking the same doctor at the same time slot is refused', () => {\n  const clinic = createClinic();\n  const visit1 = clinic.request(clinic.patient, 'Cough');\n  const visit2 = clinic.request(clinic.otherPatient, 'Fever');\n\n  clinic.schedule(visit1, '2030-01-07T10:30', clinic.doctor);\n\n  assert.throws(() => {\n    clinic.schedule(visit2, '2030-01-07T10:30', clinic.doctor);\n  });\n});"
+    },
+    {
+      "at": 9.2,
+      "who": "master",
+      "what": "bug: Rule R1 explicitly states that two confirmed or completed visits can never have the same doctor and the same start time, and the database must refuse the second booking. The test failed because the application allowed a double booking for the same doctor and time slot."
+    },
+    {
+      "at": 9.4,
+      "who": "code",
+      "what": "created CLINIC-7"
+    },
+    {
+      "at": 11.8,
+      "who": "fixer",
+      "what": "list files"
+    },
+    {
+      "at": 13.8,
+      "who": "fixer",
+      "what": "read test/reproduction.test.js, src/db/schema.sql, src/services/appointment-service.js, src/domain/appointments.js, src/db/index.js"
+    },
+    {
+      "at": 15.9,
+      "who": "fixer",
+      "what": "read lab/clinic.js"
+    },
+    {
+      "at": 17.9,
+      "who": "fixer",
+      "what": "run tests: failed"
+    },
+    {
+      "at": 19.8,
+      "who": "fixer",
+      "what": "read src/db/schema.sql"
+    },
+    {
+      "at": 21.6,
+      "who": "fixer",
+      "what": "change src/db/schema.sql"
+    },
+    {
+      "at": 23.5,
+      "who": "fixer",
+      "what": "run tests: passed"
+    },
+    {
+      "at": 25.5,
+      "who": "fixer",
+      "what": "round 1 done: The unique index `uq_confirmed_doctor_slot` in `src/db/schema.sql` erroneously included `patient_id` in the index columns (`ON appointments(doctor_id, scheduled_for, patient_id)`), which allowed multiple different patients to be booked with the same doctor at the same time slot."
+    },
+    {
+      "at": 25.8,
+      "who": "code",
+      "what": "all tests pass"
+    },
+    {
+      "at": 27.6,
+      "who": "bar_raiser",
+      "what": "list files"
+    },
+    {
+      "at": 28.4,
+      "who": "bar_raiser",
+      "what": "read src/db/schema.sql, lab/clinic.js, src/services/appointment-service.js, test/visits.test.js"
+    },
+    {
+      "at": 30.0,
+      "who": "bar_raiser",
+      "what": "approved: The fix correctly updates the unique index `uq_confirmed_doctor_slot` in `schema.sql` to apply to `(doctor_id, scheduled_for)` where status is in `('confirmed', 'completed')`, preventing two different patients from being double booked with the same doctor at the same time slot. All business rules and acceptance criteria are fully satisfied."
+    },
+    {
+      "at": 34.4,
+      "who": "code",
+      "what": "gemini-3.5-flash-lite is busy (429), waiting 60 seconds"
+    },
+    {
+      "at": 96.4,
+      "who": "acceptance",
+      "what": "list files"
+    },
+    {
+      "at": 97.5,
+      "who": "acceptance",
+      "what": "read lab/clinic.js, src/db/schema.sql, src/services/appointment-service.js, test/visits.test.js"
+    },
+    {
+      "at": 100.3,
+      "who": "acceptance",
+      "what": "try a test: failed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC1 & AC2: Booking two patients with the same doctor at the same time slot results in a conflict/error on the second booking', () => {\n  const clinic = createClinic();\n  const visit1 = clinic.request(clinic.patient);\n  const visit2 = clinic.request(clinic.otherPatient);\n\n  clinic.schedule(visit1, '2030-01-07T10:30', clinic.doctor);\n  assert.throws(() => {\n    clinic.schedule(visit2, '2030-01-07T10:30', clinic.doctor);\n  }, /ConflictError|already booked/i);\n});\n\ntest('AC2: Unique index uq_confirmed_doctor_slot exists in schema and restricts duplicate doctor/time slots for confirmed or completed visits', () => {\n  const clinic = createClinic();\n  const visit1 = clinic.request(clinic.patient);\n  const visit2 = clinic.request(clinic.otherPatient);\n\n  clinic.schedule(visit1, '2030-01-07T10:00', clinic.doctor);\n  \n  // Try inserting directly or via schedule to test schema constraint / error handling\n  assert.throws(() => {\n    clinic.db.prepare(`\n      INSERT INTO appointments (id, patient_id, doctor_id, status, requested_at, scheduled_for, patient_phone, patient_age, symptoms, days_with_symptoms, version)\n      VALUES ('test-dup', ?, ?, 'confirmed', datetime('now'), ?, '9000000000', 30, 'test', 1, 0)\n    `).run(clinic.otherPatient.id, clinic.doctor.doctorId, visit1.scheduledFor || '2030-01-07T10:00:00.000Z');\n  }, /SQLITE_CONSTRAINT|UNIQUE constraint failed/i);\n});"
+    },
+    {
+      "at": 102.2,
+      "who": "acceptance",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC2: Unique index uq_confirmed_doctor_slot restricts duplicate doctor/time slots for confirmed or completed visits', () => {\n  const clinic = createClinic();\n  const visit1 = clinic.request(clinic.patient);\n  clinic.schedule(visit1, '2030-01-07T10:00', clinic.doctor);\n  const scheduled1 = clinic.appointments.getAppointment(clinic.db, visit1.id);\n\n  assert.throws(() => {\n    clinic.db.prepare(`\n      INSERT INTO appointments (id, patient_id, doctor_id, status, requested_at, scheduled_for, patient_phone, patient_age, symptoms, days_with_symptoms, version)\n      VALUES ('test-dup', ?, ?, 'confirmed', datetime('now'), ?, '9000000000', 30, 'test', 1, 0)\n    `).run(clinic.otherPatient.id, clinic.doctor.doctorId, scheduled1.scheduledFor);\n  }, /SQLITE_CONSTRAINT|UNIQUE constraint failed/i);\n});"
+    },
+    {
+      "at": 106.4,
+      "who": "acceptance",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC1: Booking two patients with same doctor at same time results in conflict/error on second booking', () => {\n  const clinic = createClinic();\n  const v1 = clinic.request(clinic.patient);\n  const v2 = clinic.request(clinic.otherPatient);\n\n  clinic.schedule(v1, '2030-01-07T10:30', clinic.doctor);\n  assert.throws(() => {\n    clinic.schedule(v2, '2030-01-07T10:30', clinic.doctor);\n  }, /ConflictError|already booked/i);\n});\n\ntest('AC2: Unique index uq_confirmed_doctor_slot correctly restricts duplicate doctor/time slots for confirmed or completed visits', () => {\n  const clinic = createClinic();\n  const v1 = clinic.request(clinic.patient);\n  clinic.schedule(v1, '2030-01-07T10:00', clinic.doctor);\n  const scheduled = clinic.appointments.getAppointment(clinic.db, v1.id);\n\n  assert.throws(() => {\n    clinic.db.prepare(`\n      INSERT INTO appointments (id, patient_id, doctor_id, status, requested_at, scheduled_for, patient_phone, patient_age, symptoms, days_with_symptoms, version)\n      VALUES ('test-dup', ?, ?, 'confirmed', datetime('now'), ?, '9000000000', 30, 'test', 1, 0)\n    `).run(clinic.otherPatient.id, clinic.doctor.doctorId, scheduled.scheduledFor);\n  }, /SQLITE_CONSTRAINT|UNIQUE constraint failed/i);\n});"
+    },
+    {
+      "at": 108.7,
+      "who": "acceptance",
+      "what": "every criterion is met"
+    }
+  ]
+}

@@ -9,4 +9,6 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/app.css">
   <script src="/app.js" defer></script>
+  <% if (typeof useLab !== 'undefined' && useLab) { %><link rel="stylesheet" href="/lab.css">
+  <script src="/lab.js" defer></script><% } %>
 </head>

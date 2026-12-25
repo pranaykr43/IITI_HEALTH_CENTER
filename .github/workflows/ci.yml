@@ -65,6 +65,16 @@ jobs:
           done
           docker logs health-centre-ci
           exit 1
+      - name: The repair lab works in the image
+        run: |
+          docker exec health-centre-ci node -e "
+            const check = async (state) => (await fetch('http://127.0.0.1:3000/lab/double-booking/check/' + state)).text();
+            (async () => {
+              const [healthy, broken, repaired] = [await check('healthy'), await check('broken'), await check('repaired')];
+              const ok = healthy.includes('data-ok=\"true\"') && broken.includes('data-ok=\"false\"') && repaired.includes('data-ok=\"true\"');
+              if (!ok) console.error(healthy, broken, repaired);
+              process.exit(ok ? 0 : 1);
+            })();"
       - name: Showcase seed runs in the image (demo mode)
         run: |
           docker run --rm --platform linux/arm64             -e NODE_ENV=demo -e HEALTH_DB_PATH=/tmp/showcase.sqlite             -e HEALTH_DEMO_PASSWORD=Ci-Showcase-Password-1             -e MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)"             health-centre:ci node scripts/seed-showcase.js

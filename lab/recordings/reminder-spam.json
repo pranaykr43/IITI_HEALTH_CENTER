@@ -1,0 +1,160 @@
+{
+  "id": "reminder-spam",
+  "date": "2026-12-25",
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "seconds": 97,
+  "outcome": "merge request ready",
+  "hiddenTests": "passed",
+  "ticket": "CLINIC-9",
+  "title": "Duplicate appointment confirmation messages",
+  "problem": "Duplicate appointment confirmation messages and incorrect delivery status on operations page when notification sending takes several seconds.",
+  "correct": "Each notification is delivered once when sending works, even if sending takes several seconds. While one worker is sending a notification, no other worker may take it.",
+  "test": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('notification is delivered exactly once even when sending takes several seconds', async () => {\n  const clinic = createClinic();\n  clinic.request();\n\n  let deliveryCount = 0;\n  let recordedStatus = null;\n\n  const sentIds = await clinic.sendNotifications({\n    sendingMs: 2_000,\n    rounds: 5,\n    startMs: Date.now() + 1_000,\n  });\n\n  const outbox = clinic.appointments.listOutbox();\n  const event = outbox[outbox.length - 1];\n\n  assert.equal(sentIds.length, 1, 'Exactly one notification event should be sent');\n  assert.equal(event.status, 'delivered', 'Operations page/outbox should indicate the message was delivered');\n});\n",
+  "rules": [
+    "R6"
+  ],
+  "criteria": [
+    "A single notification event is successfully sent and processed once.",
+    "Operations page correctly reflects that the notification was delivered.",
+    "Sending takes several seconds without causing duplicate delivery or incorrect delivery status."
+  ],
+  "rootCause": "In src/services/appointment-service.js, claimOutboxEvent calculated lease_expires_at by dividing leaseMs (milliseconds) by 1,000, effectively making a 30,000 ms lease last only 30 seconds converted to seconds expressed in ISO format (or 30 milliseconds from epoch instead of 30,000 ms). Consequently, the lease expired immediately while notification delivery was still in progress (taking several seconds), allowing other worker rounds to re-claim and re-send the same pending/processing event repeatedly.",
+  "whatChanged": "Fixed the lease expiration calculation in claimOutboxEvent within src/services/appointment-service.js to correctly add leaseMs directly in milliseconds rather than incorrectly dividing by 1,000.",
+  "fixRounds": 1,
+  "attacksProven": 0,
+  "watcherScore": 100,
+  "edits": [
+    [
+      "src/services/appointment-service.js",
+      "      `).get(maxAttempts, now, now);\n      if (!candidate) return null;\n      const claimToken = crypto.randomUUID();\n      const leaseExpiresAt = isoAt(nowMs + leaseMs / 1_000);\n      const updated = db.prepare(`\n        UPDATE outbox_events\n        SET status = 'processing', attempts = attempts + 1,\n",
+      "      `).get(maxAttempts, now, now);\n      if (!candidate) return null;\n      const claimToken = crypto.randomUUID();\n      const leaseExpiresAt = isoAt(nowMs + leaseMs);\n      const updated = db.prepare(`\n        UPDATE outbox_events\n        SET status = 'processing', attempts = attempts + 1,\n"
+    ]
+  ],
+  "events": [
+    {
+      "at": 0.0,
+      "who": "code",
+      "what": "new feedback: health-center-reminder-spam"
+    },
+    {
+      "at": 1.9,
+      "who": "triage",
+      "what": "Duplicate appointment confirmation messages"
+    },
+    {
+      "at": 7.4,
+      "who": "reproducer",
+      "what": "list files"
+    },
+    {
+      "at": 11.4,
+      "who": "reproducer",
+      "what": "read lab/clinic.js, src/services/appointment-service.js, src/notifications/console-adapter.js, src/db/index.js, src/domain/appointments.js, docs/business-rules.md, test/visits.test.js"
+    },
+    {
+      "at": 17.9,
+      "who": "code",
+      "what": "test FAILS on the current code: problem shown",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('notification is delivered exactly once even when sending takes several seconds', async () => {\n  const clinic = createClinic();\n  clinic.request();\n\n  let deliveryCount = 0;\n  let recordedStatus = null;\n\n  const sentIds = await clinic.sendNotifications({\n    sendingMs: 2_000,\n    rounds: 5,\n    startMs: Date.now() + 1_000,\n  });\n\n  const outbox = clinic.appointments.listOutbox();\n  const event = outbox[outbox.length - 1];\n\n  assert.equal(sentIds.length, 1, 'Exactly one notification event should be sent');\n  assert.equal(event.status, 'delivered', 'Operations page/outbox should indicate the message was delivered');\n});"
+    },
+    {
+      "at": 21.9,
+      "who": "master",
+      "what": "bug: According to rule R6, each notification must be delivered once when sending works, and while one worker is sending a notification, no other worker may take it. The test failed because five identical notifications were sent instead of one, violating R6."
+    },
+    {
+      "at": 22.0,
+      "who": "code",
+      "what": "created CLINIC-9"
+    },
+    {
+      "at": 27.0,
+      "who": "fixer",
+      "what": "list files"
+    },
+    {
+      "at": 31.3,
+      "who": "fixer",
+      "what": "read test/reproduction.test.js, src/services/appointment-service.js, src/notifications/console-adapter.js, src/db/index.js, src/db/schema.sql"
+    },
+    {
+      "at": 39.5,
+      "who": "fixer",
+      "what": "run tests: failed"
+    },
+    {
+      "at": 46.3,
+      "who": "fixer",
+      "what": "read lab/clinic.js, test/visits.test.js"
+    },
+    {
+      "at": 48.0,
+      "who": "fixer",
+      "what": "read src/services/appointment-service.js"
+    },
+    {
+      "at": 53.6,
+      "who": "fixer",
+      "what": "change src/services/appointment-service.js"
+    },
+    {
+      "at": 63.4,
+      "who": "fixer",
+      "what": "run tests: passed"
+    },
+    {
+      "at": 70.7,
+      "who": "fixer",
+      "what": "round 1 done: In src/services/appointment-service.js, claimOutboxEvent calculated lease_expires_at by dividing leaseMs (milliseconds) by 1,000, effectively making a 30,000 ms lease last only 30 seconds converted to seconds expressed in ISO format (or 30 milliseconds from epoch instead of 30,000 ms). Consequently, the lease expired immediately while notification delivery was still in progress (taking several seconds), allowing other worker rounds to re-claim and re-send the same pending/processing event repeatedly."
+    },
+    {
+      "at": 70.9,
+      "who": "code",
+      "what": "all tests pass"
+    },
+    {
+      "at": 72.8,
+      "who": "bar_raiser",
+      "what": "list files"
+    },
+    {
+      "at": 74.6,
+      "who": "bar_raiser",
+      "what": "read lab/clinic.js, src/services/appointment-service.js, test/visits.test.js"
+    },
+    {
+      "at": 79.9,
+      "who": "bar_raiser",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('send notification when sending takes several seconds', async () => {\n  const clinic = createClinic();\n  const visit = clinic.request();\n  const sent = await clinic.sendNotifications({ sendingMs: 5_000, rounds: 5 });\n  assert.equal(sent.length, 1);\n  const metrics = clinic.appointments.getOutboxMetrics();\n  assert.equal(metrics.pending, 0);\n  assert.equal(metrics.processing, 0);\n  assert.equal(metrics.failed, 0);\n  assert.equal(metrics.dead, 0);\n});"
+    },
+    {
+      "at": 83.6,
+      "who": "bar_raiser",
+      "what": "approved: The code fix correctly resolves the issue where notification leases expired prematurely when sending took several seconds (due to passing leaseMs in milliseconds to isoAt expecting seconds or incorrect math), ensuring each notification is delivered once and the operations page / outbox metrics correctly reflect delivered status. The test passes successfully and all acceptance criteria and rules are respected."
+    },
+    {
+      "at": 86.9,
+      "who": "acceptance",
+      "what": "list files"
+    },
+    {
+      "at": 88.0,
+      "who": "acceptance",
+      "what": "read lab/clinic.js, src/services/appointment-service.js, test/visits.test.js, test/reproduction.test.js"
+    },
+    {
+      "at": 92.2,
+      "who": "acceptance",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC1, AC2, AC3: single notification event successfully sent and processed once, operations page reflects delivered, sending takes several seconds', async () => {\n  const clinic = createClinic();\n  const appt = clinic.request();\n\n  // Send notifications with a sending time of 5 seconds (several seconds)\n  const sent = await clinic.sendNotifications({\n    sendingMs: 5_000,\n    rounds: 10,\n  });\n\n  assert.equal(sent.length, 1, 'AC1: Single notification event is successfully sent and processed once');\n\n  const outbox = clinic.appointments.listOutbox();\n  const notificationEvent = outbox.find(e => e.eventId === sent[0]);\n  assert.equal(notificationEvent.status, 'delivered', 'AC2: Operations page correctly reflects that the notification was delivered');\n  \n  const recent = clinic.appointments.listRecentNotificationActivity();\n  assert.equal(recent.length, 1);\n  assert.equal(recent[0].status, 'delivered');\n});"
+    },
+    {
+      "at": 95.4,
+      "who": "acceptance",
+      "what": "every criterion is met"
+    }
+  ]
+}

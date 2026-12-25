@@ -1,4 +1,4 @@
 <footer class="site-footer"><div class="site-footer-inner">
   <p><%- include('brand', { brandHref: '/' }) %></p>
-  <p>An independent academic demonstration, not affiliated with or endorsed by IIT Indore. Use fictional information only.</p>
+  <p>An independent academic demonstration, not affiliated with or endorsed by IIT Indore. Use fictional information only.<% if (typeof labEnabled !== 'undefined' && labEnabled) { %> <a href="/lab">See how it repairs itself</a><% } %></p>
 </div></footer>

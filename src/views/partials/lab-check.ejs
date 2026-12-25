@@ -1,0 +1,28 @@
+<div class="check" data-ok="<%= result.ok %>">
+  <p class="check-verdict <%= result.ok ? 'is-ok' : 'is-broken' %>"><strong><%= result.ok ? 'Rule kept' : 'Rule broken' %></strong><span class="muted">Checked live in <%= (result.ms / 1000).toFixed(1) %> s</span></p>
+  <ol class="check-steps">
+    <% result.steps.forEach((step) => { %><li><%= step %></li><% }) %>
+  </ol>
+  <% if (result.messages) { %>
+    <ul class="check-messages" aria-label="Messages on Asha’s phone">
+      <% for (let i = 0; i < result.messages; i += 1) { %><li>We received your request.</li><% } %>
+    </ul>
+  <% } else { %>
+    <div class="check-slips">
+      <% result.slips.forEach((slip) => { %>
+        <div class="slip slip-<%= slip.slip %>">
+          <div class="slip-body">
+            <div class="slip-head">
+              <div><p class="slip-demo-title"><%= slip.patient %></p><p class="slip-ref">With <%= slip.doctor %></p></div>
+              <span class="stamp stamp-<%= slip.slip %> stamp-small"><%= slip.label %></span>
+            </div>
+          </div>
+          <div class="slip-stub">
+            <% if (slip.stub) { %><span class="stub-weekday"><%= slip.stub.weekday %></span><span class="stub-day"><%= slip.stub.day %></span><span class="stub-month"><%= slip.stub.month %></span><span class="stub-time"><%= slip.stub.time %></span>
+            <% } else { %><span class="stub-pending">No time given</span><% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

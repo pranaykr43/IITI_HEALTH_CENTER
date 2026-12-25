@@ -20,6 +20,7 @@ const { formatClinicDateTime, clinicDateParts } = require('../domain/clinic-time
 const { createInsightsService } = require('../services/insights-service');
 const { createAuditService } = require('../services/audit-service');
 const { createUnconfiguredPasswordResetAdapter, createResendPasswordResetAdapter } = require('../notifications/password-reset-adapter');
+const { createLabRouter } = require('./lab-routes');
 const { createRouter, wantsJson, safeEqual } = require('./routes');
 
 function createApp(options = {}) {
@@ -54,6 +55,7 @@ function createApp(options = {}) {
   app.set('views', path.join(__dirname, '..', 'views'));
   app.set('view engine', 'ejs');
   app.locals.appName = 'Health Centre';
+  app.locals.labEnabled = config.labEnabled;
   app.locals.metrics = metrics;
   app.locals.clinicTimeZone = config.clinicTimeZone;
   app.locals.slotMinutes = config.slotMinutes;
@@ -175,6 +177,7 @@ function createApp(options = {}) {
     }
   }
 
+  if (config.labEnabled) app.use(createLabRouter(options.lab));
   app.use(createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, metrics, config: routesConfig, options }));
 
   app.use((req, res) => {

@@ -16,6 +16,14 @@ Please don't enter real personal or medical information. This is a student proje
 
 ![Administrator scheduling desk](docs/screenshots/scheduling-desk.png)
 
+## Break it yourself
+
+[**Open the repair lab**](https://health-center.duckdns.org/lab), choose a bug and break the app. Six AI agents then find the cause, write a test that proves it, fix the code and try to break their own fix. You approve the result.
+
+The bug and the checks run live on a practice copy of the booking code. The AI's work is a recording of a real run, and the page lists every run, including the ones that went wrong. [How the lab works](docs/repair-lab.md).
+
+![The repair lab: the broken clinic on the left, the AI team at work on the right](docs/screenshots/repair-lab.png)
+
 ## What it does
 
 **Patients**
@@ -122,6 +130,7 @@ src/
   views/         EJS pages and partials
   public/        CSS, browser script, fonts
   workers/       notification worker
+lab/             the repair lab: bugs, live checks, recorded AI runs
 test/            unit and integration tests
 e2e/             Playwright browser tests
 deploy/          server install, update and demo-reset scripts
@@ -135,6 +144,8 @@ This started in 2023 as a software engineering course project. That first versio
 
 ## More documentation
 
+- [Repair lab](docs/repair-lab.md)
+- [Business rules](docs/business-rules.md)
 - [Free deployment guide](docs/deploy-free.md)
 - [Configuration reference](docs/production-configuration.md)
 - [Google sign-in setup](docs/google-sign-in.md)

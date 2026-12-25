@@ -1,0 +1,7 @@
+<% diff.forEach(({ file, lines }) => { %>
+<div class="diff">
+  <p class="diff-file"><code><%= file %></code></p>
+  <pre tabindex="0" aria-label="Changed lines in <%= file %>"><% lines.forEach(({ sign, text }) => { %><span class="<%= { '+': 'line-added', '-': 'line-removed' }[sign] || 'line-same' %>"><%= sign %> <%= text %>
+</span><% }) %></pre>
+</div>
+<% }) %>

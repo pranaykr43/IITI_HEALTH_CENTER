@@ -32,6 +32,7 @@ function loadConfig(overrides = {}) {
     demoMode: (overrides.demoMode ?? env.DEMO_MODE ?? 'false') === true || String(overrides.demoMode ?? env.DEMO_MODE ?? 'false').toLowerCase() === 'true',
     clinicTimeZone: overrides.clinicTimeZone ?? env.CLINIC_TIMEZONE ?? 'Asia/Kolkata',
     slotMinutes: Number(overrides.slotMinutes ?? env.APPOINTMENT_SLOT_MINUTES ?? 15),
+    labEnabled: overrides.labEnabled ?? parseBoolean(env.LAB_ENABLED, true, 'LAB_ENABLED'),
     metricsToken: overrides.metricsToken ?? env.METRICS_TOKEN ?? null,
     mfaEncryptionKey: overrides.mfaEncryptionKey ?? env.MFA_ENCRYPTION_KEY ?? null,
     staffMfaRequired: overrides.staffMfaRequired ?? parseBoolean(env.STAFF_MFA_REQUIRED, nodeEnv === 'production', 'STAFF_MFA_REQUIRED'),

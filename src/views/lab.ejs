@@ -1,0 +1,65 @@
+<%- include('partials/head', { useLab: true }) %>
+<body class="site">
+<%- include('partials/public-header', { headerLink: { href: '/', label: 'Back to the Health Centre' } }) %>
+<main id="main" class="page-shell lab">
+  <header class="lab-intro">
+    <h1>Break this clinic. Watch AI repair it.</h1>
+    <p class="hero-lede">Pick a bug. We put it into a practice copy of this website’s real booking code, and a team of six AI agents finds it, fixes it and tries to break the fix. The last word is yours.</p>
+  </header>
+
+  <section aria-labelledby="pick-title">
+    <h2 id="pick-title">Choose what to break</h2>
+    <ul class="break-list">
+      <% cases.forEach((item) => { %>
+        <li class="break-card">
+          <h3><a href="/lab/<%= item.id %>"><%= item.title %></a></h3>
+          <p><%= item.summary %></p>
+          <p class="break-meta"><span class="severity severity-<%= item.severity.toLowerCase() %>"><%= item.severity %></span><span class="muted"><%= item.repaired ? `Repaired in ${Math.max(1, Math.round(item.recording.seconds / 60))} min` : item.recording ? 'The AI needed a human' : 'Not repaired yet' %></span></p>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="lab-honest" aria-labelledby="honest-title">
+    <h2 id="honest-title">What is live and what is recorded</h2>
+    <dl>
+      <div><dt>Live</dt><dd>The break and every check. Each one runs the real booking code on our server when you press the button.</dd></div>
+      <div><dt>Recorded</dt><dd>The AI’s work. It is the log of a real run, played faster. The free AI allows only a few runs a day.</dd></div>
+      <div><dt>Never touched</dt><dd>The real website and its data. Each check gets a new copy with invented people, and the copy is deleted afterwards.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="team-title">
+    <h2 id="team-title">How the team works</h2>
+    <p class="section-note">The agents think. Plain code decides what happens next, so no agent can skip a check.</p>
+    <ol class="team-list">
+      <% team.forEach((agent) => { %><li><strong><%= agent.name %></strong> <%= agent.job %></li><% }) %>
+      <li><strong>You</strong> approve the fix, or nothing changes</li>
+    </ol>
+    <ul class="team-rules">
+      <li><strong>No proof, no block.</strong> The bar raiser can reject a fix only with a test that fails.</li>
+      <li><strong>A watcher keeps score.</strong> A fixer that guesses or edits the wrong files loses points, and is stopped.</li>
+      <li><strong>Hidden tests grade the result.</strong> The agents never see them.</li>
+    </ul>
+  </section>
+
+  <% if (runs.length) { const passed = runs.filter((run) => run.hiddenTests === 'passed').length; %>
+  <section aria-labelledby="runs-title">
+    <h2 id="runs-title">Every run we recorded</h2>
+    <p class="section-note"><%= passed %> of <%= runs.length %> runs ended with a fix that also passed the hidden tests. Runs that went wrong are listed too.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="runs-title">
+      <table class="runs">
+        <thead><tr><th scope="col">Bug</th><th scope="col">Date</th><th scope="col">Result</th><th scope="col">Hidden tests</th><th scope="col">Time</th></tr></thead>
+        <tbody>
+          <% runs.forEach((run) => { %>
+            <tr><td><%= (cases.find((item) => item.id === run.id) || { title: run.id }).title %></td><td><%= run.date %></td><td><%= run.outcome === 'merge request ready' ? 'Fix ready' : run.outcome === 'needs a human' ? 'Asked for a human' : 'Said it is not a bug' %><% if (run.note) { %><small><%= run.note %></small><% } %></td><td><%= { passed: 'Passed', failed: 'Failed' }[run.hiddenTests] || 'Not run' %></td><td><%= Math.floor(run.seconds / 60) %> min <%= run.seconds % 60 %> s</td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <% } %>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

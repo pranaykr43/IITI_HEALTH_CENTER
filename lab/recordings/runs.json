@@ -1,0 +1,63 @@
+[
+  {
+    "id": "stranger-cancels",
+    "date": "2026-12-25",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 125,
+    "outcome": "merge request ready",
+    "hiddenTests": "passed"
+  },
+  {
+    "id": "reminder-spam",
+    "date": "2026-12-25",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 28,
+    "outcome": "not a bug",
+    "hiddenTests": "not run"
+  },
+  {
+    "id": "half-hour-late",
+    "date": "2026-12-25",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 91,
+    "outcome": "merge request ready",
+    "hiddenTests": "failed",
+    "note": "Our mistake: we had hidden a second bug that nobody reported. The AI fixed the reported one. We replaced this exercise."
+  },
+  {
+    "id": "double-booking",
+    "date": "2026-12-25",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 111,
+    "outcome": "merge request ready",
+    "hiddenTests": "passed"
+  },
+  {
+    "id": "half-hour-late",
+    "date": "2026-12-25",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 130,
+    "outcome": "merge request ready",
+    "hiddenTests": "passed"
+  },
+  {
+    "id": "reminder-spam",
+    "date": "2026-12-25",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 97,
+    "outcome": "merge request ready",
+    "hiddenTests": "passed"
+  }
+]

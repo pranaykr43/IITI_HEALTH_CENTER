@@ -1,0 +1,96 @@
+<%- include('partials/head', { useLab: true }) %>
+<% const recording = item.recording; %>
+<body class="site">
+<%- include('partials/public-header', { headerLink: { href: '/lab', label: 'All breaks' } }) %>
+<main id="main" class="page-shell lab" data-lab="<%= item.id %>">
+  <header class="case-intro">
+    <h1><%= item.title %></h1>
+    <p class="hero-lede"><%= item.summary %></p>
+  </header>
+
+  <div class="case-layout">
+    <section class="case-clinic" aria-labelledby="clinic-title">
+      <h2 id="clinic-title">The practice clinic</h2>
+      <p class="clinic-state" data-clinic-state role="status">Healthy code</p>
+      <div data-clinic><noscript><p class="section-note">The live checks need JavaScript. You can still read the whole repair on this page.</p></noscript></div>
+    </section>
+
+    <div class="case-story">
+      <section data-stage="start" aria-labelledby="start-title">
+        <h2 id="start-title" tabindex="-1">Right now it works</h2>
+        <p class="rule-line"><%= item.rule %></p>
+        <p class="section-note">You are looking at a practice copy of this website’s real booking code. We just checked this rule on it. Now put the bug in and see what happens.</p>
+        <button class="button danger" type="button" data-action="break" hidden>Break it</button>
+      </section>
+
+      <section data-stage="alert" aria-labelledby="alert-title">
+        <h2 id="alert-title" tabindex="-1">The complaint</h2>
+        <blockquote class="complaint"><%= item.report %></blockquote>
+        <% if (recording) { %>
+          <p class="section-note">The AI team gets this message, the code and the clinic’s written rules. Nobody tells it what we broke.</p>
+          <button class="button primary" type="button" data-action="repair" hidden>Send in the AI team</button>
+        <% } else { %>
+          <p class="section-note">The AI team has not worked on this one yet.</p>
+        <% } %>
+      </section>
+
+      <% if (recording) { %>
+      <section data-stage="work" aria-labelledby="work-title">
+        <div class="work-head">
+          <h2 id="work-title" tabindex="-1">The team at work</h2>
+          <button class="button secondary small" type="button" data-action="skip" hidden>Skip to the result</button>
+        </div>
+        <p class="section-note">Recorded on <%= recording.date %> with <%= recording.models.join(', ') %>. The real run took <%= Math.floor(recording.seconds / 60) %> min <%= recording.seconds % 60 %> s.</p>
+        <ol class="team" aria-label="The team">
+          <% team.forEach((agent) => { %><li data-agent="<%= agent.id %>"><%= agent.name %></li><% }) %>
+          <li data-agent="you">You</li>
+        </ol>
+        <ol class="timeline" data-timeline tabindex="0" aria-label="What each agent did">
+          <% recording.events.forEach((event) => { %>
+            <li class="event tone-<%= event.tone %>" data-who="<%= event.who %>">
+              <strong><%= event.name %></strong>
+              <div><p><%- include('partials/lab-text', { text: event.text }) %></p>
+              <% if (event.code) { %><details><summary>See the test</summary><pre tabindex="0" aria-label="Test code"><%= event.code %></pre></details><% } %></div>
+            </li>
+          <% }) %>
+        </ol>
+      </section>
+
+      <section data-stage="result" aria-labelledby="result-title">
+        <% if (item.repaired) { %>
+          <h2 id="result-title" tabindex="-1">The fix is waiting for you</h2>
+          <div class="request">
+            <p class="request-id"><%= recording.ticket %>: <%= recording.title %></p>
+            <h3>Why it broke</h3>
+            <p><%- include('partials/lab-text', { text: recording.rootCause }) %></p>
+            <h3>What changed</h3>
+            <%- include('partials/lab-diff', { diff: recording.fixLines }) %>
+            <h3>Proof</h3>
+            <ul class="proof">
+              <li>The new test fails on the broken code and passes with the fix.</li>
+              <li>All other tests still pass.</li>
+              <li><%= recording.attacksProven ? `The bar raiser proved ${recording.attacksProven} mistake${recording.attacksProven === 1 ? '' : 's'} in earlier versions. The final fix solves them.` : 'The bar raiser could not break the fix.' %></li>
+              <li>Hidden tests, which the AI never saw, also pass.</li>
+            </ul>
+            <p class="section-note" data-action="approve-note" hidden>Approve it, and we run the check again on the repaired code.</p>
+            <button class="button primary" type="button" data-action="approve" hidden>Approve the fix</button>
+          </div>
+        <% } else { %>
+          <h2 id="result-title" tabindex="-1">The team needs a human</h2>
+          <p><%= recording.outcome === 'merge request ready' ? 'The AI thought it was done, but its fix failed our hidden tests. That is why a person always has the last word.' : 'The AI stopped without a fix it could prove, and handed the case to a person. It never ships a guess.' %></p>
+        <% } %>
+      </section>
+
+      <section data-stage="done" aria-labelledby="done-title">
+        <h2 id="done-title" tabindex="-1" data-done-title>What we broke</h2>
+        <p class="section-note">This is the change we hid in the code. Compare it with what the AI found.</p>
+        <%- include('partials/lab-diff', { diff: item.brokenLines }) %>
+        <p class="hero-actions"><a class="button primary" href="/lab/<%= next.id %>">Next: <%= next.title %></a><button class="button secondary" type="button" data-action="again" hidden>Play it again</button></p>
+      </section>
+      <% } %>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

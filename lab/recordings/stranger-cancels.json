@@ -1,0 +1,175 @@
+{
+  "id": "stranger-cancels",
+  "date": "2026-12-25",
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "seconds": 125,
+  "outcome": "merge request ready",
+  "hiddenTests": "passed",
+  "ticket": "CLINIC-5",
+  "title": "Unauthorized appointment cancellation",
+  "problem": "Visit with Dr Meera Rao on Monday at 10:30 was cancelled by Rohan Das without authorization",
+  "correct": "A patient can cancel only their own visits (Rule R5), so Rohan Das cannot cancel Asha Verma's visit",
+  "test": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('a patient cannot cancel another patients visit', () => {\n  const clinic = createClinic();\n  const visit = clinic.schedule(clinic.request(clinic.patient), '2030-01-07T10:30');\n  assert.throws(() => {\n    clinic.cancel(visit, clinic.otherPatient);\n  });\n});\n",
+  "rules": [
+    "R5"
+  ],
+  "criteria": [
+    "Rohan Das (another patient) cannot cancel Asha Verma's visit",
+    "Trying to cancel another patient's visit throws an authorization or conflict error"
+  ],
+  "rootCause": "In src/services/appointment-service.js, the `transitionAppointment` function checked whether `actor.role === 'patient'` and `!current.patientId`, but omitted the check verifying whether `current.patientId === actor.id`. Consequently, any authenticated patient actor could transition (cancel) any other patient's appointment.",
+  "whatChanged": "Added a check in `transitionAppointment` within `src/services/appointment-service.js` to ensure that if the actor is a patient, `current.patientId` matches `actor.id`.",
+  "fixRounds": 1,
+  "attacksProven": 0,
+  "watcherScore": 100,
+  "edits": [
+    [
+      "src/services/appointment-service.js",
+      "  const transitionAppointment = db.transaction((actor, appointmentId, nextStatus) => {\n    const current = getAppointment(db, appointmentId);\n    if (!current) throw new NotFoundError('Appointment not found');\n    if (actor.role === 'patient' && !current.patientId) throw new AuthorizationError();\n    if (actor.role === 'doctor' && current.doctorId !== actor.doctorId) throw new AuthorizationError();\n    if (!['admin', 'doctor', 'patient'].includes(actor.role)) throw new AuthorizationError();\n    if (actor.role === 'doctor' && nextStatus !== APPOINTMENT_STATUSES.COMPLETED) throw new AuthorizationError('Doctors can only complete assigned appointments');\n",
+      "  const transitionAppointment = db.transaction((actor, appointmentId, nextStatus) => {\n    const current = getAppointment(db, appointmentId);\n    if (!current) throw new NotFoundError('Appointment not found');\n    if (actor.role === 'patient') {\n      if (!current.patientId || current.patientId !== actor.id) throw new AuthorizationError('Patients can only cancel their own appointments');\n    }\n    if (actor.role === 'doctor' && current.doctorId !== actor.doctorId) throw new AuthorizationError();\n    if (!['admin', 'doctor', 'patient'].includes(actor.role)) throw new AuthorizationError();\n    if (actor.role === 'doctor' && nextStatus !== APPOINTMENT_STATUSES.COMPLETED) throw new AuthorizationError('Doctors can only complete assigned appointments');\n"
+    ]
+  ],
+  "events": [
+    {
+      "at": 0.0,
+      "who": "code",
+      "what": "new feedback: health-center-stranger-cancels"
+    },
+    {
+      "at": 2.1,
+      "who": "triage",
+      "what": "Unauthorized appointment cancellation"
+    },
+    {
+      "at": 3.1,
+      "who": "reproducer",
+      "what": "list files"
+    },
+    {
+      "at": 4.0,
+      "who": "reproducer",
+      "what": "read lab/clinic.js, src/domain/appointments.js, src/services/appointment-service.js, src/db/schema.sql, test/visits.test.js"
+    },
+    {
+      "at": 6.1,
+      "who": "code",
+      "what": "test FAILS on the current code: problem shown",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('a patient cannot cancel another patients visit', () => {\n  const clinic = createClinic();\n  const visit = clinic.schedule(clinic.request(clinic.patient), '2030-01-07T10:30');\n  assert.throws(() => {\n    clinic.cancel(visit, clinic.otherPatient);\n  });\n});"
+    },
+    {
+      "at": 7.4,
+      "who": "master",
+      "what": "bug: Rule R5 explicitly states that a patient can cancel only their own visits. The test failed because the application allowed another patient to cancel the visit, violating R5."
+    },
+    {
+      "at": 7.5,
+      "who": "code",
+      "what": "created CLINIC-5"
+    },
+    {
+      "at": 8.3,
+      "who": "fixer",
+      "what": "list files"
+    },
+    {
+      "at": 9.5,
+      "who": "fixer",
+      "what": "read test/reproduction.test.js, src/services/appointment-service.js, src/domain/appointments.js"
+    },
+    {
+      "at": 11.2,
+      "who": "fixer",
+      "what": "run tests: failed"
+    },
+    {
+      "at": 12.5,
+      "who": "fixer",
+      "what": "read lab/clinic.js, test/visits.test.js"
+    },
+    {
+      "at": 13.9,
+      "who": "fixer",
+      "what": "read src/services/appointment-service.js"
+    },
+    {
+      "at": 16.0,
+      "who": "fixer",
+      "what": "change src/services/appointment-service.js"
+    },
+    {
+      "at": 17.4,
+      "who": "fixer",
+      "what": "run tests: passed"
+    },
+    {
+      "at": 19.3,
+      "who": "fixer",
+      "what": "round 1 done: In src/services/appointment-service.js, the `transitionAppointment` function checked whether `actor.role === 'patient'` and `!current.patientId`, but omitted the check verifying whether `current.patientId === actor.id`. Consequently, any authenticated patient actor could transition (cancel) any other patient's appointment."
+    },
+    {
+      "at": 19.5,
+      "who": "code",
+      "what": "all tests pass"
+    },
+    {
+      "at": 21.2,
+      "who": "bar_raiser",
+      "what": "list files"
+    },
+    {
+      "at": 22.1,
+      "who": "bar_raiser",
+      "what": "read lab/clinic.js, src/services/appointment-service.js, test/visits.test.js"
+    },
+    {
+      "at": 23.6,
+      "who": "bar_raiser",
+      "what": "try a test -> refused: Tests may not require ../errors."
+    },
+    {
+      "at": 25.8,
+      "who": "bar_raiser",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC1 & AC2: Rohan Das cannot cancel Asha Verma visit', () => {\n  const clinic = createClinic();\n  const visit = clinic.request(clinic.patient);\n  clinic.schedule(visit, '2030-01-07T10:30');\n\n  assert.throws(() => {\n    clinic.cancel(visit, clinic.otherPatient);\n  });\n\n  const current = clinic.appointments.getAppointment(clinic.db, visit.id);\n  assert.equal(current.status, 'confirmed');\n});"
+    },
+    {
+      "at": 31.7,
+      "who": "bar_raiser",
+      "what": "approved: The bug fix correctly restricts patients so they can only cancel their own appointments (Rule R5, AC1, AC2). Attempts by another patient to cancel someone else's visit throw an AuthorizationError and leave the appointment status unchanged. I tested this scenario and it passes successfully without breaking any rules."
+    },
+    {
+      "at": 36.0,
+      "who": "code",
+      "what": "gemini-3.5-flash-lite is busy (429), waiting 60 seconds"
+    },
+    {
+      "at": 97.2,
+      "who": "acceptance",
+      "what": "list files"
+    },
+    {
+      "at": 101.8,
+      "who": "acceptance",
+      "what": "read test/visits.test.js, test/reproduction.test.js, lab/clinic.js, src/services/appointment-service.js"
+    },
+    {
+      "at": 107.4,
+      "who": "acceptance",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\nconst { AuthorizationError, ConflictError } = require('../src/errors');\n\ntest('AC1 & AC2: Rohan Das (another patient) cannot cancel Asha Verma\\'s visit and gets authorization error', () => {\n  const clinic = createClinic();\n  const visit = clinic.schedule(clinic.request(clinic.patient), '2030-01-07T10:30');\n  \n  assert.throws(() => {\n    clinic.cancel(visit, clinic.otherPatient);\n  }, (err) => {\n    return err instanceof AuthorizationError || err.name === 'AuthorizationError';\n  });\n\n  // Verify visit is still confirmed and not cancelled\n  const current = clinic.appointments.getAppointment(clinic.db, visit.id);\n  assert.equal(current.status, 'confirmed');\n});"
+    },
+    {
+      "at": 113.8,
+      "who": "acceptance",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\nconst { AuthorizationError } = require('../src/errors');\n\ntest('AC1: Rohan Das cannot cancel Asha Verma\\'s visit', () => {\n  const clinic = createClinic();\n  const visit = clinic.schedule(clinic.request(clinic.patient), '2030-01-07T10:30');\n  assert.throws(() => {\n    clinic.cancel(visit, clinic.otherPatient);\n  });\n});\n\ntest('AC2: Trying to cancel another patient\\'s visit throws an authorization or conflict error', () => {\n  const clinic = createClinic();\n  const visit = clinic.schedule(clinic.request(clinic.patient), '2030-01-07T10:30');\n  assert.throws(() => {\n    clinic.cancel(visit, clinic.otherPatient);\n  }, (err) => {\n    return err instanceof AuthorizationError || err.name === 'AuthorizationError';\n  });\n});"
+    },
+    {
+      "at": 123.5,
+      "who": "acceptance",
+      "what": "every criterion is met"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "id": "half-hour-late",
+  "date": "2026-12-25",
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "seconds": 130,
+  "outcome": "merge request ready",
+  "hiddenTests": "passed",
+  "ticket": "CLINIC-8",
+  "title": "Appointment time mismatch between front desk and patient slip",
+  "problem": "Appointment time mismatch between front desk and patient slip",
+  "correct": "clinic.timeOnSlip(visit) should display the exact wall clock time entered during scheduling",
+  "test": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('appointment time on patient slip matches the time picked by the front desk', () => {\n  const clinic = createClinic();\n  const request = clinic.request();\n  const chosenTime = '2030-01-07T10:30';\n  const visit = clinic.schedule(request, chosenTime);\n  assert.equal(clinic.timeOnSlip(visit), '2030-01-07 10:30');\n});\n",
+  "rules": [
+    "R3"
+  ],
+  "criteria": [
+    "clinic.timeOnSlip(visit) returns the exact time string that was passed to clinic.schedule(visit, time)"
+  ],
+  "rootCause": "In src/domain/clinic-time.js, `clinicDateParts()` calculated wall-clock date parts by adding the time zone offset hours back to `date` and evaluating in UTC instead of simply calling `wallClock(date, timeZone)`, which incorrectly shifted hours by the time zone offset.",
+  "whatChanged": "Updated `clinicDateParts()` in `src/domain/clinic-time.js` to compute wall-clock parts in the target time zone correctly using `wallClock(date, timeZone)`.",
+  "fixRounds": 1,
+  "attacksProven": 0,
+  "watcherScore": 100,
+  "edits": [
+    [
+      "src/domain/clinic-time.js",
+      "  if (!value) return null;\n  const date = new Date(value);\n  if (Number.isNaN(date.getTime())) return null;\n  const hours = Math.round(offsetMs(date, timeZone) / 3_600_000);\n  const clock = wallClock(new Date(date.getTime() + hours * 3_600_000), 'UTC');\n  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n  return {\n    day: clock.day,\n",
+      "  if (!value) return null;\n  const date = new Date(value);\n  if (Number.isNaN(date.getTime())) return null;\n  const clock = wallClock(date, timeZone);\n  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n  return {\n    day: clock.day,\n"
+    ]
+  ],
+  "events": [
+    {
+      "at": 0.0,
+      "who": "code",
+      "what": "new feedback: health-center-half-hour-late"
+    },
+    {
+      "at": 2.3,
+      "who": "triage",
+      "what": "Appointment time mismatch between front desk and patient slip"
+    },
+    {
+      "at": 3.1,
+      "who": "reproducer",
+      "what": "list files"
+    },
+    {
+      "at": 4.1,
+      "who": "reproducer",
+      "what": "read lab/clinic.js, src/services/appointment-service.js, src/domain/clinic-time.js, test/visits.test.js"
+    },
+    {
+      "at": 5.1,
+      "who": "reproducer",
+      "what": "read src/domain/appointments.js, src/db/schema.sql"
+    },
+    {
+      "at": 6.9,
+      "who": "code",
+      "what": "test FAILS on the current code: problem shown",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('appointment time on patient slip matches the time picked by the front desk', () => {\n  const clinic = createClinic();\n  const request = clinic.request();\n  const chosenTime = '2030-01-07T10:30';\n  const visit = clinic.schedule(request, chosenTime);\n  assert.equal(clinic.timeOnSlip(visit), '2030-01-07 10:30');\n});"
+    },
+    {
+      "at": 8.4,
+      "who": "master",
+      "what": "bug: According to rule R3, a time typed by the administrator is clinic time and everyone must see exactly the time that was typed without any unintended offset shifts. The test failed because the patient slip displayed 11:00 instead of the front desk's chosen 10:30 due to incorrect time zone formatting."
+    },
+    {
+      "at": 8.5,
+      "who": "code",
+      "what": "created CLINIC-8"
+    },
+    {
+      "at": 9.6,
+      "who": "fixer",
+      "what": "list files"
+    },
+    {
+      "at": 10.7,
+      "who": "fixer",
+      "what": "read test/reproduction.test.js, lab/clinic.js, src/domain/clinic-time.js, src/services/appointment-service.js"
+    },
+    {
+      "at": 12.2,
+      "who": "fixer",
+      "what": "run tests: failed"
+    },
+    {
+      "at": 14.8,
+      "who": "fixer",
+      "what": "read test/visits.test.js"
+    },
+    {
+      "at": 17.8,
+      "who": "fixer",
+      "what": "change src/domain/clinic-time.js"
+    },
+    {
+      "at": 20.0,
+      "who": "fixer",
+      "what": "run tests: passed"
+    },
+    {
+      "at": 22.4,
+      "who": "fixer",
+      "what": "round 1 done: In src/domain/clinic-time.js, `clinicDateParts()` calculated wall-clock date parts by adding the time zone offset hours back to `date` and evaluating in UTC instead of simply calling `wallClock(date, timeZone)`, which incorrectly shifted hours by the time zone offset."
+    },
+    {
+      "at": 22.6,
+      "who": "code",
+      "what": "all tests pass"
+    },
+    {
+      "at": 24.5,
+      "who": "bar_raiser",
+      "what": "list files"
+    },
+    {
+      "at": 25.8,
+      "who": "bar_raiser",
+      "what": "read lab/clinic.js, src/domain/clinic-time.js, test/visits.test.js"
+    },
+    {
+      "at": 29.9,
+      "who": "code",
+      "what": "gemini-3.5-flash-lite is busy (429), waiting 60 seconds"
+    },
+    {
+      "at": 99.3,
+      "who": "bar_raiser",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC1: clinic.timeOnSlip(visit) returns exact scheduled time', () => {\n  const clinic = createClinic();\n  const visit = clinic.request();\n  clinic.schedule(visit, '2030-01-07T10:30');\n  assert.equal(clinic.timeOnSlip(visit), '2030-01-07 10:30');\n});"
+    },
+    {
+      "at": 102.0,
+      "who": "bar_raiser",
+      "what": "approved: The fix correctly displays the wall-clock time in the configured clinic timezone without offset rounding errors. AC1 is satisfied and all tests pass."
+    },
+    {
+      "at": 104.0,
+      "who": "acceptance",
+      "what": "list files"
+    },
+    {
+      "at": 109.4,
+      "who": "acceptance",
+      "what": "read lab/clinic.js, test/visits.test.js, test/reproduction.test.js"
+    },
+    {
+      "at": 116.7,
+      "who": "acceptance",
+      "what": "try a test: failed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC1: clinic.timeOnSlip(visit) returns the exact time string passed to clinic.schedule(visit, time)', () => {\n  const clinic = createClinic();\n  const request = clinic.request();\n  const times = ['2030-01-07T09:00', '2030-01-07T10:30', '2030-01-07T13:15', '2030-01-07T16:45'];\n  for (const time of times) {\n    const visit = clinic.schedule(request, time);\n    const slipTime = clinic.timeOnSlip(visit);\n    const expected = time.replace('T', ' ');\n    assert.equal(slipTime, expected, `Expected ${expected}, got ${slipTime}`);\n  }\n});"
+    },
+    {
+      "at": 122.8,
+      "who": "acceptance",
+      "what": "try a test: passed",
+      "code": "const test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { createClinic } = require('../lab/clinic');\n\ntest('AC1: clinic.timeOnSlip(visit) returns the exact time string passed to clinic.schedule(visit, time)', () => {\n  const clinic = createClinic();\n  const times = ['2030-01-07T09:00', '2030-01-07T10:30', '2030-01-07T13:15', '2030-01-07T16:45'];\n  for (const time of times) {\n    const request = clinic.request();\n    const visit = clinic.schedule(request, time);\n    const slipTime = clinic.timeOnSlip(visit);\n    const expected = time.replace('T', ' ');\n    assert.equal(slipTime, expected, `Expected ${expected}, got ${slipTime}`);\n  }\n});"
+    },
+    {
+      "at": 128.4,
+      "who": "acceptance",
+      "what": "every criterion is met"
+    }
+  ]
+}
