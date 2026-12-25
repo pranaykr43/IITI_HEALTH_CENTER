@@ -96,7 +96,8 @@ test('desktop, tablet, and mobile layouts fit and support keyboard access', asyn
       scrollWidth: globalThis.document.documentElement.scrollWidth,
     }));
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width);
-    await page.getByLabel('Email address').focus();
+    // The page puts the cursor here itself. Pressing Tab before that would send it back.
+    await expect(page.getByLabel('Email address')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toHaveCount(1);
     await expect(page.locator(':focus')).toHaveAccessibleName(/password/i);
