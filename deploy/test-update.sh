@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests update.sh with real containers and versions that are broken on purpose. For CI only: it
-# starts its own copy of the whole app on ports 80 and 443.
+# starts its own copy of the whole app on port 8443.
 #   CI=true bash deploy/test-update.sh live|trial
 set -euo pipefail
 [[ "${CI:-}" == true ]] || { echo 'This test is for CI only, never for a real server.' >&2; exit 1; }
@@ -54,8 +54,8 @@ git clone -q "$dev" "$app"
 sudo install -d -o 1000 -g 1000 -m 700 "$work/backups"
 chmod 755 "$work"
 cat > "$app/.env" <<ENV
-PUBLIC_HOST=localhost
-PUBLIC_BASE_URL=https://localhost
+PUBLIC_HOST=localhost:8443
+PUBLIC_BASE_URL=https://localhost:8443
 BACKUP_HOST_DIR=$work/backups
 NODE_ENV=demo
 HEALTH_DEMO_PASSWORD=Ci-Showcase-Password-1
@@ -63,16 +63,17 @@ MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
 METRICS_TOKEN=$(openssl rand -hex 16)
 ENV
 cd "$app"
-if ! docker compose up -d --build > "$out" 2>&1; then
-  # Sometimes a port is taken on GitHub's machine. Say by whom, and try once more.
-  echo "::warning::The first start failed: $(tail -n 1 "$out" | cut -c1-300). Port users: $(sudo ss -Hltnp '( sport = :80 or sport = :443 )' | tr -s ' \n' ' ')"
-  sleep 10
-  docker compose up -d > "$out" 2>&1
-fi
+# GitHub's machines sometimes use port 443 themselves.
+cat > compose.override.yaml <<'YAML'
+services:
+  caddy:
+    ports: !override ["8443:8443"]
+YAML
+docker compose up -d --build > "$out" 2>&1
 certificate=/data/caddy/pki/authorities/local/root.crt
 for _ in $(seq 1 30); do docker compose cp "caddy:$certificate" "$work/root.crt" >/dev/null 2>&1 && break; sleep 1; done
 export CURL_CA_BUNDLE="$work/root.crt"
-curl -fsS --retry 10 --retry-all-errors https://localhost/readyz
+curl -fsS --retry 20 --retry-delay 1 --retry-all-errors https://localhost:8443/readyz
 
 if [[ "$part" == live ]]; then
   # --- Slow pages, but only after a while: the trial cannot see it, the alarm can.
@@ -90,7 +91,7 @@ if [[ "$part" == live ]]; then
     sleep 1
   done) & saver=$!
   (while [[ ! -e "$work/stop" ]]; do
-    echo "$(date +%s%3N) $(curl -s -o /dev/null --max-time 5 -w '%{http_code}' https://localhost/healthz)" >> "$work/visits"
+    echo "$(date +%s%3N) $(curl -s -o /dev/null --max-time 5 -w '%{http_code}' https://localhost:8443/healthz)" >> "$work/visits"
     sleep 1 # the app refuses more than 120 requests a minute, and update.sh needs some of them
   done) & visitor=$!
   began=$SECONDS
@@ -120,7 +121,7 @@ if [[ "$part" == live ]]; then
   WATCH_SECONDS=30 update 0
   expect_live "$good"
   expect_history live '^$'
-  curl -fsS https://localhost/status | grep -q 'Live status now' || fail 'the new page should be live'
+  curl -fsS https://localhost:8443/status | grep -q 'Live status now' || fail 'the new page should be live'
   docker image inspect health-centre:previous >/dev/null
   passed 'The repaired version goes live.'
 fi
