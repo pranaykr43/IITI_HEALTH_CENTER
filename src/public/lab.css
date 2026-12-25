@@ -38,6 +38,9 @@
 .runs small{display:block;max-width:44ch;margin-top:4px;color:var(--ink-faint);font-size:13px;white-space:normal}
 .runs th{color:var(--ink-faint);font-weight:600;font-size:13px}
 
+.outage-invite{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px 32px;padding:26px 28px;border-radius:var(--radius-l);background:var(--pen-wash)}
+.outage-invite p{margin-top:6px;color:var(--ink-soft)}
+
 /* One case */
 .case-layout{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:48px;align-items:start;margin-top:36px}
 .rule-line{margin-top:14px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.02em;color:var(--pen)}

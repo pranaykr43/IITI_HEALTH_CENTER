@@ -68,11 +68,11 @@ function addInto(target, source) {
   return target;
 }
 
-function createMeasurements({ now = Date.now } = {}) {
+function createMeasurements({ now = Date.now, sliceMs = SLICE_MS } = {}) {
   let slices = [];
 
   function current() {
-    const at = Math.floor(now() / SLICE_MS) * SLICE_MS;
+    const at = Math.floor(now() / sliceMs) * sliceMs;
     if (slices.at(-1)?.at !== at) {
       slices = slices.filter((slice) => slice.at > at - KEEP_MS);
       slices.push(createSlice(at));
@@ -112,7 +112,7 @@ function createMeasurements({ now = Date.now } = {}) {
   // Everything that happened in the last `ms` milliseconds.
   function last(ms) {
     const from = now() - ms;
-    return slices.filter((slice) => slice.at + SLICE_MS > from).reduce(addInto, createSlice(from));
+    return slices.filter((slice) => slice.at + sliceMs > from).reduce(addInto, createSlice(from));
   }
 
   // One total for each of the last 60 minutes, oldest first. A quiet minute has no times.

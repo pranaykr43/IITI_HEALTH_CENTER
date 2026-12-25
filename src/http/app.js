@@ -15,6 +15,8 @@ const { createServices } = require('./services');
 const { setUpPages, addErrorPages } = require('./pages');
 const { servePublicFiles } = require('./public-files');
 const { createLabRouter } = require('./lab-routes');
+const { createOutageService } = require('../services/outage-service');
+const { createOutageRouter } = require('./outage-routes');
 const { createStatusRouter } = require('./status-routes');
 const { createRouter, safeEqual } = require('./routes');
 
@@ -159,6 +161,11 @@ function createApp(options = {}) {
     }
   }
 
+  // A practice outage has to stop when the real site has trouble of its own.
+  const siteIsWell = () => monitor.targetStates().every((target) => target.state !== 'bad' && !target.alarm);
+  const outage = config.practiceOutage ? createOutageService({ logger, siteIsWell, ...options.outage }) : null;
+  app.locals.outageEnabled = Boolean(outage);
+  if (outage) app.use(createOutageRouter({ outage, config, ...options.outageRoutes }));
   if (config.labEnabled) app.use(createLabRouter(options.lab));
   if (config.statusPageEnabled) app.use(createStatusRouter({ monitor, clinicTimeZone: config.clinicTimeZone }));
   // The front page shows the live checks.
@@ -167,7 +174,7 @@ function createApp(options = {}) {
 
   addErrorPages(app);
 
-  return { app, db, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, demo, close: () => { monitor.stop(); demo?.close(); db.close(); } };
+  return { app, db, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, demo, outage, close: () => { monitor.stop(); demo?.close(); outage?.close(); db.close(); } };
 }
 
 module.exports = { createApp };

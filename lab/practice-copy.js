@@ -29,4 +29,15 @@ function createPracticeCopy(folder, { edits = [], files = {} } = {}) {
   return folder;
 }
 
-module.exports = { ROOT, PARTS, createPracticeCopy };
+// The whole app instead of only the booking code, for the practice outage. This one does not hold
+// up the website while it copies.
+async function createAppCopy(folder, edits = []) {
+  await fs.promises.cp(path.join(ROOT, 'src'), path.join(folder, 'src'), { recursive: true });
+  for (const [file, before, after] of edits) {
+    const target = path.join(folder, file);
+    const text = (await fs.promises.readFile(target, 'utf8')).replace(/\r\n/g, '\n');
+    await fs.promises.writeFile(target, replaceOnce(text, before, after, file));
+  }
+}
+
+module.exports = { ROOT, PARTS, createPracticeCopy, createAppCopy };

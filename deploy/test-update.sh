@@ -121,7 +121,9 @@ if [[ "$part" == live ]]; then
   WATCH_SECONDS=30 update 0
   expect_live "$good"
   expect_history live '^$'
-  curl -fsS https://localhost:8443/status | grep -q 'Live status now' || fail 'the new page should be live'
+  # Read the whole page first: `curl | grep -q` can fail when grep finds the text before curl is done.
+  code="$(curl -s -o "$work/status.html" -w '%{http_code}' https://localhost:8443/status)" || fail "the status page did not answer (curl ended with $?)"
+  grep -q 'Live status now' "$work/status.html" || fail "the new page should be live, but the status page answered $code: $(head -c 200 "$work/status.html" | tr '\n' ' ')"
   docker image inspect health-centre:previous >/dev/null
   passed 'The repaired version goes live.'
 fi

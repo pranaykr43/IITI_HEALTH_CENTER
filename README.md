@@ -18,6 +18,10 @@ The bug and the checks run live on a practice copy of the booking code. The AI's
 
 ![The repair lab: the broken clinic on the left, the AI team at work on the right](docs/screenshots/repair-lab.png)
 
+## Take the on-call shift
+
+In the [practice outage](https://health-center.duckdns.org/lab/outage) you put a slow release on a practice clinic, wait for its alarm, read the evidence, and undo or repair the release. It runs live next to the real site, with limits so that the real site always goes first. [How the practice outage works](docs/practice-outage.md).
+
 ## It watches itself
 
 The [live status page](https://health-center.duckdns.org/status) shows how fast the site is, whether pages fail, and which database queries take the most time. When a target is missed for a while, the app raises an alarm and saves the evidence. [How the monitoring works](docs/monitoring.md).
@@ -128,7 +132,7 @@ src/
   views/         EJS pages and partials
   public/        CSS, browser script, fonts
   workers/       notification worker
-lab/             the repair lab: bugs, live checks, recorded AI runs
+lab/             the repair lab: bugs, live checks, recorded AI runs, the practice outage
 test/            unit and integration tests
 e2e/             Playwright browser tests
 deploy/          server install, update and demo-reset scripts
@@ -143,6 +147,7 @@ This started in 2023 as a software engineering course project. That first versio
 ## More documentation
 
 - [Repair lab](docs/repair-lab.md)
+- [Practice outage](docs/practice-outage.md)
 - [Business rules](docs/business-rules.md)
 - [Free deployment guide](docs/deploy-free.md)
 - [Configuration reference](docs/production-configuration.md)

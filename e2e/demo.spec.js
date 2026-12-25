@@ -2,7 +2,14 @@ const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-const serious = async (page) => (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations.filter((item) => ['critical', 'serious'].includes(item.impact));
+async function serious(page) {
+  // Judge the colours people read, not a message that is still fading in.
+  await page.evaluate(async () => {
+    await Promise.allSettled(globalThis.document.getAnimations()
+      .filter((animation) => animation.timeline === globalThis.document.timeline).map((animation) => animation.finished));
+  });
+  return (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations.filter((item) => ['critical', 'serious'].includes(item.impact));
+}
 
 test('one click opens a private copy, and a visit can be followed through every role', async ({ page }) => {
   await page.goto('/');
