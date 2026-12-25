@@ -43,6 +43,7 @@ The script ends with 0 when the new version is live, 1 when the old version is s
 | Changes the database | Refused, and the live database is untouched |
 | Pages become slow after 25 seconds | Undone by the alarm, and nothing visitors saved is lost |
 | The worker crashes | Undone |
+| The connection drops during the watch | Undone |
 | The undone version again | Refused |
 | Repaired version | Goes live |
 | Accepted database change, but unhealthy | Left for a person |

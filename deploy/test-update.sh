@@ -160,6 +160,21 @@ if [[ "$part" == trial ]]; then
   [[ "$(docker inspect -f '{{.State.Status}}' "$(docker compose ps -q worker)")" == running ]] || fail 'the old worker should run again'
   passed 'A version with a crashing worker is undone.'
 
+  # --- The connection to the server drops while the new version is being watched.
+  base
+  sed -i 's/Live status/Live status now/' "$dev/src/views/status.ejs"
+  release 'a good version, but nobody finishes watching it' >/dev/null
+  bash deploy/update.sh > "$out" 2>&1 & updater=$!
+  for _ in $(seq 1 120); do grep -q 'Watching' "$out" && break; sleep 1; done
+  grep -q 'Watching' "$out" || fail 'the update did not get as far as watching'
+  kill -HUP "$updater"
+  code=0; wait "$updater" || code=$?
+  cat "$out"
+  [[ "$code" == 1 ]] || fail "the interrupted update ended with $code instead of 1"
+  expect_live "$start"
+  expect_history undone 'interrupted'
+  passed 'An interrupted update is undone.'
+
   # --- An accepted database change is never undone automatically.
   git -C "$dev" checkout -q "$risky" -- .
   risky="$(release 'changes the database again')"
