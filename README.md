@@ -108,7 +108,7 @@ The browser tests run against a temporary database and need the Playwright brows
 bash install.sh --host your-name.duckdns.org --mode showcase
 ```
 
-Use `--mode production` for a private setup with no demo accounts. Updates go through `deploy/update.sh`, which backs up the database before pulling the new version.
+Use `--mode production` for a private setup with no demo accounts. Updates go through `deploy/update.sh`. It tries each new version on a copy of the data first, watches it after it goes live, and [puts the old version back by itself](docs/updates.md) if the new one is unhealthy.
 
 ## Useful scripts
 

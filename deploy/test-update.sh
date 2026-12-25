@@ -30,9 +30,15 @@ update() { # expected exit code, options...
   [[ "$code" == "$expected" ]] || fail "update.sh ended with $code instead of $expected"
 }
 expect_live() { [[ "$(live_version)" == "$1" ]] || fail "the wrong version is live"; }
-expect_history() { tail -n 1 "$app/releases/history.jsonl" | tee /dev/stderr | node -e "
-  const line = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-  if (line.result !== '$1' || !new RegExp('$2').test(line.reason)) process.exit(1);" || fail "the history should say: $1, $2"; }
+expect_history() { # result, reason
+  local line
+  line="$(tail -n 1 "$app/releases/history.jsonl")"
+  echo "$line"
+  node -e "
+    const line = JSON.parse(process.argv[1]);
+    if (line.result !== process.argv[2] || !new RegExp(process.argv[3]).test(line.reason)) process.exit(1);" "$line" "$1" "$2" \
+    || fail "expected $1 because of '$2', but the history says: $line"
+}
 
 # --- A server with a healthy version
 mkdir "$dev"

@@ -16,7 +16,7 @@ Check `df -h`, `docker system df`, `du -sh` on the persistent health volume, and
 
 ## Deploy updates
 
-Take and validate a backup first. Fetch the intended approved feature branch/revision, inspect the release diff and dependency audit, build the image, then run `docker compose up -d web worker caddy`. Compose waits for web readiness before starting/restarting worker and Caddy. Watch `docker compose ps`, `/readyz`, worker heartbeat, and logs. Keep the prior source revision and backup available for rollback. Never delete `health_data` or use `docker compose down -v` during updates.
+Run `bash deploy/update.sh`. It backs up, tries the new version, switches over, watches it and undoes it if needed; [updates.md](updates.md) explains each step and the exit codes. If it ends with 2, look at the last line of `releases/history.jsonl`, `docker compose ps` and the logs. Never delete `health_data` or use `docker compose down -v` during updates.
 
 ## Secrets and delivery
 
