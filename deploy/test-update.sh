@@ -60,7 +60,12 @@ MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
 METRICS_TOKEN=$(openssl rand -hex 16)
 ENV
 cd "$app"
-docker compose up -d --build > "$out" 2>&1
+if ! docker compose up -d --build > "$out" 2>&1; then
+  # Sometimes a port is taken on GitHub's machine. Say by whom, and try once more.
+  echo "::warning::The first start failed: $(tail -n 1 "$out" | cut -c1-300). Port users: $(sudo ss -Hltnp '( sport = :80 or sport = :443 )' | tr -s ' \n' ' ')"
+  sleep 10
+  docker compose up -d > "$out" 2>&1
+fi
 certificate=/data/caddy/pki/authorities/local/root.crt
 for _ in $(seq 1 30); do docker compose cp "caddy:$certificate" "$work/root.crt" >/dev/null 2>&1 && break; sleep 1; done
 export CURL_CA_BUNDLE="$work/root.crt"
@@ -83,7 +88,7 @@ if [[ "$part" == live ]]; then
   done) & saver=$!
   (while [[ ! -e "$work/stop" ]]; do
     echo "$(date +%s%3N) $(curl -s -o /dev/null --max-time 5 -w '%{http_code}' https://localhost/healthz)" >> "$work/visits"
-    sleep 0.2
+    sleep 1 # the app refuses more than 120 requests a minute, and update.sh needs some of them
   done) & visitor=$!
   began=$SECONDS
   update 1
