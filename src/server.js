@@ -42,6 +42,7 @@ function shutdown(signal) {
     process.exit(1);
   }, 10_000);
   forceExit.unref();
+  system.outage?.close(); // its live pages would keep the server open
   server.close(() => {
     system.close();
     process.exit(0);

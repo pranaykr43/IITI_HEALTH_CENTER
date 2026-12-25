@@ -20,6 +20,16 @@
     </ul>
   </section>
 
+  <% if (outageEnabled) { %>
+  <section class="outage-invite" aria-labelledby="outage-title">
+    <div>
+      <h2 id="outage-title">Or take the on-call shift</h2>
+      <p>Put a bad release on a practice clinic, wait for its alarm, and bring it back. Everything runs live.</p>
+    </div>
+    <a class="button primary" href="/lab/outage">Start the practice outage</a>
+  </section>
+  <% } %>
+
   <section class="lab-honest" aria-labelledby="honest-title">
     <h2 id="honest-title">What is live and what is recorded</h2>
     <dl>

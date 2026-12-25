@@ -1,0 +1,120 @@
+<%- include('partials/head', { useLab: true, useOutage: true }) %>
+<body class="site">
+<%- include('partials/public-header', { headerLink: { href: '/lab', label: 'Repair lab' } }) %>
+<main id="main" class="page-shell lab outage" data-outage data-on="<%= on %>" data-mine="<%= mine %>" data-phase="closed">
+  <header class="case-intro">
+    <h1>You are on call</h1>
+    <p class="hero-lede">Put a bad release on a practice clinic, wait for its alarm, and bring it back.</p>
+  </header>
+
+  <noscript><p class="section-note">The practice outage is a live view and needs JavaScript. <a href="https://github.com/pranaykr43/IITI_HEALTH_CENTER/blob/main/docs/practice-outage.md">Read how it works</a> instead.</p></noscript>
+
+  <div class="outage-layout">
+    <section class="board" aria-labelledby="board-title">
+      <div class="board-head">
+        <h2 id="board-title">The practice clinic</h2>
+        <p class="board-version" data-version hidden></p>
+      </div>
+      <p class="board-state" data-check role="status">Closed</p>
+      <figure class="waits">
+        <figcaption>How long each visitor waited for a page</figcaption>
+        <div class="waits-plot" data-plot>
+          <canvas data-canvas role="img" aria-label="No visitors yet"></canvas>
+          <p class="waits-empty" data-empty>Every visit becomes a dot here.</p>
+          <p class="chart-tip" data-tip hidden></p>
+        </div>
+        <p class="waits-legend"><span><i class="key-fast"></i>Within half a second</span><span><i class="key-slow"></i>Too slow</span></p>
+      </figure>
+      <div class="queue" data-queue-box>
+        <h3>Waiting right now</h3>
+        <ul data-queue aria-hidden="true"></ul>
+        <p class="queue-nobody" data-nobody>Nobody</p>
+      </div>
+    </section>
+
+    <div class="shift">
+      <section data-stage="closed">
+        <h2 tabindex="-1">Open the practice clinic</h2>
+        <p>It is a second copy of this website with invented patients. It runs next to the real one for a few minutes, and nothing you do there reaches the real one.</p>
+        <button class="button primary" type="button" data-action="start">Open it</button>
+      </section>
+      <section data-stage="opening" hidden>
+        <h2 tabindex="-1">Opening</h2>
+        <p>The clinic fills itself with years of invented visits. This can take half a minute on our small server.</p>
+        <span class="opening-line" aria-hidden="true"></span>
+      </section>
+      <section data-stage="healthy" hidden>
+        <h2 tabindex="-1">Everything works</h2>
+        <p>Now release version 2.1. It shows the desk how often each request was changed. All tests passed, and it was fast on the developer’s computer.</p>
+        <details><summary>See what changed</summary><%- include('partials/lab-diff', { diff: releaseDiff }) %></details>
+        <button class="button danger" type="button" data-action="release" data-mine>Release version 2.1</button>
+      </section>
+      <section data-stage="broken" hidden>
+        <h2 tabindex="-1">Nobody knows yet</h2>
+        <p>Version 2.1 is live. Watch the dots. The alarm looks every two seconds and rings after three bad looks in a row.</p>
+      </section>
+      <section data-stage="alarm" hidden>
+        <h2 tabindex="-1">The alarm is ringing</h2>
+        <p data-evidence="text"></p>
+        <h3>Saved with the alarm</h3>
+        <dl class="evidence">
+          <div><dt>Slowest page</dt><dd data-evidence="page"></dd></div>
+          <div><dt>Slowest query</dt><dd><code class="sql" data-evidence="sql"></code><span data-evidence="count"></span></dd></div>
+          <div><dt>How the database runs it</dt><dd><code data-evidence="plan"></code><span data-evidence="meaning"></span></dd></div>
+        </dl>
+        <h3 data-mine>What will you do?</h3>
+        <div class="choices" data-mine>
+          <div>
+            <button class="button danger" type="button" data-action="undo">Undo the release</button>
+            <p>Safe and quick. The desk loses the new feature.</p>
+          </div>
+          <div>
+            <button class="button primary" type="button" data-action="repair">Release the repair</button>
+            <p>Version 2.2 gives the audit log an index, so the database can jump to the right lines.</p>
+          </div>
+        </div>
+        <details><summary>See the repair</summary><%- include('partials/lab-diff', { diff: repairDiff }) %></details>
+      </section>
+      <section data-stage="recovering" hidden>
+        <h2 tabindex="-1">Pages are fast again</h2>
+        <p data-done></p>
+        <p>The alarm waits until the slow visits are out of its window and six looks in a row were good. That takes about half a minute.</p>
+      </section>
+      <section data-stage="recovered" hidden>
+        <h2 tabindex="-1">The outage is over</h2>
+        <dl class="report">
+          <div><dt>Alarm after</dt><dd data-result="alarmAfter"></dd></div>
+          <div><dt>Acted after</dt><dd data-result="actedAfter"></dd></div>
+          <div><dt>Visits too slow</dt><dd data-result="slow"></dd></div>
+          <div><dt>Longest wait</dt><dd data-result="longest"></dd></div>
+        </dl>
+        <p data-result="lesson"></p>
+        <button class="button primary" type="button" data-action="start" data-again>Run it again</button>
+      </section>
+      <section data-stage="over" hidden>
+        <h2 tabindex="-1">The clinic is closed</h2>
+        <p data-reason></p>
+        <button class="button primary" type="button" data-action="start">Open it again</button>
+      </section>
+      <p class="spectator" data-spectator hidden>Somebody else is on call right now. You are watching their outage live.</p>
+      <p class="outage-problem" data-problem role="alert" hidden></p>
+      <section class="log" aria-labelledby="log-title" data-log-box hidden>
+        <h3 id="log-title">What happened</h3>
+        <ol data-log></ol>
+        <button class="link-button" type="button" data-action="stop" data-mine>Close the clinic</button>
+      </section>
+    </div>
+  </div>
+
+  <section class="lab-honest" aria-labelledby="honest-title">
+    <h2 id="honest-title">What is real here</h2>
+    <dl>
+      <div><dt>Real</dt><dd>The code, the database, the slow query, the alarm and both ways out. The dots are measured, not drawn.</dd></div>
+      <div><dt>Invented</dt><dd>The people. A program opens a page every 0.4 seconds. The alarm follows the same rules as <a href="/status">the one of this website</a>, but five times as fast.</dd></div>
+      <div><dt>Never touched</dt><dd>This website. The practice clinic is a separate program with the lowest priority, and it is closed at once if this website gets slow.</dd></div>
+    </dl>
+  </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

@@ -17,6 +17,8 @@
   <script src="<%= fileUrl('/home.js') %>" defer></script><% } %>
   <% if (typeof useLab !== 'undefined' && useLab) { %><link rel="stylesheet" href="<%= fileUrl('/lab.css') %>">
   <script src="<%= fileUrl('/lab.js') %>" defer></script><% } %>
+  <% if (typeof useOutage !== 'undefined' && useOutage) { %><link rel="stylesheet" href="<%= fileUrl('/outage.css') %>">
+  <script src="<%= fileUrl('/outage.js') %>" defer></script><% } %>
   <% if (typeof useStatus !== 'undefined' && useStatus) { %><link rel="stylesheet" href="<%= fileUrl('/status.css') %>">
   <script src="<%= fileUrl('/status.js') %>" defer></script><% } %>
 </head>

@@ -8,8 +8,9 @@ const { createIncidentStore } = require('./incidents');
 const { timeQueries } = require('./query-timer');
 
 const SLOW_QUERY_MS = 100;
-// Health checks and the status page itself would only water down the numbers.
-const NOT_COUNTED = /^\/(healthz|readyz|metrics|status|__e2e)(\/|$)/;
+// Health checks and the status page itself would only water down the numbers. The live view of a
+// practice outage stays open for minutes on purpose.
+const NOT_COUNTED = /^\/(healthz|readyz|metrics|status|__e2e|lab\/outage\/live)(\/|$)/;
 const OTHER = 'other';
 
 const round = (value) => (value === null ? null : Math.round(value * 10) / 10);
@@ -18,8 +19,8 @@ function slowest(map, limit, describe) {
   return [...map].map(([name, value]) => describe(name, value)).sort((a, b) => b.totalMs - a.totalMs).slice(0, limit);
 }
 
-function createMonitor({ db, logger, readQueue, notify = async () => false, now = Date.now, memoryMb = () => process.memoryUsage().rss / 1024 / 1024 }) {
-  const measurements = createMeasurements({ now });
+function createMonitor({ db, logger, readQueue, notify = async () => false, now = Date.now, memoryMb = () => process.memoryUsage().rss / 1024 / 1024, sliceMs = SLICE_MS, windowMs = WINDOW_MS }) {
+  const measurements = createMeasurements({ now, sliceMs });
   const incidents = createIncidentStore(db);
   const requestContext = new AsyncLocalStorage();
   const stall = monitorEventLoopDelay({ resolution: 20 });
@@ -35,7 +36,7 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
 
   // A slow query can run thousands of times. One line per query every ten seconds is enough.
   function logSometimes(key, write) {
-    if (now() - (lastLogged.get(key) ?? -Infinity) < SLICE_MS) return;
+    if (now() - (lastLogged.get(key) ?? -Infinity) < sliceMs) return;
     if (lastLogged.size > 500) lastLogged.clear();
     lastLogged.set(key, now());
     write();
@@ -113,7 +114,7 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
   // What somebody needs to start looking for the cause.
   function collectEvidence(window, queue) {
     return {
-      seconds: WINDOW_MS / 1000, appStartedAt: startedAt, requests: window.requests, slow: window.slow, failed: window.failed, p95Ms: round(percentile(window.pages, 0.95)),
+      seconds: windowMs / 1000, appStartedAt: startedAt, requests: window.requests, slow: window.slow, failed: window.failed, p95Ms: round(percentile(window.pages, 0.95)),
       memoryMb: round(window.memoryMb), longestStallMs: round(window.stallMs), queue, ...busiest(window, 5),
     };
   }
@@ -144,7 +145,7 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
     const stallMs = stall.max / 1e6;
     stall.reset();
     measurements.setGauges({ memoryMb: memoryMb(), stallMs: Number.isFinite(stallMs) ? stallMs : 0 });
-    const window = measurements.last(WINDOW_MS);
+    const window = measurements.last(windowMs);
     const queue = readQueueSafely();
     for (const target of TARGETS) {
       const result = target.judge({ requests: window, queue, memoryMb: window.memoryMb });
@@ -167,7 +168,7 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
     if (timer) return;
     stall.enable();
     checkSafely();
-    timer = setInterval(checkSafely, SLICE_MS);
+    timer = setInterval(checkSafely, sliceMs);
     timer.unref();
   }
 
