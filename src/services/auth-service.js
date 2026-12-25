@@ -42,7 +42,7 @@ function createAuthService(db, config) {
   }
 
   function createUser({ email, name, role, password, googleSubject = null }) {
-    const passwordHash = bcrypt.hashSync(password, 12);
+    const passwordHash = bcrypt.hashSync(password, config.passwordCost ?? 12);
     try {
       const result = db.prepare(`
         INSERT INTO users (email, name, role, password_hash, created_at, google_subject) VALUES (?, ?, ?, ?, ?, ?)

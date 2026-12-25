@@ -21,6 +21,8 @@ function howLong(from, to) {
   return seconds < 3600 ? `${Math.floor(seconds / 60)} min ${seconds % 60} s` : `${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min`;
 }
 
+const describeTargets = (targets) => targets.map((target) => ({ ...target, label: target.alarm ? 'Alarm' : LABELS[target.state], tone: target.alarm ? 'bad' : target.state }));
+
 function present(report, clinicTimeZone) {
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone: clinicTimeZone, hour: '2-digit', minute: '2-digit' });
   const alarms = report.targets.filter((target) => target.alarm);
@@ -45,7 +47,7 @@ function present(report, clinicTimeZone) {
 
   return {
     headline,
-    targets: report.targets.map((target) => ({ ...target, label: target.alarm ? 'Alarm' : LABELS[target.state], tone: target.alarm ? 'bad' : target.state })),
+    targets: describeTargets(report.targets),
     quiet: report.hour.requests === 0,
     speed: { line, top: duration(speedTop), limitY: height(PAGE_LIMIT_MS, speedTop), limit: duration(PAGE_LIMIT_MS) },
     visits: {
@@ -70,4 +72,4 @@ function present(report, clinicTimeZone) {
   };
 }
 
-module.exports = { present, duration, roundUp, howLong };
+module.exports = { present, describeTargets, duration, roundUp, howLong };

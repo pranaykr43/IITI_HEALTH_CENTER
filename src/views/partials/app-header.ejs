@@ -14,11 +14,13 @@
       { href: '/admin/audit', label: 'Audit log', key: 'audit' },
     ],
   };
-  const items = (navByRole[currentUser.role] || []).concat([{ href: '/account/security', label: 'Security', key: 'security' }]);
+  const inDemo = typeof demo !== 'undefined' && Boolean(demo);
+  const items = (navByRole[currentUser.role] || []).concat(inDemo ? [] : [{ href: '/account/security', label: 'Security', key: 'security' }]);
   const current = typeof activeNav !== 'undefined' ? activeNav : '';
   const roleName = { patient: 'Patient', doctor: 'Doctor', admin: 'Administrator' }[currentUser.role];
 %>
 <a class="skip-link" href="#main">Skip to content</a>
+<% if (inDemo) { %><%- include('demo-bar') %><% } %>
 <header class="app-header">
   <div class="app-header-inner">
     <%- include('brand', { brandHref: '/dashboard' }) %>
@@ -27,10 +29,10 @@
     </nav>
     <div class="account-menu">
       <span class="user-chip"><span class="user-name"><%= currentUser.name %></span><span class="user-role"><%= roleName %></span></span>
-      <form method="post" action="/auth/logout">
+      <% if (!inDemo) { %><form method="post" action="/auth/logout">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <button class="link-button" type="submit">Sign out</button>
-      </form>
+      </form><% } %>
     </div>
   </div>
 </header>

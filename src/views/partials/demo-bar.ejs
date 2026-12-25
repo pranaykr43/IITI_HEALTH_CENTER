@@ -1,0 +1,18 @@
+<% const step = demo.step; %>
+<section class="demo-bar" aria-label="Demo">
+  <div class="demo-bar-inner">
+    <form class="demo-roles" method="post" action="/demo/role" aria-label="Switch role">
+      <% demo.roles.forEach((role) => { %><button type="submit" name="role" value="<%= role.id %>" aria-pressed="<%= role.current %>"<% if (role.next) { %> class="is-next"<% } %>><%= role.label %></button><% }) %>
+    </form>
+    <p class="demo-step"><span class="demo-count">Step <%= step.number %> of <%= step.of %></span> <%= step.mine ? step.text : step.number === 1 ? 'Start as the patient and ask for a visit.' : `Now it is the ${step.roleLabel.toLowerCase()}'s turn.` %></p>
+    <div class="demo-actions">
+      <% if (step.mine) { %>
+        <a class="demo-go" href="<%= step.href %>"><%= step.button %></a>
+      <% } else { %>
+        <form method="post" action="/demo/role"><button class="demo-go" type="submit" name="role" value="<%= step.role %>">Continue as <%= step.roleLabel.toLowerCase() %></button></form>
+      <% } %>
+      <form method="post" action="/demo/leave"><button class="demo-leave" type="submit">Leave demo</button></form>
+    </div>
+  </div>
+  <p class="demo-note">This is your own private copy with invented patients. It is deleted in <%= demo.minutesLeft %> minute<%= demo.minutesLeft === 1 ? '' : 's' %>.<% if (step.finished) { %> That was the whole trip: <a href="/appointments/new">ask for another visit</a><% if (labEnabled) { %> or <a href="/lab">watch this site get repaired</a><% } %>.<% } %></p>
+</section>

@@ -1,0 +1,200 @@
+/* The front page: ink, paper and one slip. Everything moves because the visit moves. */
+.home .site-header{background:var(--ink-blue);border-color:transparent}
+.home .site-header .brand,.home .site-header .brand:hover{color:#fff;--brand-cut:var(--ink-blue)}
+.home .site-header .brand-mark{color:#fff}
+.home .site-nav a{color:var(--on-ink-soft)}
+.home .site-nav a:hover{color:#fff}
+.home .site-nav .nav-action{border-color:rgb(255 255 255 / .45);color:#fff}
+.home .site-nav .nav-action:hover{border-color:#fff;color:#fff}
+.home .site-header :focus-visible,.hero :focus-visible{outline-color:#ffc56b}
+.home main{overflow-x:clip}
+.home h2{font-size:clamp(2rem,4.2vw,3.1rem);letter-spacing:-.035em;line-height:1.06}
+
+/* Hero: a sheet of ink with a torn lower edge */
+.hero{--hole:11px;display:block;position:relative;padding-block:0;background:var(--ink-blue);color:#fff}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--hole) * -1);height:calc(var(--hole) * 2);background:radial-gradient(circle at 50% 50%,var(--paper) calc(var(--hole) - .5px),transparent var(--hole)) center/calc(var(--hole) * 3.2) 100% repeat-x}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:34px 56px;align-items:center;padding-block:44px 62px}
+.hero h1{max-width:none;font-size:clamp(2.9rem,6.6vw,5.6rem);letter-spacing:-.05em;line-height:.98}
+.hero .hero-lede{max-width:44ch;margin-top:20px;color:var(--on-ink-soft);font-size:18.5px}
+.hero .toast{color:var(--rejected)}
+.hero-actions{margin-top:0}
+.button.on-ink{background:#fff;color:var(--ink-blue)}
+.button.on-ink-quiet{border-color:rgb(255 255 255 / .5);color:#fff}
+
+.hero-stage{perspective:1100px}
+.hero-slip.slip{width:min(100%,480px);border:0;color:var(--ink);margin-inline:auto;transform:rotate(-3deg) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));box-shadow:0 40px 60px -30px rgb(4 12 40 / .75);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.hero-slip .slip-stub::before,.hero-slip .slip-stub::after{background:var(--ink-blue);border-color:var(--ink-blue)}
+.slip-title{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
+
+/* Tickets */
+.hero-try{grid-column:1/-1;scroll-margin-top:20px}
+.home .try-title{margin-bottom:14px;font-size:21px;letter-spacing:-.02em}
+.tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 74px;min-height:92px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;filter:drop-shadow(0 12px 16px rgb(4 12 40 / .35))}
+.ticket-main,.ticket-stub{background:var(--surface);transition:transform .32s cubic-bezier(.3,1.5,.5,1)}
+.ticket-main{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px 0 0 12px;-webkit-mask:radial-gradient(circle 8px at 100% 0,transparent 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 100% 100%,transparent 96%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 8px at 100% 0,transparent 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 100% 100%,transparent 96%,#000) bottom/100% 51% no-repeat}
+.ticket-stub{display:grid;place-items:center;border-left:2px dashed var(--line-strong);border-radius:0 12px 12px 0;color:var(--pen);font-family:var(--display);font-weight:700;font-size:18px;transform-origin:0 100%;-webkit-mask:radial-gradient(circle 8px at 0 0,transparent 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 0 100%,transparent 96%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 8px at 0 0,transparent 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 0 100%,transparent 96%,#000) bottom/100% 51% no-repeat}
+.ticket svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--pen);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ticket-role{display:block;font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;line-height:1.2}
+.ticket-does{display:block;margin-top:2px;color:var(--ink-soft);font-size:14.5px;line-height:1.3}
+.ticket:hover .ticket-stub,.ticket:focus-visible .ticket-stub{transform:translateX(5px) rotate(5deg)}
+.ticket:hover .ticket-main,.ticket:focus-visible .ticket-main{transform:translateX(-2px)}
+.ticket.is-torn .ticket-stub{transform:translate(26px,14px) rotate(17deg)}
+.try-note{margin-top:14px;color:var(--on-ink-soft);font-size:14.5px}
+
+/* One visit, start to finish. It starts to move once the slip is on the screen (.is-live). */
+.journey{padding-top:96px;scroll-margin-top:0}
+.journey-grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:72px;margin-top:20px}
+.beats{margin:0;padding:0 0 6vh;list-style:none}
+.beats li{min-height:56vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .4s}
+.beats h3{font-size:clamp(1.5rem,2.6vw,2rem);letter-spacing:-.03em}
+.beats p{margin-top:12px;max-width:44ch;color:var(--ink-soft);font-size:17.5px}
+.is-live .beats li:not(.is-now) h3{color:var(--ink-faint)}
+.journey-stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center}
+.journey-slip.slip{--status:var(--completed);--status-wash:var(--completed-wash);grid-template-columns:minmax(0,1fr) 150px;overflow:visible;box-shadow:none;border:0;background:none;filter:drop-shadow(0 22px 26px rgb(19 45 106 / .2))}
+.journey-slip::before{border-radius:14px 0 0 14px;transition:background-color .4s;z-index:1}
+.journey-slip .slip-body{align-content:start;gap:20px;min-height:236px;padding:28px 28px 28px 32px;border-radius:14px 0 0 14px;background:var(--surface)}
+.journey-slip .slip-title{display:grid;font-size:24px}
+.journey-slip .slip-title span{grid-area:1/1;transition:opacity .3s}
+.journey-slip .slip-stub{border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--status-wash) 100%,var(--surface));transition:background-color .4s,color .4s,transform .8s cubic-bezier(.3,1.2,.4,1);transform-origin:0 100%}
+.journey-slip .stub-day{font-size:58px}
+.journey-slip .slip-stub>*{grid-area:1/1}
+.journey-slip .slip-stub{display:grid;place-items:center}
+.stub-date{display:grid;justify-items:center;gap:1px}
+.journey-slip .written{font-size:19px;color:var(--ink)}
+.stamps{display:grid;justify-items:end}
+.stamps .stamp{grid-area:1/1;font-size:16px;padding:6px 13px}
+.notes{display:grid;grid-template-rows:1fr;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1)}
+.notes>div{overflow:hidden;min-height:0}
+.notes .visit-summary{display:grid;gap:8px;margin:0;color:var(--ink)}
+/* Without a script the slip simply shows the finished visit. */
+.journey-slip .title-open,.journey-slip .stub-pending,.stamps .stamp-requested,.stamps .stamp-confirmed{opacity:0}
+
+.journey:not(.is-live) .journey-slip *{transition:none}
+[data-now="1"] .journey-slip{--status:var(--requested);--status-wash:var(--surface)}
+[data-now="2"] .journey-slip{--status:var(--confirmed);--status-wash:var(--confirmed-wash)}
+[data-now="1"] :is(.title-open,.stub-pending,.stamp-requested),[data-now="2"] .stamp-confirmed{opacity:1}
+[data-now="1"] :is(.title-booked,.stub-date,.stamp-completed),[data-now="2"] .stamp-completed{opacity:0}
+:is([data-now="1"],[data-now="2"]) .notes{grid-template-rows:0fr}
+[data-now="4"] .slip-stub{transform:translate(20px,10px) rotate(7deg)}
+
+/* The desk */
+.desk{margin-top:90px;padding-block:88px 0;background:var(--surface);border-block:1px solid var(--line);overflow:hidden}
+.desk-copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38ch) auto;gap:20px 40px;align-items:end}
+.desk-copy p{color:var(--ink-soft);font-size:16.5px}
+.desk-shot{display:block;margin-top:48px;margin-bottom:-1px;transform-origin:50% 100%}
+.desk-shot img{display:block;width:100%;height:auto;aspect-ratio:16/8.6;object-fit:cover;object-position:top;border:1px solid var(--line-strong);border-bottom:0;border-radius:14px 14px 0 0}
+
+/* It looks after itself */
+.care{padding-top:96px}
+.care-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;margin-top:36px}
+.care-block h3{font-size:22px;margin-bottom:14px}
+.care-block p{max-width:50ch;color:var(--ink-soft);font-size:16.5px}
+.care-block p+p,.checks+p{margin-top:18px}
+.care-block a{font-weight:650}
+.checks{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.checks li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:16.5px}
+.checks strong{font-weight:650;font-size:15px;color:var(--ink-soft)}
+/* What the agents do, in order */
+.agent-steps{margin:0;padding:0;list-style:none;counter-reset:agent;border-top:1px solid var(--line)}
+.agent-steps li{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:16.5px;counter-increment:agent}
+.agent-steps li::before{content:counter(agent);color:var(--pen);font-family:var(--display);font-weight:700}
+.agent-steps+p{margin-top:18px}
+.check-dot{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+.checks .is-ok .check-dot{background:var(--completed)}
+.checks .is-ok strong{color:var(--completed)}
+.checks .is-bad .check-dot{background:var(--rejected)}
+.checks .is-bad strong{color:var(--rejected)}
+
+.accounts{padding-top:84px}
+.home .accounts h2{font-size:22px;letter-spacing:-.02em}
+.accounts p{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:12px}
+.accounts a{font-weight:600}
+
+@media (prefers-color-scheme:dark){
+  .hero-slip.slip,.ticket-main,.ticket-stub{--surface:#f7f9fc;--ink:#17202c;--ink-soft:#4b5768;--ink-faint:#5d6877;--line:#d7dde5;--line-strong:#b6c0cc;--pen:#1d3f8f;--confirmed:#1d3f8f;--confirmed-wash:#e7edfa;--status:#1d3f8f;--status-wash:#e7edfa}
+  .ticket{color:#17202c}
+  .journey-slip.slip{filter:drop-shadow(0 22px 26px rgb(0 0 0 / .5))}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .hero-slip{animation:slip-in .9s cubic-bezier(.2,1.25,.35,1) both}
+  @keyframes slip-in{from{opacity:0;transform:translate(60px,90px) rotate(14deg)}}
+  .hero-slip .stamp{animation:stamp-land .42s cubic-bezier(.3,1.6,.5,1) .85s both}
+  .hero-slip .progress li.is-done:not(:last-child)::after{transform-origin:0 50%;animation:draw .5s ease-out .5s both}
+  .hero-slip .slip-stub>span{animation:drop-in .5s cubic-bezier(.2,1.3,.4,1) both}
+  .hero-slip .slip-stub>span:nth-child(1){animation-delay:.45s}
+  .hero-slip .slip-stub>span:nth-child(2){animation-delay:.53s}
+  .hero-slip .slip-stub>span:nth-child(3){animation-delay:.61s}
+  .hero-slip .slip-stub>span:nth-child(4){animation-delay:.69s}
+  @keyframes draw{from{transform:scaleX(0)}}
+  @keyframes drop-in{from{opacity:0;transform:translateY(-22px)}}
+
+  .ticket{animation:drop-in .55s cubic-bezier(.2,1.2,.4,1) both}
+  .ticket:nth-child(1){animation-delay:.25s}
+  .ticket:nth-child(2){animation-delay:.33s}
+  .ticket:nth-child(3){animation-delay:.41s}
+
+  /* Each part of the story plays when its text reaches the middle of the screen. */
+  .is-live[data-now="1"] .written{animation:write 1.1s steps(26,end) both}
+  @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  .is-live[data-now="1"] .stamp-requested,.is-live[data-now="2"] .stamp-confirmed,.is-live[data-now="3"] .stamp-completed{animation:slam .5s cubic-bezier(.3,1.7,.5,1) .15s both}
+  @keyframes slam{from{opacity:0;transform:rotate(-16deg) scale(2.3)}to{opacity:1;transform:rotate(-3deg) scale(1)}}
+  .is-live[data-now="2"] .journey-slip,.is-live[data-now="3"] .journey-slip{animation:knock .4s ease-out .38s}
+  .is-live[data-now="3"] .journey-slip{animation-name:knock-again}
+  @keyframes knock{30%{transform:translateY(7px) rotate(.7deg)}}
+  @keyframes knock-again{30%{transform:translateY(7px) rotate(-.7deg)}}
+  .is-live[data-now="2"] .stub-date>span{animation:drop-in .5s cubic-bezier(.2,1.3,.4,1) both}
+  .is-live[data-now="2"] .stub-date>span:nth-child(2){animation-delay:.08s}
+  .is-live[data-now="2"] .stub-date>span:nth-child(3){animation-delay:.16s}
+  .is-live[data-now="2"] .stub-date>span:nth-child(4){animation-delay:.24s}
+  .is-live[data-now="3"] .visit-summary>div{animation:write .7s steps(22,end) both}
+  .is-live[data-now="3"] .visit-summary>div:nth-child(1){animation-delay:.35s}
+  .is-live[data-now="3"] .visit-summary>div:nth-child(2){animation-delay:.75s}
+  .is-live[data-now="3"] .visit-summary>div:nth-child(3){animation-delay:1.15s}
+
+  /* The picture of the desk stands up as it scrolls in. Older browsers show it standing. */
+  @supports (animation-timeline:view()){
+    .desk .page-shell{perspective:1400px}
+    .desk-shot{animation:stand-up linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+    @keyframes stand-up{from{transform:rotateX(24deg) scale(.94)}to{transform:none}}
+  }
+}
+
+@media (max-width:980px){
+  .desk-copy{grid-template-columns:1fr}
+  .ticket{grid-template-columns:minmax(0,1fr) 58px}
+  .ticket svg{display:none}
+}
+@media (max-width:800px){
+  .hero-grid{grid-template-columns:1fr;gap:28px;padding-block:28px 48px}
+  .hero-try{order:2}
+  .hero-stage{order:3;padding-inline:4px}
+  .tickets{grid-template-columns:1fr;gap:10px}
+  .ticket{min-height:76px}
+  .ticket svg{display:block}
+  .journey{padding-top:72px}
+  /* The slip stays at the top while the text passes below it. */
+  .journey-grid{grid-template-columns:1fr;gap:0}
+  .journey-stage{order:-1;height:auto;top:0;z-index:1;padding-block:14px 18px;margin-inline:-16px;padding-inline:16px;background:linear-gradient(var(--paper) 88%,transparent)}
+  .journey-slip.slip{grid-template-columns:minmax(0,1fr) 88px}
+  .journey-slip .slip-body{min-height:190px;padding:16px 14px 16px 20px;gap:12px;border-radius:14px 0 0 14px}
+  .journey-slip .slip-title{font-size:18px}
+  .journey-slip .written{font-size:16px}
+  .journey-slip .slip-head{display:grid;gap:8px}
+  .stamps{justify-items:start}
+  .stamps .stamp{font-size:13px;padding:4px 9px}
+  .journey-slip .stub-day{font-size:38px}
+  .journey-slip .slip-stub{padding:10px 6px;border-top:0;border-left:2px dashed var(--line-strong)}
+  .journey-slip .slip-stub::before{left:-11px;top:-11px;bottom:auto;right:auto}
+  .journey-slip .slip-stub::after{left:-11px;bottom:-11px;top:auto;right:auto}
+  .notes .visit-summary{padding:10px 12px;gap:4px}
+  .notes .visit-summary div{grid-template-columns:66px 1fr;gap:8px}
+  .notes .visit-summary dd{font-size:13.5px}
+  [data-now="4"] .slip-stub{transform:translate(4px,6px) rotate(2.5deg)}
+  .beats li{min-height:48vh;justify-content:flex-start;padding-top:8vh}
+  .desk{margin-top:40px;padding-top:64px}
+  .desk-shot{width:150%}
+  .care,.accounts{padding-top:68px}
+  .care-grid{grid-template-columns:1fr;gap:44px}
+}

@@ -1,61 +1,125 @@
+<%
+  const offered = typeof demoOffered !== 'undefined' && demoOffered;
+  const inDemo = typeof demo !== 'undefined' && Boolean(demo);
+  const user = typeof currentUser !== 'undefined' ? currentUser : null;
+  const visit = typeof exampleVisit !== 'undefined' ? exampleVisit : { weekday: 'Thursday', day: 26, month: 'Nov' };
+  const hasLab = typeof labEnabled !== 'undefined' && labEnabled;
+  const checkList = typeof checks !== 'undefined' ? checks : null;
+  const tickets = [
+    { role: 'patient', name: 'Patient', does: 'Ask for a visit', icon: 'M4 20l1-4L16 5l3 3L8 19l-4 1Zm10-13 3 3' },
+    { role: 'admin', name: 'Administrator', does: 'Book the doctor and time', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5m-7 7 2 2 4-4' },
+    { role: 'doctor', name: 'Doctor', does: 'Write the visit notes', icon: 'M7 3v6a4 4 0 0 0 8 0V3M11 13v3a5 5 0 0 0 9 3v-3m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4' },
+  ];
+%>
 <%- include('partials/head') %>
-<body class="site">
+<body class="site home">
 <%- include('partials/public-header') %>
 <main id="main">
-  <section class="hero page-shell" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <h1 id="hero-title">Your next visit, on one slip.</h1>
-      <p class="hero-lede">Request an appointment with the Health Centre and follow it from the moment you ask to the doctor's notes after your visit.</p>
-      <div class="hero-actions">
-        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
-          <a class="button primary" href="/dashboard">Go to your dashboard</a>
-          <% if (currentUser.role === 'patient') { %><a class="button secondary" href="/appointments/new">Request an appointment</a><% } %>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="page-shell hero-grid">
+      <div class="hero-copy">
+        <%- include('partials/flash') %>
+        <h1 id="hero-title">Your next visit, on one slip.</h1>
+        <p class="hero-lede">Request an appointment with the Health Centre and follow it from the moment you ask to the doctor's notes after your visit.</p>
+      </div>
+
+      <div class="hero-stage" data-tilt aria-hidden="true">
+        <div class="slip slip-confirmed hero-slip">
+          <div class="slip-body">
+            <div class="slip-head">
+              <div><p class="slip-title">Visit with Dr. Rao</p><p class="slip-ref">Ref <span class="ref-code">4F7A21C9</span></p></div>
+              <span class="stamp stamp-confirmed">Scheduled</span>
+            </div>
+            <ol class="progress"><li class="is-done">Requested</li><li class="is-done">Scheduled</li><li>Visit recorded</li></ol>
+            <dl class="slip-facts"><div class="fact-wide"><dt>Your request</dt><dd>Sore throat and mild fever <span class="muted">(2 days)</span></dd></div></dl>
+          </div>
+          <div class="slip-stub"><span class="stub-weekday"><%= visit.weekday.slice(0, 3) %></span><span class="stub-day"><%= visit.day %></span><span class="stub-month"><%= visit.month %></span><span class="stub-time">10:30</span></div>
+        </div>
+      </div>
+
+      <div class="hero-try" id="try">
+        <% if (offered) { %>
+          <h2 class="try-title"><%= inDemo ? 'Your demo is still open. Go on as:' : 'Try it now. No account needed.' %></h2>
+          <form class="tickets" method="post" action="/demo/start">
+            <% tickets.forEach((ticket) => { %>
+              <button class="ticket" type="submit" name="role" value="<%= ticket.role %>">
+                <span class="ticket-main"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="<%= ticket.icon %>"/></svg><span><span class="ticket-role"><span class="sr-only">Try as </span><%= ticket.name %></span><span class="ticket-does"><%= ticket.does %></span></span></span>
+                <span class="ticket-stub" aria-hidden="true">Try</span>
+              </button>
+            <% }) %>
+          </form>
+          <p class="try-note">You get your own private copy with invented patients. It is deleted after an hour.</p>
         <% } else { %>
-          <a class="button primary" href="/login/patient">Patient sign in</a>
-          <a class="button secondary" href="/register">Create a patient account</a>
+          <div class="hero-actions">
+            <% if (user) { %><a class="button on-ink" href="/dashboard">Go to your dashboard</a><% } else { %><a class="button on-ink" href="/login/patient">Patient sign in</a><a class="button on-ink-quiet" href="/register">Create a patient account</a><% } %>
+          </div>
         <% } %>
       </div>
     </div>
-
-    <figure class="hero-slip" aria-labelledby="hero-slip-caption">
-      <div class="slip slip-confirmed slip-demo" aria-hidden="true">
-        <div class="slip-body">
-          <div class="slip-head">
-            <div><p class="slip-demo-title">Visit with Dr. Meera Rao</p><p class="slip-ref">Ref <span class="ref-code">4F7A21C9</span></p></div>
-            <span class="stamp stamp-confirmed">Scheduled</span>
-          </div>
-          <ol class="progress"><li class="is-done">Requested</li><li class="is-done">Scheduled</li><li>Visit recorded</li></ol>
-          <dl class="slip-facts"><div class="fact-wide"><dt>Your request</dt><dd>Sore throat and mild fever <span class="muted">(2 days)</span></dd></div></dl>
-        </div>
-        <div class="slip-stub"><span class="stub-weekday">Thu</span><span class="stub-day">26</span><span class="stub-month">Nov</span><span class="stub-time">10:30</span></div>
-      </div>
-      <figcaption id="hero-slip-caption">An example appointment slip. Yours updates as the centre schedules your visit and the doctor records it.</figcaption>
-    </figure>
   </section>
 
-  <section class="how-section" id="how-it-works" aria-labelledby="how-title">
-    <div class="page-shell">
-      <h2 id="how-title">From request to follow-up</h2>
-      <ol class="steps-list">
-        <li><h3>Tell us what's wrong</h3><p>Describe what you need help with and how to reach you. It takes about a minute.</p></li>
-        <li><h3>The centre books you in</h3><p>An administrator assigns a doctor and a time that's free in their schedule.</p></li>
-        <li><h3>See the doctor</h3><p>Your slip shows the doctor, the day and the time, in clinic time.</p></li>
-        <li><h3>Keep the doctor's notes</h3><p>After the visit, tests, medicine and advice appear on the same slip.</p></li>
+  <section class="journey page-shell" id="how-it-works" aria-labelledby="journey-title" data-journey>
+    <h2 id="journey-title">One visit, start to finish</h2>
+    <div class="journey-grid">
+      <ol class="beats">
+        <li data-beat="1"><h3>The patient asks</h3><p>Say what's wrong and how to reach you. It takes about a minute, and pressing the button twice never makes two requests.</p></li>
+        <li data-beat="2"><h3>The desk books it</h3><p>An administrator picks a doctor and one of their free times. If somebody else took that time a moment earlier, the second booking is refused.</p></li>
+        <li data-beat="3"><h3>The doctor writes it down</h3><p>Tests, medicine and advice go onto the same slip. Only the doctor who has the visit can write there.</p></li>
+        <li data-beat="4"><h3>The patient keeps it</h3><p>The finished slip stays in the patient's account. Every step is saved together with its message and its line in the audit log, so a crash can't leave half a booking.</p></li>
       </ol>
+      <div class="journey-stage" aria-hidden="true">
+        <div class="slip journey-slip">
+          <div class="slip-body">
+            <div class="slip-head">
+              <div><p class="slip-title"><span class="title-open">Appointment request</span><span class="title-booked">Visit with Dr. Rao</span></p><p class="slip-ref">Ref <span class="ref-code">4F7A21C9</span></p></div>
+              <span class="stamps"><span class="stamp stamp-requested">Waiting</span><span class="stamp stamp-confirmed">Scheduled</span><span class="stamp stamp-completed">Visit recorded</span></span>
+            </div>
+            <dl class="slip-facts"><div class="fact-wide"><dt>Your request</dt><dd class="written">Sore throat and mild fever</dd></div></dl>
+            <div class="notes"><div><dl class="visit-summary"><div><dt>Test</dt><dd>Throat swab</dd></div><div><dt>Medicine</dt><dd>Paracetamol 500 mg</dd></div><div><dt>Advice</dt><dd>Warm fluids, two days of rest</dd></div></dl></div></div>
+          </div>
+          <div class="slip-stub"><span class="stub-pending">Time to be confirmed</span><span class="stub-date"><span class="stub-weekday"><%= visit.weekday.slice(0, 3) %></span><span class="stub-day"><%= visit.day %></span><span class="stub-month"><%= visit.month %></span><span class="stub-time">10:30</span></span></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="audience page-shell" aria-label="Who it's for">
-    <div class="audience-card">
-      <h2>For students and staff</h2>
-      <p>Create a patient account with your email, or continue with Google. Turn on two-factor authentication to keep your health information private.</p>
-      <p><a class="button primary" href="<%= typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'patient' ? '/appointments/new' : '/register' %>"><%= typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'patient' ? 'Request an appointment' : 'Create a patient account' %></a></p>
+  <section class="desk" aria-labelledby="desk-title">
+    <div class="page-shell">
+      <div class="desk-copy">
+        <h2 id="desk-title">The desk that runs the day</h2>
+        <p>Who is waiting, for how long, and which times are free. This is the real page, filled with invented patients.</p>
+        <% if (offered) { %><form method="post" action="/demo/start"><button class="button primary" type="submit" name="role" value="admin">Open the desk</button></form><% } %>
+      </div>
+      <picture class="desk-shot"><source srcset="/img/desk-dark.webp" media="(prefers-color-scheme:dark)"><img src="/img/desk-light.webp" width="2400" height="1500" loading="lazy" alt="The scheduling desk: four counts, a chart of requests per day, the waiting list with a free-time picker, and the booked visits."></picture>
     </div>
-    <div class="audience-card audience-card-staff">
-      <h2>For the care team</h2>
-      <p>Doctors see the day's visits and record outcomes. Administrators run the scheduling desk with open slots, accounts and an audit trail. Staff sign-in requires two-factor authentication.</p>
-      <p class="staff-links"><a href="/login/doctor">Doctor sign in</a><a href="/login/admin">Administrator sign in</a></p>
-    </div>
+  </section>
+
+  <% if (hasLab || checkList) { %>
+    <section class="care page-shell" aria-labelledby="care-title">
+      <h2 id="care-title">It looks after itself</h2>
+      <div class="care-grid">
+        <% if (checkList) { %>
+          <div class="care-block">
+            <h3>Checked every ten seconds</h3>
+            <ul class="checks"><% checkList.forEach((check) => { %><li class="is-<%= check.tone %>"><span class="check-dot" aria-hidden="true"></span><span><%= check.name %></span><strong><%= check.tone === 'unknown' ? 'Too quiet to judge' : check.label %></strong></li><% }) %></ul>
+            <p><a href="/status">See the live status</a></p>
+          </div>
+        <% } %>
+        <% if (hasLab) { %>
+          <div class="care-block">
+            <h3>Repaired by a team of AI agents</h3>
+            <ol class="agent-steps"><li>You break the booking code and the checks fail</li><li>The agents find the cause and fix it</li><li>Another agent tries to break the fix</li><li>You decide if it goes in</li></ol>
+            <p><a href="/lab">Open the repair lab</a></p>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="accounts page-shell" aria-labelledby="accounts-title">
+    <h2 id="accounts-title">Have an account?</h2>
+    <p><a href="/login/patient">Patient sign in</a> <a href="/register">Create a patient account</a> <a href="/login/doctor">Doctor sign in</a> <a href="/login/admin">Administrator sign in</a></p>
+    <% if (typeof staffMfaRequired !== 'undefined' && staffMfaRequired) { %><p class="muted">Doctors and administrators need a second code to sign in.</p><% } %>
   </section>
 </main>
 <%- include('partials/footer') %>

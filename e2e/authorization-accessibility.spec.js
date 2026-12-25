@@ -51,6 +51,8 @@ test('doctor sees only assigned appointments and cannot complete another doctorâ
 });
 
 test('home, login, patient, admin, and doctor pages have no serious axe violations', async ({ browser }) => {
+  // Thirteen pages and six sign-ins: give slower CI browsers room.
+  test.slow();
   const context = await browser.newContext();
   const page = await context.newPage();
   const pages = [
@@ -71,6 +73,9 @@ test('home, login, patient, admin, and doctor pages have no serious axe violatio
   for (const entry of pages) {
     if (entry.role) await signIn(page, entry.role);
     await page.goto(entry.url);
+    // Judge the colours people read, not a moment in the middle of the opening animation.
+    await page.evaluate(() => Promise.allSettled(globalThis.document.getAnimations()
+      .filter((animation) => animation.timeline === globalThis.document.timeline).map((animation) => animation.finished)));
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(result.violations.filter((item) => item.impact === 'critical' || item.impact === 'serious'),
       `${entry.role || 'public'} ${entry.url} axe findings`).toEqual([]);

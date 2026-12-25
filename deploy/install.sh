@@ -200,7 +200,8 @@ if [[ "$MODE" == showcase ]]; then
   cat <<DONE
 
 Showcase is live at https://$HOST
-Demo sign-ins (synthetic data, reset nightly; safe to publish in your README):
+Visitors can try it from the front page without an account; each gets a private copy.
+Shared sign-ins for your own checks (synthetic data, reset nightly; no need to publish them):
   Administrator  admin@health.local
   Doctor         doctor@health.local
   Patient        patient@health.local

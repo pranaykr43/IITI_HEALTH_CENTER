@@ -1,3 +1,4 @@
+<% const example = typeof demo !== 'undefined' && demo ? { phone: '9810012345', age: 21, symptoms: 'Sore throat and mild fever', days: 2 } : {}; %>
 <%- include('partials/head') %>
 <body class="app">
 <%- include('partials/app-header', { activeNav: 'new' }) %>
@@ -6,8 +7,8 @@
     <%- include('partials/flash', { errorMessage: error }) %>
     <form method="post" action="/appointments" class="form-stack">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="idempotencyKey" value="<%= idempotencyKey %>">
-      <fieldset class="form-section"><legend>Contact details</legend><div class="form-grid"><div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" inputmode="tel" autocomplete="tel" required maxlength="24"></div><div class="field"><label for="age">Age</label><input id="age" name="age" type="number" min="0" max="130" required></div></div></fieldset>
-      <fieldset class="form-section"><legend>What would you like help with?</legend><div class="form-grid"><div class="field field-full"><label for="symptoms">Brief description</label><textarea id="symptoms" name="symptoms" rows="5" maxlength="2000" required></textarea><span class="field-hint">Use a fictional description; do not include real health information.</span></div><div class="field"><label for="daysWithSymptoms">Days with symptoms</label><input id="daysWithSymptoms" name="daysWithSymptoms" type="number" min="0" max="3650" required></div></div></fieldset>
+      <fieldset class="form-section"><legend>Contact details</legend><div class="form-grid"><div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" inputmode="tel" autocomplete="tel" required maxlength="24" value="<%= example.phone ?? '' %>"></div><div class="field"><label for="age">Age</label><input id="age" name="age" type="number" min="0" max="130" required value="<%= example.age ?? '' %>"></div></div></fieldset>
+      <fieldset class="form-section"><legend>What would you like help with?</legend><div class="form-grid"><div class="field field-full"><label for="symptoms">Brief description</label><textarea id="symptoms" name="symptoms" rows="5" maxlength="2000" required><%= example.symptoms ?? '' %></textarea><span class="field-hint">Use a fictional description; do not include real health information.</span></div><div class="field"><label for="daysWithSymptoms">Days with symptoms</label><input id="daysWithSymptoms" name="daysWithSymptoms" type="number" min="0" max="3650" required value="<%= example.days ?? '' %>"></div></div></fieldset>
       <div class="form-actions"><button class="button primary" type="submit">Submit appointment request</button><a href="/dashboard">Cancel</a></div>
     </form>
   </section>

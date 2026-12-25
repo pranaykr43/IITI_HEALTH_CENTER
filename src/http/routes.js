@@ -1,9 +1,12 @@
 const crypto = require('node:crypto');
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const expressRateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const QRCode = require('qrcode');
+const { clinicDateParts } = require('../domain/clinic-time');
 const { sessionDigest } = require('../services/auth-service');
+const { DEMO_COOKIE } = require('../demo/cookie');
+const { FLASH_COOKIE, FLASH_MAX_LENGTH, setFlashCookie } = require('./flash');
 const {
   AppError,
   AuthenticationError,
@@ -55,11 +58,9 @@ const resetCompletionSchema = z.object({
   confirmPassword: z.string().min(12).max(200),
 }).refine((input) => input.password === input.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });
 
-const FLASH_COOKIE = 'health_flash';
 const MFA_PENDING_COOKIE = 'health_mfa_pending';
 // Paths a staff member may use before enrolling in two-factor authentication.
 const MFA_ENROLLMENT_PATHS = new Set(['/', '/account/security', '/account/mfa/enable', '/auth/logout']);
-const FLASH_MAX_LENGTH = 500;
 
 function wantsJson(req) {
   return req.path.startsWith('/api') || (req.accepts('html') !== 'html' && req.accepts('json') === 'json');
@@ -79,12 +80,22 @@ function safeEqual(left, right) {
   return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// The slip on the front page shows a visit on the next weekday, so its date is never in the past.
+function nextWeekday(timeZone, now = Date.now()) {
+  const day = 24 * 60 * 60_000;
+  let at = now + day;
+  while (/^S/.test(clinicDateParts(at, timeZone).weekday)) at += day;
+  return clinicDateParts(at, timeZone);
+}
+
 function emailKey(req) {
   return String(req.body?.email || '').trim().toLowerCase().slice(0, 320);
 }
 
 function createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, metrics, config, options = {} }) {
   const router = express.Router();
+  // A demo copy sits behind the limit of the whole site and has no sign-in to protect.
+  const rateLimit = options.limits === false ? () => (req, res, next) => next() : expressRateLimit;
   const limiterDefaults = { standardHeaders: 'draft-7', legacyHeaders: false };
   const passwordResetRequestLimiter = rateLimit({
     ...limiterDefaults,
@@ -141,10 +152,7 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
     handler: (req, res, next) => next(new AppError('Too many incorrect codes. Wait 15 minutes and try again.', 429, 'rate_limited')),
   });
 
-  const setFlash = (res, kind, text) => {
-    const value = Buffer.from(JSON.stringify({ kind, text: String(text).slice(0, FLASH_MAX_LENGTH) })).toString('base64url');
-    res.cookie(FLASH_COOKIE, value, { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, maxAge: 60_000, path: '/' });
-  };
+  const setFlash = (res, kind, text) => setFlashCookie(res, kind, text, config);
   // Status messages travel in a short-lived HttpOnly cookie set by this server instead of the
   // query string, so a crafted link cannot make the site display attacker-written text.
   const redirectWithFlash = (res, location, kind, text) => {
@@ -224,7 +232,11 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
     return next(new AppError('Two-factor authentication must be set up before this account can be used', 403, 'mfa_enrollment_required'));
   });
 
-  router.get('/', (req, res) => res.render('home', { title: 'Health Centre' }));
+  router.get('/', (req, res) => res.render('home', {
+    title: 'Health Centre', useHome: true, exampleVisit: nextWeekday(config.clinicTimeZone),
+    staffMfaRequired: config.staffMfaRequired, googleEnabled: googleOAuth.enabled,
+    message: res.locals.flash.message, errorMessage: res.locals.flash.error,
+  }));
 
   router.get('/login', (req, res) => {
     if (req.session) return res.redirect('/dashboard');
@@ -246,6 +258,11 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
   const sessionCookieOptions = () => ({
     httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, maxAge: config.sessionTtlSeconds * 1000, path: '/',
   });
+  const setSessionCookie = (res, session) => {
+    res.cookie('health_session', session.id, sessionCookieOptions());
+    // While a demo is open it answers /dashboard, so a real sign-in has to end it.
+    res.clearCookie(DEMO_COOKIE, { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, path: '/' });
+  };
   const mfaPendingCookieOptions = (maxAge) => ({ httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, maxAge, path: '/auth/mfa' });
   const clearMfaPending = (res) => res.clearCookie(MFA_PENDING_COOKIE, mfaPendingCookieOptions(undefined));
   // Password (or Google) verified for an account with two-factor enabled: issue a short-lived
@@ -260,7 +277,7 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
   const startSession = (req, res, userId) => {
     if (req.session) auth.destroySession(req.session.id);
     const session = auth.createSession(userId);
-    res.cookie('health_session', session.id, sessionCookieOptions());
+    setSessionCookie(res, session);
     res.clearCookie(authCsrfCookie, { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, path: '/' });
     return session;
   };
@@ -296,7 +313,7 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
       const input = safeParse(registrationSchema, req.body);
       const patient = accounts.registerPatient(input);
       const session = auth.createSession(patient.id);
-      res.cookie('health_session', session.id, sessionCookieOptions());
+      setSessionCookie(res, session);
       res.clearCookie(authCsrfCookie, { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, path: '/' });
       if (wantsJson(req)) return res.status(201).json({ user: patient, csrfToken: session.csrfToken });
       return redirectWithFlash(res, '/dashboard', 'message', 'Your patient account is ready.');
@@ -333,7 +350,7 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
       if (req.session) auth.destroySession(req.session.id);
       const session = auth.createSession(patient.id);
       res.clearCookie('health_google_browser', { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, path: '/auth/google' });
-      res.cookie('health_session', session.id, sessionCookieOptions());
+      setSessionCookie(res, session);
       return redirectWithFlash(res, '/dashboard', 'message', 'Signed in securely with Google.');
     } catch (error) {
       return redirectWithFlash(res, '/login/patient', 'error', error instanceof AppError ? error.message : 'Google sign-in could not be completed. Try again or use your password.');

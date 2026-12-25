@@ -8,45 +8,22 @@ const pino = require('pino');
 const pinoHttp = require('pino-http');
 const { openDatabase } = require('../db');
 const { loadConfig } = require('../config');
-const { AppError } = require('../errors');
-const { createAppointmentService } = require('../services/appointment-service');
-const { createAuthService } = require('../services/auth-service');
-const { createAccountService } = require('../services/account-service');
-const { createPasswordResetService } = require('../services/password-reset-service');
-const { createGoogleOAuthService } = require('../services/google-oauth-service');
-const { createHousekeepingService } = require('../services/housekeeping-service');
-const { createMfaService } = require('../services/mfa-service');
-const { formatClinicDateTime, clinicDateParts } = require('../domain/clinic-time');
-const { createInsightsService } = require('../services/insights-service');
-const { createAuditService } = require('../services/audit-service');
-const { createUnconfiguredPasswordResetAdapter, createResendPasswordResetAdapter } = require('../notifications/password-reset-adapter');
 const { createMonitor } = require('../monitoring/monitor');
 const { createAlarmWebhook } = require('../monitoring/alarm-webhook');
+const { createDemo } = require('../demo/demo');
+const { describeTargets } = require('../services/status-presenter');
+const { createServices } = require('./services');
+const { setUpPages, addErrorPages } = require('./pages');
 const { createLabRouter } = require('./lab-routes');
 const { createStatusRouter } = require('./status-routes');
-const { createRouter, wantsJson, safeEqual } = require('./routes');
+const { createRouter, safeEqual } = require('./routes');
 
 function createApp(options = {}) {
   const config = loadConfig(options.config || {});
   const db = options.db || openDatabase(config.dbPath);
   const logger = options.logger || pino({ level: config.logLevel, redact: { paths: ['req.headers.authorization', 'req.headers.cookie', 'req.headers.x-csrf-token', 'req.headers.set-cookie', 'password', 'token', 'resetUrl'], censor: '[REDACTED]' } });
-  const auth = createAuthService(db, config);
-  const passwordResetAdapter = options.passwordResetAdapter || (config.emailEnabled
-    ? createResendPasswordResetAdapter({ apiKey: config.resendApiKey, from: config.emailFrom })
-    : createUnconfiguredPasswordResetAdapter({ logger }));
-  const routesConfig = { ...config, emailEnabled: passwordResetAdapter.configured ?? config.emailEnabled };
-  const accounts = createAccountService({ db, auth, protectedEmails: config.demoProtectedEmails });
-  const googleOAuth = createGoogleOAuthService({ db, config, oauthClientFactory: options.oauthClientFactory });
-  const passwordResets = createPasswordResetService({
-    db,
-    adapter: passwordResetAdapter,
-    reportDeliveryFailure: () => logger.warn({ component: 'password-reset' }, 'password reset delivery adapter failed'),
-  });
-  const appointments = createAppointmentService(db, { clinicTimeZone: config.clinicTimeZone, slotMinutes: config.slotMinutes });
-  const housekeeping = createHousekeepingService(db);
-  const mfa = createMfaService({ db, config, now: options.now });
-  const insights = createInsightsService(db, { clinicTimeZone: config.clinicTimeZone, slotMinutes: config.slotMinutes, now: options.now });
-  const audit = createAuditService(db);
+  const services = createServices({ db, config, logger, options });
+  const { auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa } = services;
   if (config.mfaEncryptionKeyIsDevelopmentDefault && config.nodeEnv === 'development') {
     logger.warn({ component: 'mfa' }, 'MFA_ENCRYPTION_KEY is not set; using the insecure development key');
   }
@@ -60,19 +37,8 @@ function createApp(options = {}) {
   const metrics = { requests: 0, errors: 0, appointmentsCreated: 0, startedAt: new Date().toISOString() };
   const app = express();
 
-  app.disable('x-powered-by');
-  app.set('trust proxy', config.trustProxyHops);
-  app.set('views', path.join(__dirname, '..', 'views'));
-  app.set('view engine', 'ejs');
-  app.locals.appName = 'Health Centre';
-  app.locals.labEnabled = config.labEnabled;
-  app.locals.statusPageEnabled = config.statusPageEnabled;
+  setUpPages(app, config);
   app.locals.metrics = metrics;
-  app.locals.clinicTimeZone = config.clinicTimeZone;
-  app.locals.slotMinutes = config.slotMinutes;
-  app.locals.formatDateTime = (value) => formatClinicDateTime(value, config.clinicTimeZone);
-  app.locals.clinicDateParts = (value) => clinicDateParts(value, config.clinicTimeZone);
-  app.locals.clinicZoneLabel = config.clinicTimeZone === 'Asia/Kolkata' ? 'IST' : config.clinicTimeZone;
 
   app.use(monitor.middleware);
   app.use(helmet({
@@ -114,6 +80,8 @@ function createApp(options = {}) {
     standardHeaders: 'draft-7',
     legacyHeaders: false,
   }));
+  const demo = config.demoCopies ? createDemo({ config, logger, monitor, ...options.demo }) : null;
+  if (demo) app.use(demo.router);
   app.use((req, res, next) => {
     req.session = auth.getSession(req.cookies.health_session);
     next();
@@ -193,30 +161,13 @@ function createApp(options = {}) {
 
   if (config.labEnabled) app.use(createLabRouter(options.lab));
   if (config.statusPageEnabled) app.use(createStatusRouter({ monitor, clinicTimeZone: config.clinicTimeZone }));
-  app.use(createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, metrics, config: routesConfig, options }));
+  // The front page shows the live checks.
+  if (config.statusPageEnabled) app.get('/', (req, res, next) => { res.locals.checks = describeTargets(monitor.targetStates()); next(); });
+  app.use(createRouter({ ...services, metrics, config: services.routesConfig, options }));
 
-  app.use((req, res) => {
-    const error = new AppError('Route not found', 404, 'not_found');
-    if (wantsJson(req)) return res.status(404).json({ error: error.code, message: error.message, requestId: req.id });
-    return res.status(404).render('error', { title: 'Not found', error });
-  });
+  addErrorPages(app);
 
-  app.use((err, req, res, next) => {
-    if (res.headersSent) return next(err);
-    const isAppError = err instanceof AppError;
-    const statusCode = isAppError ? err.statusCode : 500;
-    const payload = {
-      error: isAppError ? err.code : 'internal_error',
-      message: isAppError ? err.message : 'Unexpected server error',
-      details: isAppError ? err.details : undefined,
-      requestId: req.id,
-    };
-    req.log?.error({ err, requestId: req.id, statusCode }, 'request failed');
-    if (wantsJson(req)) return res.status(statusCode).json(payload);
-    return res.status(statusCode).render('error', { title: 'Request failed', error: payload });
-  });
-
-  return { app, db, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, close: () => { monitor.stop(); db.close(); } };
+  return { app, db, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, demo, close: () => { monitor.stop(); demo?.close(); db.close(); } };
 }
 
 module.exports = { createApp };

@@ -41,7 +41,7 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
     write();
   }
 
-  timeQueries(db, (sql, ms) => {
+  const onQuery = (sql, ms) => {
     addTiming(totals.queries, ms);
     const request = requestContext.getStore();
     if (request) { // background work, such as this monitor's own checks, is left out
@@ -50,7 +50,9 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
       request.queryMs += ms;
     }
     if (ms >= SLOW_QUERY_MS) logSometimes(sql, () => logger.warn({ component: 'monitoring', sql, ms: round(ms) }, 'slow query'));
-  });
+  };
+  const timeDatabase = (database) => timeQueries(database, onQuery);
+  timeDatabase(db);
 
   // Goes first, so the time a request spends waiting for its turn is counted too. When a slow query
   // holds up the server, most of a visitor's wait happens there and not in their own request.
@@ -185,10 +187,12 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
     }
   }
 
+  const targetStates = () => TARGETS.map((target) => ({
+    id: target.id, name: target.name, problem: target.problem, goal: target.goal, ...states.get(target.id), alarm: alarms.get(target.id).active,
+  }));
+
   function report() {
-    const targets = TARGETS.map((target) => ({
-      id: target.id, name: target.name, problem: target.problem, goal: target.goal, ...states.get(target.id), alarm: alarms.get(target.id).active,
-    }));
+    const targets = targetStates();
     const hour = measurements.last(60 * 60_000);
     return {
       targets,
@@ -214,7 +218,7 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
     return lines;
   }
 
-  return { middleware, countAsPage, check, start, stop, report, prometheusLines, incidents };
+  return { middleware, countAsPage, timeDatabase, check, start, stop, targetStates, report, prometheusLines, incidents };
 }
 
 const PROMETHEUS_EDGES = [5, 10, 20, 50, 100, 200, 300, 500, 1000, 2000, 5000, 10_000];

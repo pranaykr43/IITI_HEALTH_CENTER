@@ -9,9 +9,12 @@
     { key: 'confirmed', label: 'Scheduled', done: ['confirmed', 'completed'].includes(item.status) },
     { key: 'completed', label: 'Visit recorded', done: item.status === 'completed' },
   ];
+  // The visit that a demo visitor is following. Its forms come filled in.
+  const followed = typeof demo !== 'undefined' && demo && demo.visitId === item.id;
+  const example = followed ? { test: 'Throat swab', medicine: 'Paracetamol 500 mg as needed', advice: 'Warm fluids and rest for two days' } : {};
   const closed = ['cancelled', 'rejected'].includes(item.status);
 %>
-<article class="slip slip-<%= item.status %>" data-appointment-id="<%= item.id %>" aria-labelledby="slip-<%= item.id %>">
+<article class="slip slip-<%= item.status %><%= followed ? ' is-followed' : '' %>" data-appointment-id="<%= item.id %>" aria-labelledby="slip-<%= item.id %>">
   <div class="slip-body">
     <header class="slip-head">
       <div>
@@ -77,13 +80,13 @@
         <button class="button primary" type="submit">Schedule</button>
       </form>
     <% } else if (viewer === 'doctor' && item.status === 'confirmed') { %>
-      <details class="record-visit"<% if (typeof openRecord !== 'undefined' && openRecord) { %> open<% } %>>
+      <details class="record-visit"<% if (followed || (typeof openRecord !== 'undefined' && openRecord)) { %> open<% } %>>
         <summary>Record this visit</summary>
         <form method="post" action="/doctor/appointments/<%= item.id %>/complete" class="form-stack">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <div class="field"><label for="test-<%= item.id %>">Test</label><input id="test-<%= item.id %>" name="test" maxlength="500"></div>
-          <div class="field"><label for="medicine-<%= item.id %>">Medicine</label><textarea id="medicine-<%= item.id %>" name="medicine" rows="2" maxlength="2000"></textarea></div>
-          <div class="field"><label for="advice-<%= item.id %>">Advice</label><textarea id="advice-<%= item.id %>" name="advice" rows="2" maxlength="2000"></textarea></div>
+          <div class="field"><label for="test-<%= item.id %>">Test</label><input id="test-<%= item.id %>" name="test" maxlength="500" value="<%= example.test || '' %>"></div>
+          <div class="field"><label for="medicine-<%= item.id %>">Medicine</label><textarea id="medicine-<%= item.id %>" name="medicine" rows="2" maxlength="2000"><%= example.medicine || '' %></textarea></div>
+          <div class="field"><label for="advice-<%= item.id %>">Advice</label><textarea id="advice-<%= item.id %>" name="advice" rows="2" maxlength="2000"><%= example.advice || '' %></textarea></div>
           <button class="button primary" type="submit">Complete visit</button>
         </form>
       </details>

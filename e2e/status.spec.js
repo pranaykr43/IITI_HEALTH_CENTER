@@ -4,7 +4,7 @@ const AxeBuilder = require('@axe-core/playwright').default;
 
 test('a visitor can see how the website is doing', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Live status' }).click();
+  await page.getByRole('link', { name: 'Live status', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Live status' })).toBeVisible();
   await expect(page.locator('[data-target]')).toHaveCount(4);
   // The visit to the home page is already counted.

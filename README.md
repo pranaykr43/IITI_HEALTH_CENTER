@@ -2,17 +2,11 @@
 
 An appointment booking system for a campus health centre. Patients request a visit, the centre's administrator books it into a doctor's free slot, and the doctor records the outcome after the visit. Everyone follows the same appointment from their own dashboard.
 
-**Live demo:** https://health-center.duckdns.org (synthetic data, reset every night)
-
-| Role | Email | Sign in at |
-|---|---|---|
-| Patient | `patient@health.local` | `/login/patient` |
-| Doctor | `doctor@health.local` | `/login/doctor` |
-| Administrator | `admin@health.local` | `/login/admin` |
-
-Password for all three: `REPLACE_WITH_DEMO_PASSWORD`
+**Try it:** https://health-center.duckdns.org. Choose Patient, Administrator or Doctor. There is no account and no password: you get your own private copy with invented patients, and it is deleted after an hour. [How the demo works](docs/demo.md).
 
 Please don't enter real personal or medical information. This is a student project and isn't affiliated with IIT Indore.
+
+![The front page: three tickets to try the clinic as a patient, an administrator or a doctor](docs/screenshots/home.png)
 
 ![Administrator scheduling desk](docs/screenshots/scheduling-desk.png)
 

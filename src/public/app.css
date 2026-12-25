@@ -181,29 +181,10 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--pen)}
 .auth-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:18px;font-size:14.5px}
 .recovery-entry{margin-top:18px}
 
-/* Home */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:64px;align-items:center;padding-block:76px 84px}
-.hero h1{font-size:clamp(2.7rem,6.2vw,4.7rem);letter-spacing:-.045em;line-height:1.02;max-width:12ch}
+/* Used by the lab, the status page and the front page */
 .hero-lede{margin-top:22px;max-width:46ch;color:var(--ink-soft);font-size:19px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.hero-slip{margin:0;display:grid;gap:14px;justify-items:center}
-.hero-slip .slip{width:min(100%,460px);transform:rotate(-2.2deg);box-shadow:0 30px 60px -32px rgb(19 45 106 / .45),var(--lift)}
-.hero-slip figcaption{max-width:40ch;color:var(--ink-faint);font-size:13.5px;text-align:center}
 .slip-demo-title{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.02em}
-.how-section{padding-block:68px;border-block:1px solid var(--line);background:var(--surface)}
-.how-section h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin-bottom:34px}
-.steps-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:0;padding:0;list-style:none;counter-reset:step}
-.steps-list li{position:relative;padding-top:52px;counter-increment:step}
-.steps-list li::before{content:counter(step);position:absolute;top:0;left:0;width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--pen);border-radius:50%;color:var(--pen);font-family:var(--display);font-weight:700}
-.steps-list li:not(:last-child)::after{content:"";position:absolute;top:18px;left:46px;right:-18px;border-top:1.5px dashed var(--line-strong)}
-.steps-list h3{font-size:17px;margin-bottom:6px}
-.steps-list p{color:var(--ink-soft);font-size:15px}
-.audience{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding-top:68px}
-.audience-card{padding:30px;border:1px solid var(--line);border-radius:var(--radius-l);background:var(--surface)}
-.audience-card h2{font-size:22px;margin-bottom:10px}
-.audience-card p{color:var(--ink-soft)}
-.audience-card p+p{margin-top:20px}
-.audience-card-staff{background:var(--pen-wash);border-color:color-mix(in srgb,var(--pen) 22%,transparent)}
 
 /* Workspace */
 .workspace{width:min(980px,calc(100% - 40px));margin:36px auto 0}
@@ -292,6 +273,7 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--pen)}
 .schedule-form .slot-picker{grid-column:1/-1}
 .schedule-form .button{justify-self:start;align-self:end}
 .slot-picker{display:grid;gap:10px}
+.slot-picker[hidden]{display:none}
 .slot-picker-title{font-weight:600;font-size:14.5px}
 .slot-days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .slot-day{flex:none;display:grid;gap:1px;min-width:92px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--surface);text-align:left;cursor:pointer}
@@ -400,9 +382,7 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--pen)}
 /* Appointment request form */
 .appointment-form{max-width:740px}
 
-/* Motion: one moment — the stamp lands on the hero slip. */
 @media (prefers-reduced-motion:no-preference){
-  .hero-slip .stamp{animation:stamp-land .55s cubic-bezier(.2,.9,.3,1.3) .35s both}
   @keyframes stamp-land{from{opacity:0;transform:rotate(-12deg) scale(1.6)}to{opacity:1;transform:rotate(-3deg) scale(1)}}
 }
 @media (prefers-reduced-motion:reduce){
@@ -414,14 +394,11 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--pen)}
   .desk-grid{grid-template-columns:1fr}
   .agenda{position:static}
   .pulse{grid-template-columns:1fr}
-  .steps-list{grid-template-columns:1fr 1fr}
-  .steps-list li:nth-child(2)::after{display:none}
 }
 @media (max-width:800px){
-  .hero{grid-template-columns:1fr;gap:44px;padding-block:44px 56px}
   .auth-layout{grid-template-columns:1fr;gap:20px;margin-top:32px}
   .auth-intro{padding-top:0}
-  .split,.choice-grid,.audience{grid-template-columns:1fr}
+  .split,.choice-grid{grid-template-columns:1fr}
   .account-menu .user-chip{display:none}
 }
 @media (max-width:640px){
@@ -435,8 +412,6 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--pen)}
   .site-footer-inner{flex-direction:column;align-items:flex-start}
   .site-footer-inner p:last-child{text-align:left}
   .workspace-heading{flex-direction:column;align-items:flex-start}
-  .steps-list{grid-template-columns:1fr}
-  .steps-list li::after{display:none}
   .slip{grid-template-columns:1fr}
   .slip-body{padding:18px 18px 16px 22px}
   .slip-stub{flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:flex-start;padding:12px 22px;border-left:0;border-top:2px dashed var(--line-strong)}

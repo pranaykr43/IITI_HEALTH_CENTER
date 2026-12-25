@@ -13,7 +13,7 @@ test('homepage presents Health Centre services and clear patient and staff acces
   assert.match(html, /href="\/register"[^>]*>Create a patient account/);
   assert.match(html, /href="\/login"[^>]*>Staff sign in/);
   assert.match(html, /not affiliated with or endorsed by IIT Indore/i);
-  assert.doesNotMatch(html, /local demo|engineering showcase|try demo|explore demo/i);
+  assert.doesNotMatch(html, /action="\/demo\/start"/, 'a site without demo copies does not offer them');
 });
 
 test('patient OAuth is visible only on patient login and patient registration', async () => {

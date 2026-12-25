@@ -7,7 +7,7 @@
     <% } else { %>
       <a class="nav-secondary" href="/#how-it-works">How it works</a>
       <a class="nav-secondary" href="/login">Staff sign in</a>
-      <% if (typeof currentUser !== 'undefined' && currentUser) { %><a class="nav-action" href="/dashboard">Your dashboard</a><% } else { %><a class="nav-action" href="/login/patient">Patient sign in</a><% } %>
+       <% if (typeof demo !== 'undefined' && demo) { %><a class="nav-action" href="/dashboard">Back to your demo</a><% } else if (typeof currentUser !== 'undefined' && currentUser) { %><a class="nav-action" href="/dashboard">Your dashboard</a><% } else { %><a class="nav-action" href="/login/patient">Patient sign in</a><% } %>
     <% } %>
   </nav>
 </div></header>

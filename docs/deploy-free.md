@@ -84,7 +84,7 @@ Choose a mode:
 
 | Mode | Use it for | What you get |
 |---|---|---|
-| `showcase` | A public portfolio or résumé link | Synthetic doctors, patients and two weeks of activity; demo sign-ins printed at the end (safe to publish); data reset every night at 03:30 UTC. Shared demo accounts can't be disabled or locked with 2FA. `NODE_ENV=demo`. |
+| `showcase` | A public portfolio or résumé link | Synthetic doctors, patients and two weeks of activity; visitors try it from the front page in private copies ([demo.md](demo.md)); shared sign-ins for your own checks are printed at the end; data reset every night at 03:30 UTC. Shared demo accounts can't be disabled or locked with 2FA. `NODE_ENV=demo`. |
 | `production` | A private, locked-down deployment | No demo data or accounts; staff must use two-factor authentication; you create the first administrator yourself. `NODE_ENV=production`. |
 
 The installer:
@@ -125,7 +125,7 @@ Then sign in at `/login/admin`, enrol in two-factor authentication, and copy the
 ## 8. Put it on your résumé
 
 - Add the live URL to the top of the README and your résumé, for example "Live demo: https://iiti-health-demo.duckdns.org (synthetic data, resets nightly)".
-- In showcase mode, list the three demo sign-ins and the printed password in the README so reviewers can explore every role.
+- In showcase mode, reviewers need no password: the front page opens a private copy for each of them. Keep the shared sign-ins to yourself.
 - Link [`case-study.md`](case-study.md) for the engineering story.
 
 ## Troubleshooting

@@ -35,6 +35,8 @@ function loadConfig(overrides = {}) {
     labEnabled: overrides.labEnabled ?? parseBoolean(env.LAB_ENABLED, true, 'LAB_ENABLED'),
     // Shows how the app is doing to everyone, so a real clinic has to choose it.
     statusPageEnabled: overrides.statusPageEnabled ?? parseBoolean(env.STATUS_PAGE_ENABLED, nodeEnv !== 'production', 'STATUS_PAGE_ENABLED'),
+    // How many visitors can have their own private demo at the same time. 0 turns the demo off.
+    demoCopies: Number(overrides.demoCopies ?? env.DEMO_COPIES ?? (nodeEnv === 'production' ? 0 : 12)),
     alarmWebhookUrl: overrides.alarmWebhookUrl ?? env.ALARM_WEBHOOK_URL ?? null,
     metricsToken: overrides.metricsToken ?? env.METRICS_TOKEN ?? null,
     mfaEncryptionKey: overrides.mfaEncryptionKey ?? env.MFA_ENCRYPTION_KEY ?? null,
@@ -59,6 +61,7 @@ function loadConfig(overrides = {}) {
     throw new Error('CLINIC_TIMEZONE must be a valid IANA time zone such as Asia/Kolkata');
   }
   if (![5, 10, 15, 20, 30, 60].includes(config.slotMinutes)) throw new Error('APPOINTMENT_SLOT_MINUTES must be one of 5, 10, 15, 20, 30, or 60');
+  if (!Number.isInteger(config.demoCopies) || config.demoCopies < 0 || config.demoCopies > 50) throw new Error('DEMO_COPIES must be an integer from 0 to 50');
   if (config.metricsToken === '') config.metricsToken = null;
   if (config.metricsToken !== null && (typeof config.metricsToken !== 'string' || config.metricsToken.length < 32)) {
     throw new Error('METRICS_TOKEN must be at least 32 characters when configured');

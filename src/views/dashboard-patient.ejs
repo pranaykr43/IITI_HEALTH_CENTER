@@ -16,7 +16,7 @@
     <a class="button primary" href="/appointments/new">Request an appointment</a>
   </div>
 
-  <% if (!currentUser.mfaEnabled) { %>
+  <% if (!currentUser.mfaEnabled && !(typeof demo !== 'undefined' && demo)) { %>
     <aside class="callout">
       <p><strong>Protect your account.</strong> Turn on two-factor authentication so a stolen password alone can't open your health records.</p>
       <a class="button secondary" href="/account/security">Set up two-factor</a>

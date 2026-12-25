@@ -9,6 +9,9 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/app.css">
   <script src="/app.js" defer></script>
+  <% if ((typeof useHome !== 'undefined' && useHome) || (typeof demo !== 'undefined' && demo)) { %><link rel="stylesheet" href="/demo.css"><% } %>
+  <% if (typeof useHome !== 'undefined' && useHome) { %><link rel="stylesheet" href="/home.css">
+  <script src="/home.js" defer></script><% } %>
   <% if (typeof useLab !== 'undefined' && useLab) { %><link rel="stylesheet" href="/lab.css">
   <script src="/lab.js" defer></script><% } %>
   <% if (typeof useStatus !== 'undefined' && useStatus) { %><link rel="stylesheet" href="/status.css">
