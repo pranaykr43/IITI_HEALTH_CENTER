@@ -2,9 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const ejs = require('ejs');
+const { fileUrl } = require('../src/http/public-files');
 
 const views = path.join(__dirname, '..', 'src', 'views');
-const render = (view, locals) => ejs.renderFile(path.join(views, `${view}.ejs`), locals);
+const render = (view, locals) => ejs.renderFile(path.join(views, `${view}.ejs`), { fileUrl, ...locals });
 
 test('homepage presents Health Centre services and clear patient and staff access', async () => {
   const html = await render('home', { title: 'Health Centre', currentUser: null });

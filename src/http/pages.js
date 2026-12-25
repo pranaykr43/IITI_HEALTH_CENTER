@@ -2,6 +2,7 @@ const path = require('node:path');
 const { AppError } = require('../errors');
 const { formatClinicDateTime, clinicDateParts } = require('../domain/clinic-time');
 const { wantsJson } = require('./routes');
+const { fileUrl } = require('./public-files');
 
 function setUpPages(app, config) {
   app.disable('x-powered-by');
@@ -11,6 +12,7 @@ function setUpPages(app, config) {
   // Express only does this for "production", but the public demo runs as "demo".
   app.set('view cache', ['production', 'demo'].includes(config.nodeEnv));
   app.locals.appName = 'Health Centre';
+  app.locals.fileUrl = fileUrl;
   app.locals.labEnabled = config.labEnabled;
   app.locals.statusPageEnabled = config.statusPageEnabled;
   app.locals.clinicTimeZone = config.clinicTimeZone;

@@ -6,14 +6,17 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Health Centre appointment coordination for patients and care teams.">
   <title><%= typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : (typeof title !== 'undefined' && title && title !== 'Health Centre' ? `${title} | Health Centre` : 'Health Centre') %></title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/app.css">
-  <script src="/app.js" defer></script>
-  <% if ((typeof useHome !== 'undefined' && useHome) || (typeof demo !== 'undefined' && demo)) { %><link rel="stylesheet" href="/demo.css"><% } %>
-  <% if (typeof useHome !== 'undefined' && useHome) { %><link rel="stylesheet" href="/home.css">
-  <script src="/home.js" defer></script><% } %>
-  <% if (typeof useLab !== 'undefined' && useLab) { %><link rel="stylesheet" href="/lab.css">
-  <script src="/lab.js" defer></script><% } %>
-  <% if (typeof useStatus !== 'undefined' && useStatus) { %><link rel="stylesheet" href="/status.css">
-  <script src="/status.js" defer></script><% } %>
+  <%# Here and not in a style file: browsers decide whether to animate a page change before a file from the network arrives. %>
+  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <link rel="preload" href="/fonts/chivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="<%= fileUrl('/favicon.svg') %>" type="image/svg+xml">
+  <link rel="stylesheet" href="<%= fileUrl('/app.css') %>">
+  <script src="<%= fileUrl('/app.js') %>" defer></script>
+  <% if ((typeof useHome !== 'undefined' && useHome) || (typeof demo !== 'undefined' && demo)) { %><link rel="stylesheet" href="<%= fileUrl('/demo.css') %>"><% } %>
+  <% if (typeof useHome !== 'undefined' && useHome) { %><link rel="stylesheet" href="<%= fileUrl('/home.css') %>">
+  <script src="<%= fileUrl('/home.js') %>" defer></script><% } %>
+  <% if (typeof useLab !== 'undefined' && useLab) { %><link rel="stylesheet" href="<%= fileUrl('/lab.css') %>">
+  <script src="<%= fileUrl('/lab.js') %>" defer></script><% } %>
+  <% if (typeof useStatus !== 'undefined' && useStatus) { %><link rel="stylesheet" href="<%= fileUrl('/status.css') %>">
+  <script src="<%= fileUrl('/status.js') %>" defer></script><% } %>
 </head>

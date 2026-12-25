@@ -90,7 +90,7 @@
         <p>Who is waiting, for how long, and which times are free. This is the real page, filled with invented patients.</p>
         <% if (offered) { %><form method="post" action="/demo/start"><button class="button primary" type="submit" name="role" value="admin">Open the desk</button></form><% } %>
       </div>
-      <picture class="desk-shot"><source srcset="/img/desk-dark.webp" media="(prefers-color-scheme:dark)"><img src="/img/desk-light.webp" width="2400" height="1500" loading="lazy" alt="The scheduling desk: four counts, a chart of requests per day, the waiting list with a free-time picker, and the booked visits."></picture>
+      <picture class="desk-shot"><source srcset="<%= fileUrl('/img/desk-dark.webp') %>" media="(prefers-color-scheme:dark)"><img src="<%= fileUrl('/img/desk-light.webp') %>" width="2400" height="1500" loading="lazy" alt="The scheduling desk: four counts, a chart of requests per day, the waiting list with a free-time picker, and the booked visits."></picture>
     </div>
   </section>
 

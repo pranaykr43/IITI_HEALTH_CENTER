@@ -58,3 +58,19 @@ test('visitors who asked for less movement get a still page', async ({ page }) =
   expect(await page.evaluate(() => globalThis.document.getAnimations().length)).toBe(0);
   await expect(page.locator('.hero-slip .stamp')).toBeVisible();
 });
+
+test('page changes are animated on a slow connection too', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'The other browsers cannot report this.');
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route(/\.(css|woff2)/, async (route) => { await new Promise((resolve) => { setTimeout(resolve, 300); }); await route.continue(); });
+  await page.addInitScript(() => globalThis.addEventListener('pagereveal', (event) => { globalThis.animated = Boolean(event.viewTransition); }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try as Patient' }).click();
+  await expect(page.getByRole('heading', { name: 'Your appointments' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => globalThis.animated), 'the page was drawn with an animation').toBe(true);
+  await page.getByRole('button', { name: 'Leave demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Try it now. No account needed.' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => globalThis.animated), 'the page was drawn with an animation').toBe(true);
+  expect(errors).toEqual([]);
+});

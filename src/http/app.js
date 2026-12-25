@@ -1,4 +1,3 @@
-const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
 const cookieParser = require('cookie-parser');
@@ -14,6 +13,7 @@ const { createDemo } = require('../demo/demo');
 const { describeTargets } = require('../services/status-presenter');
 const { createServices } = require('./services');
 const { setUpPages, addErrorPages } = require('./pages');
+const { servePublicFiles } = require('./public-files');
 const { createLabRouter } = require('./lab-routes');
 const { createStatusRouter } = require('./status-routes');
 const { createRouter, safeEqual } = require('./routes');
@@ -52,7 +52,7 @@ function createApp(options = {}) {
   app.use(express.json({ limit: '32kb' }));
   app.use(express.urlencoded({ extended: false, limit: '32kb' }));
   app.use(cookieParser());
-  app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: config.nodeEnv === 'production' ? '1d' : 0 }));
+  app.use(servePublicFiles({ keep: ['production', 'demo'].includes(config.nodeEnv) }));
   app.use(pinoHttp({
     logger,
     genReqId: (req) => req.get('x-request-id') || crypto.randomUUID(),
