@@ -6,8 +6,9 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Health Centre appointment coordination for patients and care teams.">
   <title><%= typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : (typeof title !== 'undefined' && title && title !== 'Health Centre' ? `${title} | Health Centre` : 'Health Centre') %></title>
-  <%# Here and not in a style file: browsers decide whether to animate a page change before a file from the network arrives. %>
-  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <%# Here and not in a style file: browsers decide whether to animate a page change before a file from the network arrives.
+     Not in Safari's engine, the only one with -webkit-hyphens: there, a page opened during the animation sometimes never loads. %>
+  <style>@supports not (-webkit-hyphens:none){@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}}</style>
   <link rel="preload" href="/fonts/chivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="<%= fileUrl('/favicon.svg') %>" type="image/svg+xml">
   <link rel="stylesheet" href="<%= fileUrl('/app.css') %>">

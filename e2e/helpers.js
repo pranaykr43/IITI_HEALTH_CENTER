@@ -1,3 +1,5 @@
+const { expect } = require('@playwright/test');
+
 const PASSWORD = 'E2E-only-Strong-Password-2026!';
 
 async function signIn(page, role) {
@@ -16,8 +18,16 @@ async function signIn(page, role) {
   const signInRole = role === 'admin' ? 'admin' : role.startsWith('doctor') ? 'doctor' : 'patient';
   const label = signInRole === 'admin' ? 'Administrator' : signInRole[0].toUpperCase() + signInRole.slice(1);
   await page.goto(`/login/${signInRole}`);
-  await page.getByLabel('Email address').fill(emails[role]);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  const email = page.getByLabel('Email address');
+  const password = page.getByLabel('Password', { exact: true });
+  // The page puts the cursor in the first field. On a busy computer that can happen while the test
+  // fills in the second one, and the text ends up in the wrong place.
+  await expect(async () => {
+    await email.fill(emails[role]);
+    await password.fill(PASSWORD);
+    await expect(email).toHaveValue(emails[role], { timeout: 500 });
+    await expect(password).toHaveValue(PASSWORD, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await page.getByRole('button', { name: `Sign in as ${label}` }).click();
   await page.waitForURL('**/dashboard');
 }

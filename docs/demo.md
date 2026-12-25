@@ -38,7 +38,7 @@ An update or restart of the app ends all open demos. Visitors then see a message
 
 ## The front page
 
-The animations use only what browsers already have: CSS animations, page transitions between roles, and a small script (`src/public/home.js`) that tells the slip which part of the story is on screen. No animation library is loaded. People who asked their device for less movement get a still page, and without JavaScript the slip simply shows the finished visit.
+The animations use only what browsers already have: CSS animations, page transitions between roles, and a small script (`src/public/home.js`) that tells the slip which part of the story is on screen. No animation library is loaded. Page changes are not animated in Safari's engine, because a page opened during that animation sometimes never finished loading (seen in WebKit on Linux; `e2e/page-changes.spec.js` checks it). People who asked their device for less movement get a still page, and without JavaScript the slip simply shows the finished visit.
 
 The pictures of the scheduling desk in `src/public/img` are photographs of a demo copy.
 
