@@ -27,6 +27,8 @@ test('a visitor releases a slow version, hears the alarm and repairs it while so
   test.setTimeout(150_000);
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
+  // One outage at a time: a repeated test has to wait until the one before has closed.
+  await expect.poll(async () => (await page.request.get('/lab/outage')).text(), { timeout: 40_000 }).toContain('data-on="false"');
   await page.goto('/lab');
   await page.getByRole('link', { name: 'Start the practice outage' }).click();
   await expect(page.getByRole('heading', { name: 'You are on call' })).toBeVisible();
