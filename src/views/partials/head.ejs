@@ -7,9 +7,10 @@
   <meta name="description" content="Health Centre appointment coordination for patients and care teams.">
   <title><%= typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : (typeof title !== 'undefined' && title && title !== 'Health Centre' ? `${title} | Health Centre` : 'Health Centre') %></title>
   <%# Here and not in a style file: browsers decide whether to animate a page change before a file from the network arrives.
-     Not in Safari's engine, the only one with -webkit-hyphens: there, a page opened during the animation sometimes never loads. %>
+     Safari's engine, the only one with -webkit-hyphens, does without: pages got stuck there more often with it.
+     The main cause was a <link rel="preload"> for the heading font. Don't add one: in WebKit on Linux 35 of 1,000 page
+     changes then never finished loading, and none of 1,180 without it. %>
   <style>@supports not (-webkit-hyphens:none){@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}}</style>
-  <link rel="preload" href="/fonts/chivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="<%= fileUrl('/favicon.svg') %>" type="image/svg+xml">
   <link rel="stylesheet" href="<%= fileUrl('/app.css') %>">
   <script src="<%= fileUrl('/app.js') %>" defer></script>
