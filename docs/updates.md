@@ -48,6 +48,8 @@ The script ends with 0 when the new version is live, 1 when the old version is s
 | Repaired version | Goes live |
 | Accepted database change, but unhealthy | Left for a person |
 
+Measured there on 2026-12-25 with the slow version: 97 seconds from the start of the update until the old version was live again, all 85 things saved in the meantime still there, and a longest interruption of about 3 seconds for a visitor who opened a page every second. A smaller server takes longer.
+
 ## Limits
 
 - **It judges what it can see.** The script opens public pages only. A page behind the sign-in is covered by the alarms, which need real visitors to use it during the 3 minutes.
