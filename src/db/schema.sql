@@ -109,6 +109,8 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
 
+CREATE INDEX IF NOT EXISTS idx_audit_log_aggregate ON audit_log(aggregate_id);
+
 -- Alarms raised by src/monitoring. Adding the table needs no migration, and older versions ignore it.
 CREATE TABLE IF NOT EXISTS incidents (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
