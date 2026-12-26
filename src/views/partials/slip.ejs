@@ -38,7 +38,7 @@
     <dl class="slip-facts">
       <div><dt>Requested</dt><dd><%= formatDateTime(item.requestedAt) %></dd></div>
       <% if (viewer !== 'patient') { %>
-        <% if (viewer === 'admin') { %><div><dt>Doctor</dt><dd><%= item.doctorName || 'Not assigned' %></dd></div><% } %>
+        <% if (viewer === 'admin') { %><div><dt>Doctor</dt><dd><%= item.doctorName || 'No doctor yet' %></dd></div><% } %>
         <% if (item.changeCount) { %><div><dt>Changes</dt><dd><%= item.changeCount %></dd></div><% } %>
         <div><dt>Patient</dt><dd><%= item.patientAge %> years, <%= item.patientPhone %><% if (item.openRequests > 1) { %> (<%= item.openRequests %> open requests)<% } %></dd></div>
       <% } %>
