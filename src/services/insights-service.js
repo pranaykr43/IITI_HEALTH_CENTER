@@ -29,6 +29,8 @@ function createInsightsService(db, { clinicTimeZone = 'Asia/Kolkata', slotMinute
     const monthAgoIso = new Date(nowMs - 30 * DAY_MS).toISOString();
 
     const queue = db.prepare(`${withNames} WHERE appointments.status = 'requested' ORDER BY appointments.requested_at ASC LIMIT 100`).all().map(mapAppointment);
+    const countChanges = db.prepare('SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?');
+    for (const item of queue) item.changeCount = countChanges.get(item.id).count;
     const upcoming = db.prepare(`${withNames} WHERE appointments.status = 'confirmed' AND appointments.scheduled_for >= ? ORDER BY appointments.scheduled_for ASC LIMIT 60`).all(nowIso).map(mapAppointment);
     const countOpen = db.prepare("SELECT COUNT(*) AS count FROM appointments WHERE patient_id = ? AND status = 'requested'");
     for (const item of queue) item.openRequests = countOpen.get(item.patientId).count;
