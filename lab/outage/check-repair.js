@@ -56,12 +56,19 @@ function report({ ok, tests, problems }) {
   ].join('\n');
 }
 
+// GitHub shows the report only to people who are signed in. Notes like this one can be read by everybody.
+function note({ ok, tests, problems }) {
+  const lines = [...tests.map((test) => `${test.title}: ${alarmText(test)}, ${test.slow} of ${test.visits} visits too slow, longest wait ${test.longestMs} ms`), ...problems];
+  const text = lines.join('\n').replace(/%/g, '%25').replace(/\r?\n/g, '%0A');
+  return `::${ok ? 'notice' : 'error'} title=${ok ? 'The repair ends the outage' : 'This repair is not proven'}::${text}`;
+}
+
 async function main([branch, before, after]) {
   const result = await checkRepair({ outage: outageOf(branch), before: path.resolve(before), after: path.resolve(after) });
   const text = report(result);
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
-  for (const problem of result.problems) console.log(`::error::${problem}`);
+  console.log(note(result));
   return result.ok ? 0 : 1;
 }
 
@@ -69,4 +76,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).then((code) => process.exit(code), (error) => { console.error(error.message); process.exit(1); });
 }
 
-module.exports = { checkRepair, outageOf, report };
+module.exports = { checkRepair, note, outageOf, report };

@@ -7,7 +7,7 @@ const { CASES, AUDIT_INDEX } = require('../lab/outage/cases');
 const { execFile } = require('node:child_process');
 const { createAppCopy } = require('../lab/practice-copy');
 const { play } = require('../lab/outage/play');
-const { checkRepair, outageOf, report } = require('../lab/outage/check-repair');
+const { checkRepair, note, outageOf, report } = require('../lab/outage/check-repair');
 
 test('every change of every outage can be left out of its release', async () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'health-cases-'));
@@ -92,12 +92,13 @@ test('GitHub judges a repair by the code before and after it', async () => {
       if (next instanceof Error) throw next;
       return next;
     });
-    return { ok, problems: problems.join(' '), asked, text: report({ ok, tests, problems }) };
+    return { ok, problems: problems.join(' '), asked, text: report({ ok, tests, problems }), note: note({ ok, tests, problems }) };
   };
   const good = await judge(result(true), result(false, page(true)), result(false, page(true)));
   assert.equal(good.ok, true);
   assert.deepEqual(good.asked.map(({ versions, history }) => [versions.after, history]), [[undefined, undefined], ['a', 500], ['a', 1000]]);
   assert.match(good.text, /\| Before the repair \| rang after 10\.0 s \| 6 of 40 visits/);
+  assert.match(good.note, /^::notice title=The repair ends the outage::Before the repair: rang after 10\.0 s, 6 of 40 visits too slow, longest wait 90 ms%0AWith the repair: quiet/);
   assert.equal((await judge(result(false), result(true), result(false, page(true)), result(false, page(true)))).ok, true, 'a second try');
 
   for (const [results, reason] of [
@@ -111,6 +112,7 @@ test('GitHub judges a repair by the code before and after it', async () => {
     assert.equal(bad.ok, false);
     assert.match(bad.problems, reason);
     assert.match(bad.text, /This repair is not proven/);
+    assert.match(bad.note, /^::error title=This repair is not proven::[^\n]+$/);
   }
 });
 
