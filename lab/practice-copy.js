@@ -30,9 +30,9 @@ function createPracticeCopy(folder, { edits = [], files = {} } = {}) {
 }
 
 // The whole app instead of only the booking code, for the practice outage. This one does not hold
-// up the website while it copies.
-async function createAppCopy(folder, edits = []) {
-  await fs.promises.cp(path.join(ROOT, 'src'), path.join(folder, 'src'), { recursive: true });
+// up the website while it copies. `from` is another folder with the app, instead of today's code.
+async function createAppCopy(folder, edits = [], from = ROOT) {
+  await fs.promises.cp(path.join(from, 'src'), path.join(folder, 'src'), { recursive: true });
   for (const [file, before, after] of edits) {
     const target = path.join(folder, file);
     const text = (await fs.promises.readFile(target, 'utf8')).replace(/\r\n/g, '\n');

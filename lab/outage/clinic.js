@@ -181,11 +181,33 @@ setInterval(() => {
   tell({ type: 'check', state: speed.state, text: speed.text, alarm: speed.alarm });
 }, checkEveryMs);
 
-parentPort.on('message', ({ state }) => {
+// Every index, trigger and column that a new clinic gets from this version.
+function databaseParts(state) {
+  const fresh = from(state, 'db').openDatabase(':memory:');
+  try {
+    const parts = fresh.prepare('SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL').all();
+    return parts.flatMap(({ type, name, sql }) => (type === 'table'
+      ? [`table ${name}`, ...fresh.pragma(`table_info("${name}")`).map((column) => `column ${name}.${column.name}`)]
+      : [`${type} ${name}: ${sql.replace(/\s+/g, ' ')}`]));
+  } finally { fresh.close(); }
+}
+// The clinic is already open, so it would not notice a repair that only breaks new ones, or one that
+// takes something away. Returns what is wrong.
+function checkDatabase() {
+  const before = databaseParts('original');
+  let after = [];
+  try { after = databaseParts('broken'); } catch (error) { return `a new clinic with an empty database cannot open: ${error.message}`; }
+  const lost = before.filter((part) => !after.includes(part));
+  return lost.length ? `the repair removes or changes parts of the database that were there: ${lost.join(', ')}` : null;
+}
+
+parentPort.on('message', ({ state, checkDatabase: wanted }) => {
+  if (wanted) return tell({ type: 'database', problem: checkDatabase() });
   try {
     release(state);
     tell({ type: 'released', state });
   } catch (error) {
     tell({ type: 'log', entry: { level: 50, msg: `the release failed: ${error.message}` } });
   }
+  return undefined;
 });

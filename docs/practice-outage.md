@@ -51,6 +51,17 @@ echo '{"case":"change-counts","without":"C2"}' | node lab/outage/play.js
 
 With a repair it also opens each page twice, with and without the repair, and reports any page that shows something else. A repair that only hides the new feature is caught this way.
 
+Before that, it opens a new and empty database with the release and with the repair, and compares them. A repair is refused when a new clinic could not open, or when an index, a column or a table is gone. Both have happened: one AI repair put its index above the table, and another one wrote over an index.
+
+## Repairs as pull requests
+
+A proven repair can become a pull request. It never goes to `main`: a `practice/...` branch holds the bad release, with one commit for each of its changes, and the repair goes there. `.github/workflows/repair.yml` checks it on GitHub's computers:
+
+- **tests** runs the app's own tests, without those of the lab.
+- **outage** plays the outage with the code before the repair, with it, and with twice the history (`lab/outage/check-repair.js`). It takes this judge from `main`, so a repair cannot change it.
+
+A person merges the pull request or closes it. Neither changes the live website.
+
 The recorded investigations are in `lab/recordings/outages/`, and `runs.json` there lists every run, also the ones that went wrong.
 
 ## Files
@@ -60,6 +71,7 @@ The recorded investigations are in `lab/recordings/outages/`, and `runs.json` th
 | `lab/outage/cases.js` | The three outages: their changes, as edits to today's code, and the real cause |
 | `lab/outage/releases.js` | The versions that a visitor meets |
 | `lab/outage/play.js` | Plays an outage without a visitor, for the AI team |
+| `lab/outage/check-repair.js` | Judges a pull request with a repair |
 | `src/services/investigations.js` | Prepares the recorded investigations for the page |
 | `lab/outage/clinic.js` | Runs one version with its database and its alarm |
 | `lab/outage/run.js` | Sends the visitors and measures how long they wait |

@@ -77,6 +77,34 @@
     "firstIdeaRight": true,
     "theories": 1,
     "fixRounds": 1,
+    "solved": false,
+    "note": "The repair ended the outage, but it created its index above the table it belongs to. A new clinic with an empty database could not have opened. Every replay now checks that first."
+  },
+  {
+    "id": "change-counts",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 145,
+    "outcome": "repair ready",
+    "firstIdeaRight": true,
+    "theories": 1,
+    "fixRounds": 1,
+    "solved": false,
+    "note": "The repair ended the outage, but it wrote over another index, and the report did not say so. The replay now refuses a repair that takes anything out of the database."
+  },
+  {
+    "id": "change-counts",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 148,
+    "outcome": "repair ready",
+    "firstIdeaRight": true,
+    "theories": 1,
+    "fixRounds": 1,
     "solved": true
   }
 ]

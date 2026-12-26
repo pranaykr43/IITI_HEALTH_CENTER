@@ -7,6 +7,7 @@ const { CASES, AUDIT_INDEX } = require('../lab/outage/cases');
 const { execFile } = require('node:child_process');
 const { createAppCopy } = require('../lab/practice-copy');
 const { play } = require('../lab/outage/play');
+const { checkRepair, outageOf, report } = require('../lab/outage/check-repair');
 
 test('every change of every outage can be left out of its release', async () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'health-cases-'));
@@ -61,6 +62,56 @@ test('playing an outage from the command line leaves nothing behind', async () =
     assert.match(bad.stderr, /the release failed: /);
     assert.deepEqual(fs.readdirSync(folder).filter((name) => name.startsWith('health-')), []);
   } finally { fs.rmSync(folder, { recursive: true, force: true }); }
+});
+
+// Both happened: an AI repair put its index above the table, and another one wrote over an index.
+test('a repair that harms the database is refused before it is played', async () => {
+  const [file, table, repaired] = AUDIT_INDEX;
+  const appointments = 'CREATE INDEX IF NOT EXISTS idx_appointments_doctor';
+  const sessions = 'CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);';
+  const index = repaired.replace(table, '').trim();
+  const quick = { case: 'change-counts', history: 1000, watchMs: 500 };
+  await Promise.all([
+    assert.rejects(play({ ...quick, edits: [[file, appointments, `${index}\n${appointments}`]] }), /^Error: a new clinic with an empty database cannot open: no such table: main\.audit_log$/),
+    assert.rejects(play({ ...quick, edits: [[file, sessions, index]] }), /^Error: the repair removes or changes parts .*: index idx_sessions_expiry: CREATE INDEX/),
+    assert.rejects(play({ ...quick, edits: [[file, '  summary TEXT NOT NULL,\n', '']] }), /column incidents\.summary/),
+  ]);
+});
+
+test('GitHub judges a repair by the code before and after it', async () => {
+  assert.equal(outageOf('practice/change-counts-20261226-151005'), 'change-counts');
+  for (const branch of ['main', 'practice/nothing-20261226-151005', 'practice/change-counts', 'practice/change-counts-20261226-151005; ls']) assert.throws(() => outageOf(branch), /does not belong/);
+
+  const page = (same) => [{ role: 'admin', address: '/dashboard', same }];
+  const result = (rings, pages = null) => ({ releasedAt: 5000, alarmAt: rings ? 15_000 : null, visits: 40, slow: rings ? 6 : 0, longestMs: 90, history: 500, pages });
+  const judge = async (...results) => {
+    const asked = [];
+    const { ok, tests, problems } = await checkRepair({ outage: 'change-counts', before: 'b', after: 'a' }, async (wanted) => {
+      asked.push(wanted);
+      const next = results.shift();
+      if (next instanceof Error) throw next;
+      return next;
+    });
+    return { ok, problems: problems.join(' '), asked, text: report({ ok, tests, problems }) };
+  };
+  const good = await judge(result(true), result(false, page(true)), result(false, page(true)));
+  assert.equal(good.ok, true);
+  assert.deepEqual(good.asked.map(({ versions, history }) => [versions.after, history]), [[undefined, undefined], ['a', 500], ['a', 1000]]);
+  assert.match(good.text, /\| Before the repair \| rang after 10\.0 s \| 6 of 40 visits/);
+  assert.equal((await judge(result(false), result(true), result(false, page(true)), result(false, page(true)))).ok, true, 'a second try');
+
+  for (const [results, reason] of [
+    [[result(false), result(false)], /did not happen without the repair/],
+    [[result(true), result(true), result(false, page(true))], /With the repair: the alarm still rings/],
+    [[result(true), result(false, page(true)), result(true)], /twice the history: the alarm still rings/],
+    [[result(true), result(false, page(false)), result(false, page(false))], /changes what people see: \/dashboard for admin\./],
+    [[result(true), new Error('a new clinic cannot open')], /does not work: a new clinic cannot open/],
+  ]) {
+    const bad = await judge(...results);
+    assert.equal(bad.ok, false);
+    assert.match(bad.problems, reason);
+    assert.match(bad.text, /This repair is not proven/);
+  }
 });
 
 test('a repair that hides the new feature is noticed', async () => {

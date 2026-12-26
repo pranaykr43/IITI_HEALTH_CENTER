@@ -157,7 +157,7 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
 
   async function launch(mine) {
     await Promise.all([
-      ...Object.keys(releases).map((state) => createAppCopy(path.join(mine.folder, state), releases[state].edits)),
+      ...Object.keys(releases).map((state) => createAppCopy(path.join(mine.folder, state), releases[state].edits, releases[state].from)),
       fs.promises.cp(path.join(LAB, 'outage'), path.join(mine.folder, 'lab', 'outage'), { recursive: true }),
       fs.promises.writeFile(path.join(mine.folder, 'package.json'), '{"private":true,"type":"commonjs"}\n'),
       fs.promises.symlink(path.join(ROOT, 'node_modules'), path.join(mine.folder, 'node_modules'), 'junction'),

@@ -26,7 +26,16 @@ test('every outage has an investigation, and the list of runs hides nothing', ()
 test('recorded repairs still fit the code, and a visitor releases the one the AI wrote', async () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'health-repairs-'));
   try {
-    for (const { id, edits } of items) await createAppCopy(path.join(folder, id), [...CASES[id].changes.flatMap((change) => change.edits), ...edits]);
+    fs.symlinkSync(path.join(__dirname, '..', 'node_modules'), path.join(folder, 'node_modules'), 'junction');
+    const open = (name) => require(path.join(folder, name, 'src', 'db')).openDatabase(':memory:');
+    const indexes = (db) => { try { return db.prepare("SELECT name FROM sqlite_master WHERE type = 'index'").pluck().all(); } finally { db.close(); } };
+    for (const { id, edits } of items) {
+      const release = CASES[id].changes.flatMap((change) => change.edits);
+      await createAppCopy(path.join(folder, `${id}-before`), release);
+      await createAppCopy(path.join(folder, id), [...release, ...edits]);
+      const after = indexes(open(id));
+      assert.deepEqual(indexes(open(`${id}-before`)).filter((name) => !after.includes(name)), [], `${id}: a new clinic opens, and no index is lost`);
+    }
   } finally { fs.rmSync(folder, { recursive: true, force: true }); }
   assert.equal(releases.repaired.byTheAi, true);
   assert.deepEqual(releases.repaired.change, items[0].edits);

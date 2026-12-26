@@ -77,6 +77,9 @@
       <p class="section-note"><%- include('partials/lab-text', { text: item.repair }) %></p>
       <%- include('partials/lab-diff', { diff: item.fixLines }) %>
       <p class="section-note">Code also opened every page with and without the repair. They show the same, only faster. A person still decides whether it goes live.</p>
+      <% if (item.pullRequest) { %>
+      <p class="section-note">The team’s repair is a real <a href="<%= item.pullRequest %>">pull request on GitHub</a>. There, GitHub played the outage once more on its own computer, and a person decides.</p>
+      <% } %>
     <% } else if (item.solved) { %>
       <h2 id="repair-title">Nothing to repair in the release</h2>
       <p class="section-note">The team proved that <%= guilty.id %> causes the outage, and changed no code. A person decides what to do about it.</p>

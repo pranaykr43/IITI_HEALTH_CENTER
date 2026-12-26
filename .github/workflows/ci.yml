@@ -1,8 +1,11 @@
 name: CI
 
+# Practice branches hold a bad release on purpose. Repairs of it have their own checks in repair.yml.
 on:
   push:
+    branches-ignore: ['practice/**', 'ai/**']
   pull_request:
+    branches-ignore: ['practice/**']
 
 jobs:
   verify:

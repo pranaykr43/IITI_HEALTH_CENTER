@@ -1,0 +1,61 @@
+name: Repair
+
+# Checks the repairs that the AI team of Break the Fix proposes. They go to a practice branch that
+# holds a bad release on purpose, never to main.
+on:
+  pull_request:
+    branches: ['practice/**']
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npx eslint src
+      - name: The app's own tests
+        # Without the tests of the lab. They plant the same bad release again, which is already here.
+        run: |
+          set -o pipefail
+          ls test/*.test.js | grep -vE '/(lab|investigations|outage|outage-cases)\.test\.js$' \
+            | xargs node --test --test-reporter=tap | tee tests.tap || {
+            grep -E '^ *not ok|^ *error: ' tests.tap | head -20 | sed 's/^ */::error::/'
+            exit 1
+          }
+
+  outage:
+    runs-on: ubuntu-latest
+    steps:
+      # The judge comes from main, so a repair cannot change it.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          path: judge
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: before
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: after
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: judge/package-lock.json
+      - run: npm ci
+        working-directory: judge
+      - name: Play the outage before and after the repair
+        env:
+          BRANCH: ${{ github.base_ref }}
+        run: node lab/outage/check-repair.js "$BRANCH" ../before ../after
+        working-directory: judge
+        timeout-minutes: 10
