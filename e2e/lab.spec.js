@@ -3,6 +3,8 @@ const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 
 const seriousProblems = async (page) => {
+  // Text that is still fading in has too little contrast for a moment.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((item) => item.effect.getComputedTiming().endTime !== Infinity).map((item) => item.finished)));
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return violations.filter(({ impact }) => ['serious', 'critical'].includes(impact)).map(({ id, nodes }) => `${id}: ${nodes[0].html}`);
 };

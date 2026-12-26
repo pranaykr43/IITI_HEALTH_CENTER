@@ -48,7 +48,7 @@ function play({ case: id, without = null, edits = [], history = null, watchMs = 
         if (message.type === 'log' && message.entry.msg?.startsWith('the release failed')) {
           done = true;
           outage.close();
-          return reject(new Error(message.entry.msg));
+          return outage.gone().then(() => reject(new Error(message.entry.msg)));
         }
         if (message.type === 'log') {
           log.push({ at: message.at, ...message.entry });
@@ -68,9 +68,10 @@ function play({ case: id, without = null, edits = [], history = null, watchMs = 
       if (edits.length && !alarm) child.send({ compare: true }); else end();
     }
 
-    function end() {
+    async function end() {
       const { visits, reason } = outage.state();
       outage.close();
+      await outage.gone();
       if (releasedAt === null) return reject(new Error(`The clinic did not open (${reason})`));
       const until = alarm?.at ?? releasedAt + watchMs;
       const own = visits.filter((visit) => visit.from + visit.ms <= until);

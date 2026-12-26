@@ -61,15 +61,16 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
     tellWatchers('phase', { phase, version: run.version, evidence: run.evidence, result: run.result, reason: run.reason, clock: run.clock });
   }
 
-  async function removeFolder(folder) {
+  async function removeFolder({ folder, isGone }) {
     await fs.promises.rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch((error) => logger.warn({ component: 'outage', err: error }, 'a practice folder could not be removed'));
+    isGone();
   }
 
   function stop(reason) {
     if (!isOn()) return;
     clearInterval(run.timer);
     run.child?.kill('SIGKILL');
-    if (!run.child) removeFolder(run.folder);
+    if (!run.child) removeFolder(run);
     run.inside = [];
     logger.info({ component: 'outage', reason, during: run.phase, repairedBy: run.repairedBy }, 'the practice outage ended');
     enter('over', 0, { reason });
@@ -161,7 +162,7 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
       fs.promises.writeFile(path.join(mine.folder, 'package.json'), '{"private":true,"type":"commonjs"}\n'),
       fs.promises.symlink(path.join(ROOT, 'node_modules'), path.join(mine.folder, 'node_modules'), 'junction'),
     ]);
-    if (mine.phase === 'over') return removeFolder(mine.folder);
+    if (mine.phase === 'over') return removeFolder(mine);
     const packages = fs.realpathSync(path.join(ROOT, 'node_modules'));
     // Like the lab's checks, the program gets no settings or secrets, may read only its own folder
     // and the packages, and cannot write files or start programs.
@@ -186,7 +187,7 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
         logger.error({ component: 'outage', code, trouble }, 'the practice clinic stopped');
         stop('crashed');
       }
-      removeFolder(mine.folder);
+      removeFolder(mine);
     });
     try { os.setPriority(child.pid, os.constants.priority.PRIORITY_LOW); } catch { /* it already ended */ }
     return undefined;
@@ -210,6 +211,7 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
       visits: [], inside: [], events: [], seen: new Set(), check: null, evidence: null, result: null, reason: null, history: null,
       version: null, releasedAt: null, alarmAt: null, actedAt: null, repairedBy: null, goneSince: now(),
     };
+    mine.gone = new Promise((resolve) => { mine.isGone = resolve; });
     run = mine;
     enter('opening', limits.openMs);
     mine.timer = setInterval(() => { if (run === mine) watchOver(); }, SECOND);
@@ -254,7 +256,10 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
     watchers.clear();
   }
 
-  return { start, act, watch, close, isMine, isOn, state: publicState, releases };
+  // For a program that wants to end: resolves when nothing of the last outage is left on the disk.
+  const gone = async () => run?.gone;
+
+  return { start, act, watch, close, gone, isMine, isOn, state: publicState, releases };
 }
 
 module.exports = { createOutageService, SLOW_MS };

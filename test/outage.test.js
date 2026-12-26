@@ -3,12 +3,19 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
+const path = require('node:path');
 const { setTimeout: sleep } = require('node:timers/promises');
 const pino = require('pino');
 const request = require('supertest');
 const { createApp } = require('../src/http/app');
 const { loadConfig } = require('../src/config');
 const { createOutageService } = require('../src/services/outage-service');
+
+// Test files run side by side, and others play outages too. With a temporary folder of its own, this
+// file sees only what its own outages leave behind.
+const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'health-own-')));
+for (const name of ['TMPDIR', 'TEMP', 'TMP']) process.env[name] = temporary;
+test.after(() => fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }));
 
 const logger = pino({ level: 'silent' });
 const folders = () => fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('health-outage-'));

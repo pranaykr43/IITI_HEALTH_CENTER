@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { CASES, AUDIT_INDEX } = require('../lab/outage/cases');
+const { execFile } = require('node:child_process');
 const { createAppCopy } = require('../lab/practice-copy');
 const { play } = require('../lab/outage/play');
 
@@ -41,6 +42,25 @@ test('playing an outage again shows who is guilty, and whether a repair works', 
   assert.throws(() => play({ ...quick, without: 'C9' }), /not part of this outage/);
   const typo = ['src/services/insights-service.js', 'item.changeCount =', 'item.changeCount = ='];
   await assert.rejects(play({ ...quick, history: 1000, edits: [typo] }), /the release failed: /);
+});
+
+test('playing an outage from the command line leaves nothing behind', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'health-play-'));
+  try {
+    const typo = ['src/services/insights-service.js', 'item.changeCount =', 'item.changeCount = ='];
+    const script = path.join(__dirname, '..', 'lab', 'outage', 'play.js');
+    const play = (wanted) => new Promise((resolve) => {
+      execFile(process.execPath, [script], { env: { ...process.env, TMPDIR: folder, TEMP: folder, TMP: folder } }, (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }))
+        .stdin.end(JSON.stringify(wanted));
+    });
+    const [good, bad] = await Promise.all([
+      play({ case: 'change-counts', history: 1000, watchMs: 500 }), play({ case: 'change-counts', history: 1000, edits: [typo] }),
+    ]);
+    assert.equal(JSON.parse(good.stdout).alarmAt, null);
+    assert.equal(bad.code, 1);
+    assert.match(bad.stderr, /the release failed: /);
+    assert.deepEqual(fs.readdirSync(folder).filter((name) => name.startsWith('health-')), []);
+  } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 });
 
 test('a repair that hides the new feature is noticed', async () => {
