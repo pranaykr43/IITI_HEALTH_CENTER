@@ -33,9 +33,9 @@ const EXPLAIN = {
   resting: 'The practice clinic was used a lot in the last hour and is resting. Please try again later.',
 };
 
-function createOutageService({ logger, siteIsWell = () => true, now = Date.now, limits: ownLimits = {}, clinic = {}, freeMemoryMb = () => os.freemem() / 1024 / 1024 } = {}) {
+function createOutageService({ logger, siteIsWell = () => true, now = Date.now, limits: ownLimits = {}, clinic = {}, freeMemoryMb = () => os.freemem() / 1024 / 1024, releases: ownReleases = null, listen = () => {} } = {}) {
   const { createAppCopy, ROOT } = require(path.join(LAB, 'practice-copy'));
-  const releases = require(path.join(LAB, 'outage', 'releases'));
+  const releases = ownReleases ?? require(path.join(LAB, 'outage', 'releases'));
   const limits = { ...LIMITS, ...ownLimits };
   const watchers = new Set();
   let starts = [];
@@ -102,10 +102,10 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
       const { version } = releases[state];
       run.version = version;
       if (state === 'broken') {
-        note('release', `Version ${version} is live. It shows the desk how often each request was changed.`);
+        note('release', `Version ${version} is live, with ${releases[state].changes?.length ?? 'some'} changes.`);
         enter('broken', limits.brokenMs, { releasedAt: run.clock });
       } else {
-        note('release', state === 'healthy' ? 'The release was undone. Version 2.0 is live again.' : `Version ${version} is live. The audit log has an index now.`);
+        note('release', state === 'healthy' ? 'The release was undone. Version 2.0 is live again.' : `Version ${version} is live. It holds the repair.`);
         enter('recovering', limits.recoverMs, { actedAt: run.clock });
       }
     },
@@ -156,7 +156,7 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
 
   async function launch(mine) {
     await Promise.all([
-      ...['healthy', 'broken', 'repaired'].map((state) => createAppCopy(path.join(mine.folder, state), releases[state].edits)),
+      ...Object.keys(releases).map((state) => createAppCopy(path.join(mine.folder, state), releases[state].edits)),
       fs.promises.cp(path.join(LAB, 'outage'), path.join(mine.folder, 'lab', 'outage'), { recursive: true }),
       fs.promises.writeFile(path.join(mine.folder, 'package.json'), '{"private":true,"type":"commonjs"}\n'),
       fs.promises.symlink(path.join(ROOT, 'node_modules'), path.join(mine.folder, 'node_modules'), 'junction'),
@@ -177,6 +177,7 @@ function createOutageService({ logger, siteIsWell = () => true, now = Date.now, 
     child.on('message', (message) => {
       if (mine.phase === 'over') return;
       mine.clock = message.at;
+      listen(message, mine.child);
       if (Object.hasOwn(heard, message.type)) heard[message.type](message);
     });
     child.on('error', (error) => logger.error({ component: 'outage', err: error }, 'the practice clinic could not start'));

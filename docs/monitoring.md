@@ -59,7 +59,7 @@ The address is never logged, because it can hold a secret. A failed message is l
 ## Limits
 
 - **It cannot report its own death.** If the process or the server is down, nothing here runs. Point an outside uptime check at `/readyz` as well.
-- **In a jam, visitors wait longer than the page says.** A request can queue before the app sees it at all. In the test below, the app measured 1.9 seconds while visitors measured 4.4.
+- **In a jam, visitors wait longer than the page says.** Requests that arrive together are all counted from the moment the first one starts, so a flood of quick requests shows up. But a request that arrives in the middle of a long query is seen only when that query is done. In the test below, the app measured 1.9 seconds while visitors measured 4.4.
 - **Quiet sites are not judged.** With fewer than 10 visits in 2 minutes, speed and errors count as unknown.
 - **The charts start again after a restart.** Measurements live in memory; only alarms are saved.
 - **Time spent waiting to write is not seen as query time.** It shows up as a slow page with little time in the database.

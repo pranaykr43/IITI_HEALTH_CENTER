@@ -197,7 +197,7 @@
     if (phase === 'changing') return;
     if (run.evidence) showEvidence(run.evidence);
     if (run.result) showResult(run.result);
-    find('[data-done]').textContent = run.version === '2.2' ? 'The index is in, and the desk keeps its new feature.' : 'Version 2.0 is back.';
+    find('[data-done]').textContent = run.version === '2.2' ? 'The repair is in, and the desk keeps its new feature.' : 'Version 2.0 is back.';
     // The result stays on the page after the clinic has closed.
     const step = phase === 'over' && run.result ? 'recovered' : phase;
     if (step === 'recovered') find('[data-again]').hidden = phase !== 'over';
@@ -286,6 +286,20 @@
       button.disabled = run?.phase === 'changing';
     }
   }
+
+  // The recorded answer of the AI team appears step by step, at a pace one can read.
+  const STEP_MS = 1800;
+  find('[data-ask]')?.addEventListener('click', ({ currentTarget: button }) => {
+    const steps = [...page.querySelectorAll('[data-steps] li')];
+    button.hidden = true;
+    find('[data-answer]').hidden = false;
+    find('[data-answer]').focus({ preventScroll: true });
+    if (calm.matches) return;
+    steps.forEach((step, index) => {
+      step.hidden = index > 0;
+      setTimeout(() => { step.hidden = false; }, index * STEP_MS);
+    });
+  });
 
   page.addEventListener('click', (event) => {
     const button = event.target.closest('[data-action]');

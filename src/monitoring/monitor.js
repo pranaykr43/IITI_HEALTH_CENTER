@@ -55,11 +55,23 @@ function createMonitor({ db, logger, readQueue, notify = async () => false, now 
   const timeDatabase = (database) => timeQueries(database, onQuery);
   timeDatabase(db);
 
-  // Goes first, so the time a request spends waiting for its turn is counted too. When a slow query
-  // holds up the server, most of a visitor's wait happens there and not in their own request.
+  // Requests that arrive together are handled one after the other. All of them were ready when the
+  // first one started, so the wait of the last one is counted from there. Without this, a flood of
+  // quick requests looks fast while every visitor waits.
+  let turnStarted = null;
+  function startOfTurn() {
+    if (turnStarted === null) {
+      turnStarted = performance.now();
+      setImmediate(() => { turnStarted = null; });
+    }
+    return turnStarted;
+  }
+
+  // Goes first, so everything the app does for a request is counted. The wait in front of a long
+  // query of somebody else is not: that request reaches the app only when the query is done.
   function middleware(req, res, next) {
     if (NOT_COUNTED.test(req.path)) return next();
-    const started = performance.now();
+    const started = startOfTurn();
     const request = { queries: 0, queryMs: 0, isPage: false };
     // "close" also comes when a visitor gives up waiting, which "finish" would miss.
     res.on('close', () => {

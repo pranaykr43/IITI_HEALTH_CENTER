@@ -1,0 +1,845 @@
+{
+  "id": "report-program",
+  "date": "2026-12-26",
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "seconds": 104,
+  "outcome": "cause found, not the release",
+  "firstIdeaRight": false,
+  "theories": 2,
+  "fixRounds": 0,
+  "solved": true,
+  "alarm": {
+    "text": "ALARM: Pages are slow. 40 of 208 pages were too slow (19.2%)",
+    "releasedAt": 8061,
+    "alarmAt": 16969
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Show doctors more of their booked visits"
+    },
+    {
+      "id": "C2",
+      "title": "Show the desk how often each request was changed"
+    },
+    {
+      "id": "C3",
+      "title": "Say \"No doctor yet\" instead of \"Not assigned\""
+    }
+  ],
+  "programs": [
+    "DeskReport/1.4"
+  ],
+  "facts": {
+    "graph_reader": [
+      {
+        "text": "Waiting started at 12 to 14 seconds when patients had 1 slow page out of 3.",
+        "sources": [
+          "T7"
+        ]
+      },
+      {
+        "text": "At 14 to 16 seconds, all groups experienced slow pages, including 89 slow pages from DeskReport/1.4, 2 from doctors, 2 from patients, and 1 from the desk.",
+        "sources": [
+          "T8"
+        ]
+      },
+      {
+        "text": "Before 12 seconds, no pages were too slow across patients, doctors, and the desk.",
+        "sources": [
+          "T2",
+          "T3",
+          "T4",
+          "T5",
+          "T6"
+        ]
+      },
+      {
+        "text": "After 12 seconds, the visitor types changed to include DeskReport/1.4 alongside doctors, patients, and the desk.",
+        "sources": [
+          "T7",
+          "T8",
+          "T9"
+        ]
+      }
+    ],
+    "log_reader": [
+      {
+        "text": "The page GET /admin/audit was opened 175 times and spent 6% of its time in the database.",
+        "sources": [
+          "A2"
+        ]
+      },
+      {
+        "text": "The audit log query ran 175 times with a typical duration of 16.5 ms and 3453.9 ms in total.",
+        "sources": [
+          "A5"
+        ]
+      },
+      {
+        "text": "The session lookup query ran 208 times with a typical duration of 0.1 ms and 9.2 ms in total.",
+        "sources": [
+          "A6"
+        ]
+      },
+      {
+        "text": "The database runs the audit query with a table scan on audit_log and a search on actor.",
+        "sources": [
+          "A10"
+        ]
+      }
+    ],
+    "change_reader": [
+      {
+        "text": "Change C1 increases the appointment query limit from 100 to 200.",
+        "sources": [
+          "C1"
+        ]
+      },
+      {
+        "text": "Change C2 runs a COUNT query on audit_log for each item in the queue.",
+        "sources": [
+          "C2"
+        ]
+      },
+      {
+        "text": "Change C2 adds an index on audit_log for aggregate_id.",
+        "sources": [
+          "C2"
+        ]
+      }
+    ]
+  },
+  "suspect": "DeskReport/1.4",
+  "cause": "DeskReport/1.4 repeatedly opens the audit page, triggering unindexed table scans on the audit_log table that consume database time and slow down all visitors.",
+  "ruledOut": [
+    {
+      "suspect": "C1",
+      "why": "C1 only increases the appointment query limit and does not cause table scans or slow down audit log queries."
+    },
+    {
+      "suspect": "C3",
+      "why": "C3 only changes text labels in the user interface and does not cause database performance issues."
+    }
+  ],
+  "advice": "Add an index on audit_log or optimize the audit log query to avoid full table scans.",
+  "experiments": [
+    {
+      "kind": "unchanged",
+      "title": "The same outage again, nothing changed",
+      "without": null,
+      "releasedAt": 7891,
+      "alarmAt": 18904,
+      "visits": 25,
+      "slow": 12,
+      "longestMs": 2151,
+      "history": 284814,
+      "dots": [
+        [
+          3167,
+          49
+        ],
+        [
+          3528,
+          7
+        ],
+        [
+          4058,
+          135
+        ],
+        [
+          4349,
+          13
+        ],
+        [
+          4747,
+          4
+        ],
+        [
+          5163,
+          17
+        ],
+        [
+          5557,
+          9
+        ],
+        [
+          5956,
+          5
+        ],
+        [
+          6385,
+          18
+        ],
+        [
+          6789,
+          12
+        ],
+        [
+          7293,
+          113
+        ],
+        [
+          7594,
+          11
+        ],
+        [
+          8010,
+          24
+        ],
+        [
+          8394,
+          6
+        ],
+        [
+          8813,
+          19
+        ],
+        [
+          9211,
+          8
+        ],
+        [
+          9614,
+          3
+        ],
+        [
+          10024,
+          10
+        ],
+        [
+          10540,
+          123
+        ],
+        [
+          10823,
+          3
+        ],
+        [
+          11234,
+          12
+        ],
+        [
+          11635,
+          8
+        ],
+        [
+          12036,
+          3
+        ],
+        [
+          12448,
+          10
+        ],
+        [
+          12847,
+          9
+        ],
+        [
+          15393,
+          2151
+        ],
+        [
+          15700,
+          2055
+        ],
+        [
+          15708,
+          1660
+        ],
+        [
+          15710,
+          1259
+        ],
+        [
+          15910,
+          1056
+        ],
+        [
+          16333,
+          667
+        ],
+        [
+          16362,
+          1106
+        ],
+        [
+          17188,
+          1113
+        ],
+        [
+          17532,
+          1053
+        ],
+        [
+          17563,
+          685
+        ],
+        [
+          18047,
+          763
+        ],
+        [
+          18380,
+          696
+        ]
+      ]
+    },
+    {
+      "kind": "without",
+      "title": "The same outage without C2",
+      "without": "C2",
+      "releasedAt": 7581,
+      "alarmAt": 16076,
+      "visits": 19,
+      "slow": 7,
+      "longestMs": 703,
+      "history": 284814,
+      "dots": [
+        [
+          2948,
+          30
+        ],
+        [
+          3326,
+          6
+        ],
+        [
+          3797,
+          72
+        ],
+        [
+          4134,
+          6
+        ],
+        [
+          4533,
+          3
+        ],
+        [
+          4944,
+          10
+        ],
+        [
+          5343,
+          6
+        ],
+        [
+          5743,
+          3
+        ],
+        [
+          6157,
+          9
+        ],
+        [
+          6564,
+          6
+        ],
+        [
+          7023,
+          65
+        ],
+        [
+          7365,
+          7
+        ],
+        [
+          7772,
+          14
+        ],
+        [
+          8163,
+          4
+        ],
+        [
+          8569,
+          10
+        ],
+        [
+          8967,
+          6
+        ],
+        [
+          9367,
+          2
+        ],
+        [
+          9775,
+          7
+        ],
+        [
+          10239,
+          69
+        ],
+        [
+          10576,
+          3
+        ],
+        [
+          10984,
+          8
+        ],
+        [
+          11387,
+          5
+        ],
+        [
+          11788,
+          3
+        ],
+        [
+          12196,
+          8
+        ],
+        [
+          13162,
+          567
+        ],
+        [
+          13707,
+          703
+        ],
+        [
+          14020,
+          616
+        ],
+        [
+          14439,
+          630
+        ],
+        [
+          14798,
+          588
+        ],
+        [
+          15192,
+          577
+        ],
+        [
+          15588,
+          568
+        ]
+      ]
+    },
+    {
+      "kind": "without",
+      "title": "The same outage without DeskReport/1.4",
+      "without": "DeskReport/1.4",
+      "releasedAt": 7716,
+      "alarmAt": null,
+      "visits": 54,
+      "slow": 0,
+      "longestMs": 70,
+      "history": 284814,
+      "dots": [
+        [
+          2889,
+          31
+        ],
+        [
+          3267,
+          6
+        ],
+        [
+          3735,
+          71
+        ],
+        [
+          4072,
+          5
+        ],
+        [
+          4479,
+          3
+        ],
+        [
+          4892,
+          10
+        ],
+        [
+          5292,
+          7
+        ],
+        [
+          5694,
+          3
+        ],
+        [
+          6114,
+          9
+        ],
+        [
+          6518,
+          5
+        ],
+        [
+          6982,
+          62
+        ],
+        [
+          7334,
+          7
+        ],
+        [
+          7752,
+          16
+        ],
+        [
+          8145,
+          4
+        ],
+        [
+          8557,
+          10
+        ],
+        [
+          8958,
+          6
+        ],
+        [
+          9360,
+          2
+        ],
+        [
+          9771,
+          7
+        ],
+        [
+          10237,
+          70
+        ],
+        [
+          10576,
+          2
+        ],
+        [
+          10994,
+          8
+        ],
+        [
+          11403,
+          6
+        ],
+        [
+          11808,
+          3
+        ],
+        [
+          12216,
+          8
+        ],
+        [
+          12617,
+          5
+        ],
+        [
+          13023,
+          3
+        ],
+        [
+          13487,
+          65
+        ],
+        [
+          13834,
+          5
+        ],
+        [
+          14236,
+          3
+        ],
+        [
+          14644,
+          7
+        ],
+        [
+          15045,
+          6
+        ],
+        [
+          15456,
+          2
+        ],
+        [
+          15867,
+          8
+        ],
+        [
+          16271,
+          6
+        ],
+        [
+          16732,
+          64
+        ],
+        [
+          17082,
+          7
+        ],
+        [
+          17486,
+          6
+        ],
+        [
+          17889,
+          3
+        ],
+        [
+          18305,
+          12
+        ],
+        [
+          18705,
+          5
+        ],
+        [
+          19108,
+          2
+        ],
+        [
+          19520,
+          8
+        ],
+        [
+          19981,
+          65
+        ],
+        [
+          20323,
+          2
+        ],
+        [
+          20736,
+          8
+        ],
+        [
+          21135,
+          5
+        ],
+        [
+          21538,
+          2
+        ],
+        [
+          21948,
+          7
+        ],
+        [
+          22354,
+          5
+        ],
+        [
+          22757,
+          3
+        ],
+        [
+          23221,
+          63
+        ],
+        [
+          23571,
+          6
+        ],
+        [
+          23973,
+          2
+        ],
+        [
+          24382,
+          7
+        ],
+        [
+          24783,
+          5
+        ],
+        [
+          25185,
+          2
+        ],
+        [
+          25599,
+          8
+        ],
+        [
+          25998,
+          4
+        ],
+        [
+          26470,
+          62
+        ],
+        [
+          26821,
+          8
+        ],
+        [
+          27223,
+          5
+        ],
+        [
+          27625,
+          2
+        ],
+        [
+          28036,
+          7
+        ],
+        [
+          28437,
+          6
+        ],
+        [
+          28842,
+          2
+        ],
+        [
+          29254,
+          10
+        ]
+      ]
+    }
+  ],
+  "repair": "",
+  "edits": [],
+  "events": [
+    {
+      "at": 0.1,
+      "who": "code",
+      "what": "ALARM: Pages are slow. 40 of 208 pages were too slow (19.2%). Three readers start at once.",
+      "tone": "bad"
+    },
+    {
+      "at": 5.0,
+      "who": "change_reader",
+      "what": "Change C1 increases the appointment query limit from 100 to 200. (C1)"
+    },
+    {
+      "at": 5.0,
+      "who": "change_reader",
+      "what": "Change C2 runs a COUNT query on audit_log for each item in the queue. (C2)"
+    },
+    {
+      "at": 5.0,
+      "who": "change_reader",
+      "what": "Change C2 adds an index on audit_log for aggregate_id. (C2)"
+    },
+    {
+      "at": 5.5,
+      "who": "graph_reader",
+      "what": "Waiting started at 12 to 14 seconds when patients had 1 slow page out of 3. (T7)"
+    },
+    {
+      "at": 5.5,
+      "who": "graph_reader",
+      "what": "At 14 to 16 seconds, all groups experienced slow pages, including 89 slow pages from DeskReport/1.4, 2 from doctors, 2 from patients, and 1 from the desk. (T8)"
+    },
+    {
+      "at": 5.5,
+      "who": "graph_reader",
+      "what": "Before 12 seconds, no pages were too slow across patients, doctors, and the desk. (T2, T3, T4, T5, T6)"
+    },
+    {
+      "at": 5.5,
+      "who": "graph_reader",
+      "what": "After 12 seconds, the visitor types changed to include DeskReport/1.4 alongside doctors, patients, and the desk. (T7, T8, T9)"
+    },
+    {
+      "at": 5.7,
+      "who": "log_reader",
+      "what": "The page GET /admin/audit was opened 175 times and spent 6% of its time in the database. (A2)"
+    },
+    {
+      "at": 5.7,
+      "who": "log_reader",
+      "what": "The audit log query ran 175 times with a typical duration of 16.5 ms and 3453.9 ms in total. (A5)"
+    },
+    {
+      "at": 5.7,
+      "who": "log_reader",
+      "what": "The session lookup query ran 208 times with a typical duration of 0.1 ms and 9.2 ms in total. (A6)"
+    },
+    {
+      "at": 5.7,
+      "who": "log_reader",
+      "what": "The database runs the audit query with a table scan on audit_log and a search on actor. (A10)"
+    },
+    {
+      "at": 19.5,
+      "who": "code",
+      "what": "The same outage again, nothing changed: the alarm rang after 11 s, 12 of 25 visits too slow, longest wait 2151 ms.",
+      "tone": "bad"
+    },
+    {
+      "at": 23.7,
+      "who": "detective",
+      "what": "list files"
+    },
+    {
+      "at": 28.0,
+      "who": "detective",
+      "what": "look at C1, C2"
+    },
+    {
+      "at": 31.6,
+      "who": "detective",
+      "what": "ask how the database runs SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?"
+    },
+    {
+      "at": 35.1,
+      "who": "detective",
+      "what": "Suspects C2, \"Show the desk how often each request was changed\". Change C2 runs a COUNT query inside a loop for every item in the queue on the desk view, causing numerous database operations that slow down page rendering."
+    },
+    {
+      "at": 51.5,
+      "who": "code",
+      "what": "The same outage without C2: the alarm rang after 8 s, 7 of 19 visits too slow, longest wait 703 ms.",
+      "tone": "bad"
+    },
+    {
+      "at": 55.7,
+      "who": "detective",
+      "what": "list files"
+    },
+    {
+      "at": 59.6,
+      "who": "detective",
+      "what": "look at C1"
+    },
+    {
+      "at": 60.6,
+      "who": "detective",
+      "what": "read src/services/audit-service.js, src/http/pages.js"
+    },
+    {
+      "at": 64.6,
+      "who": "detective",
+      "what": "ask how the database runs SELECT audit_log.id, audit_log.action, audit_log.aggregate_type AS aggregateType, audit_log.aggregate_id AS aggregateId, audit_log.metadata_json AS metadataJson, audit_log.created_at AS createdAt, actor.name AS actorName, actor.role AS actorRole FROM audit_log LEFT JOIN users AS actor ON actor.id = audit_log.actor_user_id ORDER BY audit_log.id DESC LIMIT ?"
+    },
+    {
+      "at": 73.6,
+      "who": "detective",
+      "what": "Suspects the program DeskReport/1.4. DeskReport/1.4 repeatedly opens the audit page, triggering unindexed table scans on the audit_log table that consume database time and slow down all visitors."
+    },
+    {
+      "at": 103.7,
+      "who": "code",
+      "what": "The same outage without DeskReport/1.4: no alarm, 0 of 54 visits too slow, longest wait 70 ms.",
+      "tone": "good"
+    },
+    {
+      "at": 103.7,
+      "who": "code",
+      "what": "Without DeskReport/1.4 there is no outage. The cause is proven.",
+      "tone": "good"
+    },
+    {
+      "at": 104.1,
+      "who": "code",
+      "what": "The cause is proven, and it is not the release. People decide what to do about the program.",
+      "tone": "good"
+    }
+  ]
+}

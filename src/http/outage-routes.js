@@ -2,6 +2,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { diffLines } = require('../services/lab-presenter');
+const { loadInvestigations, shorten } = require('../services/investigations');
 
 const COOKIE = 'health_outage';
 const HEARTBEAT_MS = 15_000;
@@ -12,7 +13,11 @@ function createOutageRouter({ outage, config, startLimit = 6 }) {
   const cookie = { httpOnly: true, sameSite: 'strict', secure: config.cookieSecure, path: '/lab/outage' };
   const streams = new Map();
   const { broken, repaired } = outage.releases;
-  const view = { releaseDiff: diffLines(broken.edits), repairDiff: diffLines(repaired.change) };
+  const investigation = loadInvestigations().items.find((item) => item.id === 'change-counts' && item.solved);
+  const view = {
+    changes: broken.changes.map(({ id, title, edits }) => ({ id, title, diff: diffLines(edits) })), repairDiff: diffLines(repaired.change), byTheAi: repaired.byTheAi,
+    investigation: investigation && { steps: shorten(investigation), date: investigation.date, minutes: investigation.minutes },
+  };
 
   const limiter = rateLimit({
     windowMs: 10 * 60_000, limit: startLimit, standardHeaders: 'draft-7', legacyHeaders: false,

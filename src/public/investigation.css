@@ -1,0 +1,57 @@
+/* An investigation of a practice outage. Uses the colours from app.css and the lab's styles. */
+.investigation>section{margin-top:56px}
+.investigation .section-note{max-width:74ch}
+.investigation h3{font-size:17px}
+.readers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:22px}
+.reader{padding-top:14px;border-top:3px solid var(--pen)}
+.reader .muted{margin-top:2px;font-size:14.5px}
+.reader ul{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.reader li{overflow-wrap:anywhere}
+.source{padding:1px 7px;border-radius:999px;background:var(--surface-sunk);color:var(--ink-faint);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.suspects{display:grid;margin:18px 0 0;padding:0;border-top:1px solid var(--line);list-style:none}
+.suspects li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.suspects li p{grid-column:1;max-width:80ch;color:var(--ink-soft);overflow-wrap:anywhere}
+.suspects li .suspect-name{color:var(--ink)}
+.suspects .stamp{grid-column:2;grid-row:1 / span 2}
+.suspects .is-guilty{margin-inline:-20px;padding-inline:20px;background:var(--rejected-wash)}
+.suspects .is-guilty p{color:var(--ink)}
+
+.experiments{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:36px 32px;margin:24px 0 0;padding:0;list-style:none}
+.experiments li{display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:8px;align-content:start}
+.experiments h3{align-self:end;max-width:26ch}
+.experiments svg{display:block;width:100%;height:auto;overflow:visible}
+.experiments circle{fill:var(--pen)}
+.experiments .is-slow{fill:var(--rejected)}
+.experiments line{stroke:var(--line-strong)}
+.experiments .limit{stroke-dasharray:5 4}
+.experiments .mark{stroke:var(--ink-faint)}
+.experiments .mark.is-alarm{stroke:var(--rejected)}
+.experiments text{fill:var(--ink-soft);font-size:11.5px}
+.experiments text.is-alarm{fill:var(--rejected)}
+.verdict{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.02em}
+.verdict.is-bad{color:var(--rejected)}
+.verdict.is-good{color:var(--completed)}
+.experiments .muted{font-size:14.5px}
+
+.investigation .diff{margin-top:14px}
+.investigation section>h3{margin-top:30px}
+.advice{max-width:74ch;margin-top:8px}
+.whole-log{margin-top:26px}
+.whole-log summary{width:fit-content;color:var(--pen);font-weight:600;cursor:pointer}
+.whole-log .timeline{margin-top:14px}
+.next-cases{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:48px;font-weight:600}
+.next-cases .button{margin-left:auto}
+@media (min-width:901px){
+  .investigation-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media (max-width:900px){
+  .readers{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@media (max-width:640px){
+  .suspects li{grid-template-columns:minmax(0,1fr)}
+  .suspects .is-guilty{margin-inline:-12px;padding-inline:12px}
+  .suspects .stamp{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
+  .next-cases .button{margin-left:0}
+}

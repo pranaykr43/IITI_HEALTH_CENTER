@@ -1,0 +1,82 @@
+[
+  {
+    "id": "report-program",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 109,
+    "outcome": "cause found, not the release",
+    "firstIdeaRight": false,
+    "theories": 3,
+    "fixRounds": 0,
+    "solved": true
+  },
+  {
+    "id": "last-change",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 172,
+    "outcome": "needs a human",
+    "firstIdeaRight": true,
+    "theories": 1,
+    "fixRounds": 3,
+    "solved": false,
+    "note": "It proved the cause but found no repair. Our database tool answered nothing when asked to create an index, so the agent believed the index existed. The tool now says that it only explains."
+  },
+  {
+    "id": "change-counts",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 32,
+    "outcome": "needs a human",
+    "firstIdeaRight": false,
+    "theories": 0,
+    "fixRounds": 0,
+    "solved": false,
+    "note": "The computer was busy with other work and the outage did not come back in the same way, so no idea could be tested. The team now plays it a second time before it gives up."
+  },
+  {
+    "id": "last-change",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 166,
+    "outcome": "repair ready",
+    "firstIdeaRight": true,
+    "theories": 1,
+    "fixRounds": 1,
+    "solved": true
+  },
+  {
+    "id": "report-program",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 104,
+    "outcome": "cause found, not the release",
+    "firstIdeaRight": false,
+    "theories": 2,
+    "fixRounds": 0,
+    "solved": true
+  },
+  {
+    "id": "change-counts",
+    "date": "2026-12-26",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "seconds": 233,
+    "outcome": "repair ready",
+    "firstIdeaRight": true,
+    "theories": 1,
+    "fixRounds": 1,
+    "solved": true
+  }
+]

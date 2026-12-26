@@ -1,4 +1,4 @@
-<%- include('partials/head', { useLab: true }) %>
+<%- include('partials/head', { useLab: true, useInvestigation: true }) %>
 <body class="site">
 <%- include('partials/public-header', { headerLink: { href: '/', label: 'Back to the Health Centre' } }) %>
 <main id="main" class="page-shell lab">
@@ -27,6 +27,22 @@
       <p>Put a bad release on a practice clinic, wait for its alarm, and bring it back. Everything runs live.</p>
     </div>
     <a class="button primary" href="/lab/outage">Start the practice outage</a>
+  </section>
+  <% } %>
+
+  <% if (investigations.length) { %>
+  <section aria-labelledby="investigations-title">
+    <h2 id="investigations-title">When the alarm rings, AI looks for the cause</h2>
+    <p class="section-note">Three agents read the evidence, a detective names a suspect, and code takes the suspect out and plays the same outage again.</p>
+    <ul class="break-list investigation-list">
+      <% investigations.forEach((item) => { %>
+        <li class="break-card">
+          <h3><a href="/lab/investigation/<%= item.id %>"><%= item.title %></a></h3>
+          <p><%= item.summary %></p>
+          <p class="break-meta"><span class="muted"><%= item.solved ? `Solved in ${item.minutes} min` : 'Handed to a human' %></span></p>
+        </li>
+      <% }) %>
+    </ul>
   </section>
   <% } %>
 

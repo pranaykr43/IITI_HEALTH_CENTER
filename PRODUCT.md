@@ -54,7 +54,7 @@ A patient-facing Health Centre website backed by a small Express and SQLite appl
 2. Keep patient, doctor, and administrator access distinct and enforced by the server.
 3. Preserve appointment and notification state across retries and process failures.
 4. Keep the local setup small and understandable.
-5. Let anybody try the clinic from the front page in one click, always in a private copy with invented patients and never with the site's own data. Say clearly what the demonstration does and what has not been integrated or verified. The repair lab at `/lab` always says what is live and what is recorded, and the practice outage at `/lab/outage` says what is real and what is invented. The real site always goes before the practice one.
+5. Let anybody try the clinic from the front page in one click, always in a private copy with invented patients and never with the site's own data. Say clearly what the demonstration does and what has not been integrated or verified. The repair lab at `/lab` always says what is live and what is recorded, and the practice outage at `/lab/outage` says what is real and what is invented. An answer of the AI counts only when code has tested it, and runs that went wrong are listed too. The real site always goes before the practice one.
 
 ## Accessibility & Inclusion
 

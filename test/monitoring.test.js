@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -181,6 +182,24 @@ test('time spent waiting behind somebody else is counted, and files are not page
   const { pages } = system.monitor.report().hour;
   assert.deepEqual(pages.map((page) => page.route), ['GET /login']);
   assert.ok(pages[0].p95Ms >= 290, `the page took ${pages[0].p95Ms} ms`);
+});
+
+test('a flood of quick requests counts as slow, because each one waits for the ones before it', async () => {
+  const system = createSystem();
+  const server = http.createServer(system.app);
+  server.on('request', () => { const end = Date.now() + 90; while (Date.now() < end); });
+  await new Promise((resolve) => { server.listen(0, resolve); });
+  cleanups.push(() => server.close());
+  const sockets = await Promise.all(Array.from({ length: 8 }, () => new Promise((resolve) => {
+    const socket = net.connect(server.address().port, '127.0.0.1', () => resolve(socket));
+  })));
+  await settle();
+  for (const socket of sockets) socket.write('GET /login HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n');
+  await Promise.all(sockets.map((socket) => new Promise((resolve) => { socket.resume().on('close', resolve); })));
+  await until(() => system.monitor.report().hour.requests === 8);
+  const { pages } = system.monitor.report().hour;
+  // Timed one by one, only 3 would count: the later a request starts, the shorter it seems.
+  assert.ok(pages[0].slow >= 6, `${pages[0].slow} of 8 were slow, p95 ${pages[0].p95Ms} ms`);
 });
 
 test('unknown addresses, floods and health checks cannot make the app look healthy', async () => {

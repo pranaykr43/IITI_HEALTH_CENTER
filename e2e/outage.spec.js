@@ -52,6 +52,11 @@ test('a visitor releases a slow version, hears the alarm and repairs it while so
     expect(await serious(page)).toEqual([]);
     expect(await serious(watcher)).toEqual([]);
     expect(await tooWide(watcher)).toBeLessThanOrEqual(0);
+
+    await watcher.getByRole('button', { name: 'Ask the AI team' }).click();
+    await expect(watcher.getByText(/^Suspects C2: /)).toBeVisible({ timeout: 15_000 });
+    await expect(watcher.getByText(/Every page shows the same as before/)).toBeVisible({ timeout: 15_000 });
+    expect(await tooWide(watcher)).toBeLessThanOrEqual(0);
   } finally {
     await phone.close();
   }

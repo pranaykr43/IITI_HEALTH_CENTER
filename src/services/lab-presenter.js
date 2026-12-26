@@ -8,7 +8,10 @@ const TEAM = [
   { id: 'bar_raiser', name: 'Bar raiser', job: 'tries to break the fix' },
   { id: 'acceptance', name: 'Acceptance', job: 'checks every promise was kept' },
 ];
-const NAMES = { ...Object.fromEntries(TEAM.map(({ id, name }) => [id, name])), code: 'Rules', watcher: 'Watcher' };
+const NAMES = {
+  ...Object.fromEntries(TEAM.map(({ id, name }) => [id, name])), code: 'Rules', watcher: 'Watcher',
+  graph_reader: 'Graph', log_reader: 'Log', change_reader: 'Changes', detective: 'Detective', repairer: 'Repairer',
+};
 
 const PHRASES = [
   [/^new feedback:.*/, () => 'The complaint arrives.'],
@@ -18,6 +21,8 @@ const PHRASES = [
   }],
   [/^change (.+?) -> refused: .*/, (file) => `Tries to change ${file}. The edit does not apply.`],
   [/^change (.+)$/, (file) => `Changes ${file}.`],
+  [/^look at (.+)$/, (which) => `Looks at the code of ${which}.`],
+  [/^ask how the database runs ([\s\S]+)$/, (sql) => `Asks the database how it runs \`${sql}\`.`],
   [/^run tests: passed$/, () => 'Runs all tests. They pass.', 'good'],
   [/^run tests: (.+)$/, () => 'Runs all tests. Some fail.', 'bad'],
   [/^try a test: passed$/, () => 'Writes a test to attack the fix. The fix holds.', 'good'],
@@ -49,9 +54,9 @@ const ACCEPTANCE_PHRASES = [
 ];
 
 function presentEvents(events) {
-  return events.filter(({ what }) => what !== 'list files').map(({ at, who, what, code }) => {
+  return events.filter(({ what }) => what !== 'list files').map(({ at, who, what, code, tone: given }) => {
     let text = what;
-    let tone = 'plain';
+    let tone = given || 'plain';
     const phrases = who === 'acceptance' ? [...ACCEPTANCE_PHRASES, ...PHRASES] : PHRASES;
     for (const [pattern, phrase, phraseTone = 'plain'] of phrases) {
       const match = pattern.exec(what);

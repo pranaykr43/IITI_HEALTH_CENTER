@@ -1,0 +1,1426 @@
+{
+  "id": "last-change",
+  "date": "2026-12-26",
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "seconds": 166,
+  "outcome": "repair ready",
+  "firstIdeaRight": true,
+  "theories": 1,
+  "fixRounds": 1,
+  "solved": true,
+  "alarm": {
+    "text": "ALARM: Pages are slow. 3 of 36 pages were too slow (8.3%)",
+    "releasedAt": 8020,
+    "alarmAt": 19857
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Find the sessions of one person faster"
+    },
+    {
+      "id": "C2",
+      "title": "Say \"No doctor yet\" instead of \"Not assigned\""
+    },
+    {
+      "id": "C3",
+      "title": "Show the desk how many requests a patient has open"
+    },
+    {
+      "id": "C4",
+      "title": "Show the desk when each request was last changed"
+    }
+  ],
+  "programs": [],
+  "facts": {
+    "graph_reader": [
+      {
+        "text": "Waiting started at 10-12 seconds when the desk had 1 page too slow taking 770 ms.",
+        "sources": [
+          "T6"
+        ]
+      },
+      {
+        "text": "The desk visitors waited at 10-12 seconds, 14-16 seconds, and 16-18 seconds, with each period showing 1 page too slow.",
+        "sources": [
+          "T6",
+          "T8",
+          "T9"
+        ]
+      },
+      {
+        "text": "Before the outage at 0-10 seconds, visitor groups included patients, doctors, and the desk, with all pages finishing under the half-second threshold.",
+        "sources": [
+          "T1",
+          "T2",
+          "T3",
+          "T4",
+          "T5"
+        ]
+      },
+      {
+        "text": "After the initial slow page at 10-12 seconds, the number of visitor groups remained constant while individual page speeds fluctuated.",
+        "sources": [
+          "T6",
+          "T7",
+          "T8",
+          "T9",
+          "T10"
+        ]
+      }
+    ],
+    "log_reader": [
+      {
+        "text": "The page GET /dashboard stood out, opened 26 times with 3 too slow.",
+        "sources": [
+          "A2"
+        ]
+      },
+      {
+        "text": "The query SELECT aggregate_id, created_at FROM audit_log ORDER BY id stood out, running 3 times with a typical duration of 187.5 ms and 625.6 ms in total.",
+        "sources": [
+          "A4"
+        ]
+      },
+      {
+        "text": "26 percent of the time for GET /dashboard was spent in the database.",
+        "sources": [
+          "A2"
+        ]
+      }
+    ],
+    "change_reader": [
+      {
+        "text": "Change C1 adds an index for sessions by user id.",
+        "sources": [
+          "C1"
+        ]
+      },
+      {
+        "text": "Change C3 adds a query counting requested appointments per patient that runs once per queue item.",
+        "sources": [
+          "C3"
+        ]
+      },
+      {
+        "text": "Change C4 adds a query selecting all audit log records and filters them for each queue item.",
+        "sources": [
+          "C4"
+        ]
+      }
+    ]
+  },
+  "suspect": "C4",
+  "cause": "Change C4 selects all records from the audit_log table without any filtering or limits and then loops through them in application memory for every queue item, causing high execution time and slow page loads on the desk dashboard.",
+  "ruledOut": [
+    {
+      "suspect": "C1",
+      "why": "Change C1 only adds an index for sessions by user id and does not affect the dashboard queue queries or page performance."
+    },
+    {
+      "suspect": "C2",
+      "why": "Change C2 only changes the text displayed for unassigned doctors and does not introduce slow queries or performance regressions."
+    },
+    {
+      "suspect": "C3",
+      "why": "Change C3 executes a targeted COUNT query per patient which is much lighter than fetching and filtering the entire audit log table."
+    }
+  ],
+  "advice": "Avoid fetching the entire audit log table into memory and filtering it in a loop for each queue item; instead, query only the necessary records per item or use an efficient database join with proper indexing.",
+  "experiments": [
+    {
+      "kind": "unchanged",
+      "title": "The same outage again, nothing changed",
+      "without": null,
+      "releasedAt": 8313,
+      "alarmAt": 27583,
+      "visits": 47,
+      "slow": 10,
+      "longestMs": 1847,
+      "history": 186687,
+      "dots": [
+        [
+          3683,
+          70
+        ],
+        [
+          4031,
+          12
+        ],
+        [
+          4586,
+          157
+        ],
+        [
+          4843,
+          11
+        ],
+        [
+          5240,
+          5
+        ],
+        [
+          5658,
+          17
+        ],
+        [
+          6054,
+          11
+        ],
+        [
+          6452,
+          6
+        ],
+        [
+          6880,
+          28
+        ],
+        [
+          7267,
+          12
+        ],
+        [
+          7809,
+          150
+        ],
+        [
+          8080,
+          19
+        ],
+        [
+          8507,
+          43
+        ],
+        [
+          8893,
+          16
+        ],
+        [
+          9306,
+          26
+        ],
+        [
+          9695,
+          10
+        ],
+        [
+          10093,
+          4
+        ],
+        [
+          10505,
+          13
+        ],
+        [
+          11372,
+          478
+        ],
+        [
+          12138,
+          438
+        ],
+        [
+          12141,
+          843
+        ],
+        [
+          12151,
+          48
+        ],
+        [
+          12515,
+          3
+        ],
+        [
+          12925,
+          14
+        ],
+        [
+          13330,
+          12
+        ],
+        [
+          13725,
+          4
+        ],
+        [
+          14835,
+          711
+        ],
+        [
+          14847,
+          314
+        ],
+        [
+          14956,
+          7
+        ],
+        [
+          15377,
+          24
+        ],
+        [
+          15781,
+          18
+        ],
+        [
+          16183,
+          8
+        ],
+        [
+          16621,
+          36
+        ],
+        [
+          17032,
+          40
+        ],
+        [
+          19243,
+          1847
+        ],
+        [
+          19249,
+          1038
+        ],
+        [
+          19302,
+          1493
+        ],
+        [
+          19308,
+          694
+        ],
+        [
+          19322,
+          300
+        ],
+        [
+          19442,
+          20
+        ],
+        [
+          19830,
+          5
+        ],
+        [
+          20256,
+          22
+        ],
+        [
+          20657,
+          17
+        ],
+        [
+          21058,
+          8
+        ],
+        [
+          21511,
+          48
+        ],
+        [
+          21889,
+          19
+        ],
+        [
+          22287,
+          9
+        ],
+        [
+          22711,
+          26
+        ],
+        [
+          23124,
+          25
+        ],
+        [
+          23519,
+          6
+        ],
+        [
+          25605,
+          1689
+        ],
+        [
+          25606,
+          461
+        ],
+        [
+          25606,
+          866
+        ],
+        [
+          25606,
+          1273
+        ],
+        [
+          25633,
+          31
+        ],
+        [
+          26010,
+          8
+        ],
+        [
+          26424,
+          22
+        ],
+        [
+          26827,
+          14
+        ],
+        [
+          27228,
+          5
+        ]
+      ]
+    },
+    {
+      "kind": "without",
+      "title": "The same outage without C4",
+      "without": "C4",
+      "releasedAt": 11889,
+      "alarmAt": null,
+      "visits": 53,
+      "slow": 0,
+      "longestMs": 321,
+      "history": 186687,
+      "dots": [
+        [
+          7135,
+          149
+        ],
+        [
+          7503,
+          97
+        ],
+        [
+          8046,
+          235
+        ],
+        [
+          8243,
+          19
+        ],
+        [
+          8645,
+          13
+        ],
+        [
+          9094,
+          58
+        ],
+        [
+          9467,
+          27
+        ],
+        [
+          9882,
+          21
+        ],
+        [
+          10300,
+          39
+        ],
+        [
+          10687,
+          21
+        ],
+        [
+          11273,
+          204
+        ],
+        [
+          11496,
+          26
+        ],
+        [
+          12022,
+          121
+        ],
+        [
+          12333,
+          20
+        ],
+        [
+          12767,
+          47
+        ],
+        [
+          13193,
+          53
+        ],
+        [
+          13559,
+          8
+        ],
+        [
+          13987,
+          25
+        ],
+        [
+          14627,
+          251
+        ],
+        [
+          14792,
+          12
+        ],
+        [
+          15349,
+          145
+        ],
+        [
+          15655,
+          27
+        ],
+        [
+          16056,
+          20
+        ],
+        [
+          16496,
+          48
+        ],
+        [
+          16872,
+          16
+        ],
+        [
+          17283,
+          18
+        ],
+        [
+          17916,
+          248
+        ],
+        [
+          18086,
+          16
+        ],
+        [
+          18480,
+          8
+        ],
+        [
+          18902,
+          28
+        ],
+        [
+          19305,
+          18
+        ],
+        [
+          19710,
+          14
+        ],
+        [
+          20134,
+          30
+        ],
+        [
+          20520,
+          15
+        ],
+        [
+          21149,
+          241
+        ],
+        [
+          21336,
+          25
+        ],
+        [
+          21738,
+          25
+        ],
+        [
+          22155,
+          29
+        ],
+        [
+          22555,
+          27
+        ],
+        [
+          22945,
+          16
+        ],
+        [
+          23349,
+          6
+        ],
+        [
+          23778,
+          21
+        ],
+        [
+          24384,
+          220
+        ],
+        [
+          24575,
+          9
+        ],
+        [
+          24997,
+          26
+        ],
+        [
+          25397,
+          14
+        ],
+        [
+          25791,
+          7
+        ],
+        [
+          26217,
+          24
+        ],
+        [
+          26620,
+          19
+        ],
+        [
+          27011,
+          6
+        ],
+        [
+          27666,
+          248
+        ],
+        [
+          27833,
+          15
+        ],
+        [
+          28237,
+          6
+        ],
+        [
+          28659,
+          30
+        ],
+        [
+          29060,
+          20
+        ],
+        [
+          29447,
+          5
+        ],
+        [
+          29892,
+          47
+        ],
+        [
+          30273,
+          19
+        ],
+        [
+          30988,
+          321
+        ],
+        [
+          31089,
+          21
+        ],
+        [
+          31485,
+          16
+        ],
+        [
+          31890,
+          10
+        ],
+        [
+          32316,
+          33
+        ],
+        [
+          32714,
+          18
+        ],
+        [
+          33112,
+          8
+        ]
+      ]
+    },
+    {
+      "kind": "repair",
+      "title": "The same outage with the repair",
+      "without": null,
+      "releasedAt": 10108,
+      "alarmAt": null,
+      "visits": 54,
+      "slow": 0,
+      "longestMs": 156,
+      "history": 186687,
+      "dots": [
+        [
+          5256,
+          70
+        ],
+        [
+          5600,
+          13
+        ],
+        [
+          6262,
+          272
+        ],
+        [
+          6415,
+          22
+        ],
+        [
+          6803,
+          7
+        ],
+        [
+          7241,
+          43
+        ],
+        [
+          7642,
+          39
+        ],
+        [
+          8016,
+          12
+        ],
+        [
+          8444,
+          28
+        ],
+        [
+          8836,
+          13
+        ],
+        [
+          9376,
+          143
+        ],
+        [
+          9647,
+          11
+        ],
+        [
+          10132,
+          85
+        ],
+        [
+          10460,
+          5
+        ],
+        [
+          10874,
+          16
+        ],
+        [
+          11269,
+          10
+        ],
+        [
+          11667,
+          4
+        ],
+        [
+          12081,
+          15
+        ],
+        [
+          12616,
+          147
+        ],
+        [
+          12876,
+          5
+        ],
+        [
+          13295,
+          18
+        ],
+        [
+          13695,
+          11
+        ],
+        [
+          14096,
+          4
+        ],
+        [
+          14511,
+          15
+        ],
+        [
+          14910,
+          11
+        ],
+        [
+          15305,
+          3
+        ],
+        [
+          15841,
+          127
+        ],
+        [
+          16133,
+          11
+        ],
+        [
+          16536,
+          4
+        ],
+        [
+          16950,
+          16
+        ],
+        [
+          17347,
+          10
+        ],
+        [
+          17742,
+          3
+        ],
+        [
+          18164,
+          16
+        ],
+        [
+          18562,
+          8
+        ],
+        [
+          19118,
+          156
+        ],
+        [
+          19380,
+          16
+        ],
+        [
+          19776,
+          9
+        ],
+        [
+          20174,
+          4
+        ],
+        [
+          20587,
+          12
+        ],
+        [
+          20995,
+          12
+        ],
+        [
+          21396,
+          4
+        ],
+        [
+          21810,
+          15
+        ],
+        [
+          22332,
+          134
+        ],
+        [
+          22616,
+          8
+        ],
+        [
+          23038,
+          25
+        ],
+        [
+          23436,
+          14
+        ],
+        [
+          23827,
+          5
+        ],
+        [
+          24252,
+          18
+        ],
+        [
+          24661,
+          12
+        ],
+        [
+          25056,
+          4
+        ],
+        [
+          25604,
+          142
+        ],
+        [
+          25874,
+          10
+        ],
+        [
+          26271,
+          4
+        ],
+        [
+          26694,
+          15
+        ],
+        [
+          27093,
+          9
+        ],
+        [
+          27493,
+          4
+        ],
+        [
+          27906,
+          15
+        ],
+        [
+          28304,
+          9
+        ],
+        [
+          28819,
+          121
+        ],
+        [
+          29114,
+          14
+        ],
+        [
+          29523,
+          10
+        ],
+        [
+          29918,
+          5
+        ],
+        [
+          30334,
+          16
+        ],
+        [
+          30733,
+          9
+        ],
+        [
+          31131,
+          3
+        ],
+        [
+          31545,
+          14
+        ],
+        [
+          32054,
+          120
+        ]
+      ]
+    },
+    {
+      "kind": "more_history",
+      "title": "With the repair and twice as many years of history",
+      "without": null,
+      "releasedAt": 11607,
+      "alarmAt": null,
+      "visits": 54,
+      "slow": 0,
+      "longestMs": 259,
+      "history": 373374,
+      "dots": [
+        [
+          6183,
+          57
+        ],
+        [
+          6535,
+          7
+        ],
+        [
+          7078,
+          147
+        ],
+        [
+          7342,
+          9
+        ],
+        [
+          7749,
+          4
+        ],
+        [
+          8173,
+          20
+        ],
+        [
+          8567,
+          11
+        ],
+        [
+          8964,
+          6
+        ],
+        [
+          9375,
+          14
+        ],
+        [
+          9775,
+          11
+        ],
+        [
+          10327,
+          160
+        ],
+        [
+          10589,
+          17
+        ],
+        [
+          11652,
+          680
+        ],
+        [
+          11666,
+          289
+        ],
+        [
+          11813,
+          28
+        ],
+        [
+          12201,
+          13
+        ],
+        [
+          12596,
+          5
+        ],
+        [
+          13013,
+          20
+        ],
+        [
+          13663,
+          259
+        ],
+        [
+          13814,
+          7
+        ],
+        [
+          14230,
+          21
+        ],
+        [
+          14624,
+          13
+        ],
+        [
+          15025,
+          4
+        ],
+        [
+          15436,
+          12
+        ],
+        [
+          15848,
+          14
+        ],
+        [
+          16247,
+          5
+        ],
+        [
+          16753,
+          102
+        ],
+        [
+          17065,
+          10
+        ],
+        [
+          17461,
+          3
+        ],
+        [
+          17878,
+          10
+        ],
+        [
+          18280,
+          7
+        ],
+        [
+          18680,
+          2
+        ],
+        [
+          19087,
+          9
+        ],
+        [
+          19492,
+          6
+        ],
+        [
+          19990,
+          101
+        ],
+        [
+          20301,
+          10
+        ],
+        [
+          20701,
+          7
+        ],
+        [
+          21109,
+          3
+        ],
+        [
+          21526,
+          12
+        ],
+        [
+          21927,
+          10
+        ],
+        [
+          22323,
+          4
+        ],
+        [
+          22734,
+          12
+        ],
+        [
+          23231,
+          106
+        ],
+        [
+          23531,
+          4
+        ],
+        [
+          23941,
+          11
+        ],
+        [
+          24340,
+          7
+        ],
+        [
+          24745,
+          3
+        ],
+        [
+          25159,
+          12
+        ],
+        [
+          25562,
+          7
+        ],
+        [
+          25961,
+          3
+        ],
+        [
+          26478,
+          117
+        ],
+        [
+          26780,
+          7
+        ],
+        [
+          27186,
+          3
+        ],
+        [
+          27605,
+          15
+        ],
+        [
+          28002,
+          9
+        ],
+        [
+          28398,
+          3
+        ],
+        [
+          28809,
+          11
+        ],
+        [
+          29217,
+          7
+        ],
+        [
+          29738,
+          121
+        ],
+        [
+          30031,
+          11
+        ],
+        [
+          30430,
+          7
+        ],
+        [
+          30829,
+          3
+        ],
+        [
+          31250,
+          12
+        ],
+        [
+          31653,
+          9
+        ],
+        [
+          32051,
+          3
+        ],
+        [
+          32461,
+          10
+        ],
+        [
+          33017,
+          163
+        ],
+        [
+          33259,
+          3
+        ]
+      ]
+    }
+  ],
+  "repair": "Replaced the full audit_log table scan and memory filtering with a parameterized indexed query (`SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1`) executed per queue item, and added an index on audit_log(aggregate_id, id DESC) in src/db/schema.sql.",
+  "edits": [
+    [
+      "src/db/schema.sql",
+      "  summary TEXT NOT NULL,\n  evidence_json TEXT NOT NULL\n);\n",
+      "  summary TEXT NOT NULL,\n  evidence_json TEXT NOT NULL\n);\n\nCREATE INDEX IF NOT EXISTS idx_audit_log_aggregate ON audit_log(aggregate_id, id DESC);\n"
+    ],
+    [
+      "src/services/insights-service.js",
+      "    const changes = db.prepare('SELECT aggregate_id, created_at FROM audit_log ORDER BY id').all();\n",
+      "    const lastChangeStmt = db.prepare('SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1');\n"
+    ],
+    [
+      "src/services/insights-service.js",
+      "      const own = changes.filter((change) => change.aggregate_id === item.id);\n      item.lastChangedAt = own.length ? own[own.length - 1].created_at : null;\n",
+      "      const row = lastChangeStmt.get(item.id);\n      item.lastChangedAt = row ? row.created_at : null;\n"
+    ]
+  ],
+  "events": [
+    {
+      "at": 0.1,
+      "who": "code",
+      "what": "ALARM: Pages are slow. 3 of 36 pages were too slow (8.3%). Three readers start at once.",
+      "tone": "bad"
+    },
+    {
+      "at": 2.9,
+      "who": "change_reader",
+      "what": "Change C1 adds an index for sessions by user id. (C1)"
+    },
+    {
+      "at": 2.9,
+      "who": "change_reader",
+      "what": "Change C3 adds a query counting requested appointments per patient that runs once per queue item. (C3)"
+    },
+    {
+      "at": 2.9,
+      "who": "change_reader",
+      "what": "Change C4 adds a query selecting all audit log records and filters them for each queue item. (C4)"
+    },
+    {
+      "at": 3.6,
+      "who": "graph_reader",
+      "what": "Waiting started at 10-12 seconds when the desk had 1 page too slow taking 770 ms. (T6)"
+    },
+    {
+      "at": 3.6,
+      "who": "graph_reader",
+      "what": "The desk visitors waited at 10-12 seconds, 14-16 seconds, and 16-18 seconds, with each period showing 1 page too slow. (T6, T8, T9)"
+    },
+    {
+      "at": 3.6,
+      "who": "graph_reader",
+      "what": "Before the outage at 0-10 seconds, visitor groups included patients, doctors, and the desk, with all pages finishing under the half-second threshold. (T1, T2, T3, T4, T5)"
+    },
+    {
+      "at": 3.6,
+      "who": "graph_reader",
+      "what": "After the initial slow page at 10-12 seconds, the number of visitor groups remained constant while individual page speeds fluctuated. (T6, T7, T8, T9, T10)"
+    },
+    {
+      "at": 4.5,
+      "who": "log_reader",
+      "what": "The page GET /dashboard stood out, opened 26 times with 3 too slow. (A2)"
+    },
+    {
+      "at": 4.5,
+      "who": "log_reader",
+      "what": "The query SELECT aggregate_id, created_at FROM audit_log ORDER BY id stood out, running 3 times with a typical duration of 187.5 ms and 625.6 ms in total. (A4)"
+    },
+    {
+      "at": 4.5,
+      "who": "log_reader",
+      "what": "26 percent of the time for GET /dashboard was spent in the database. (A2)"
+    },
+    {
+      "at": 28.5,
+      "who": "code",
+      "what": "The same outage again, nothing changed: the alarm rang after 19 s, 10 of 47 visits too slow, longest wait 1847 ms.",
+      "tone": "bad"
+    },
+    {
+      "at": 32.3,
+      "who": "detective",
+      "what": "list files"
+    },
+    {
+      "at": 34.8,
+      "who": "detective",
+      "what": "look at C1, C3, C4"
+    },
+    {
+      "at": 36.2,
+      "who": "detective",
+      "what": "ask how the database runs SELECT aggregate_id, created_at FROM audit_log ORDER BY id"
+    },
+    {
+      "at": 39.5,
+      "who": "detective",
+      "what": "Suspects C4, \"Show the desk when each request was last changed\". Change C4 selects all records from the audit_log table without any filtering or limits and then loops through them in application memory for every queue item, causing high execution time and slow page loads on the desk dashboard."
+    },
+    {
+      "at": 74.5,
+      "who": "code",
+      "what": "The same outage without C4: no alarm, 0 of 53 visits too slow, longest wait 321 ms.",
+      "tone": "good"
+    },
+    {
+      "at": 74.5,
+      "who": "code",
+      "what": "Without C4 there is no outage. The cause is proven.",
+      "tone": "good"
+    },
+    {
+      "at": 75.8,
+      "who": "repairer",
+      "what": "list files"
+    },
+    {
+      "at": 77.6,
+      "who": "repairer",
+      "what": "read src/services/insights-service.js, src/db/schema.sql"
+    },
+    {
+      "at": 79.7,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT aggregate_id, created_at FROM audit_log ORDER BY id"
+    },
+    {
+      "at": 81.1,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1"
+    },
+    {
+      "at": 83.0,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1"
+    },
+    {
+      "at": 84.2,
+      "who": "repairer",
+      "what": "ask how the database runs CREATE INDEX IF NOT EXISTS idx_audit_log_aggregate ON audit_log(aggregate_id, id DESC) -> refused: Only SELECT, INSERT, UPDATE and DELETE can be explained. To add an index, change src/db/schema.sql first."
+    },
+    {
+      "at": 87.4,
+      "who": "repairer",
+      "what": "change src/db/schema.sql"
+    },
+    {
+      "at": 88.8,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1"
+    },
+    {
+      "at": 90.0,
+      "who": "repairer",
+      "what": "read src/services/insights-service.js"
+    },
+    {
+      "at": 92.1,
+      "who": "watcher",
+      "what": "changed_another_file (-10 points, score 90): src/services/insights-service.js"
+    },
+    {
+      "at": 92.1,
+      "who": "repairer",
+      "what": "change src/services/insights-service.js"
+    },
+    {
+      "at": 94.0,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1"
+    },
+    {
+      "at": 95.6,
+      "who": "repairer",
+      "what": "Replaced the full audit_log table scan and memory filtering with a parameterized indexed query (`SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1`) executed per queue item, and added an index on audit_log(aggregate_id, id DESC) in src/db/schema.sql.",
+      "code": "--- a/src/db/schema.sql\n+++ b/src/db/schema.sql\n@@ -119,3 +119,5 @@\n   summary TEXT NOT NULL,\n   evidence_json TEXT NOT NULL\n );\n+\n+CREATE INDEX IF NOT EXISTS idx_audit_log_aggregate ON audit_log(aggregate_id, id DESC);\n--- a/src/services/insights-service.js\n+++ b/src/services/insights-service.js\n@@ -29,10 +29,10 @@\n     const monthAgoIso = new Date(nowMs - 30 * DAY_MS).toISOString();\n \n     const queue = db.prepare(`${withNames} WHERE appointments.status = 'requested' ORDER BY appointments.requested_at ASC LIMIT 100`).all().map(mapAppointment);\n-    const changes = db.prepare('SELECT aggregate_id, created_at FROM audit_log ORDER BY id').all();\n+    const lastChangeStmt = db.prepare('SELECT created_at FROM audit_log WHERE aggregate_id = ? ORDER BY id DESC LIMIT 1');\n     for (const item of queue) {\n-      const own = changes.filter((change) => change.aggregate_id === item.id);\n-      item.lastChangedAt = own.length ? own[own.length - 1].created_at : null;\n+      const row = lastChangeStmt.get(item.id);\n+      item.lastChangedAt = row ? row.created_at : null;\n     }\n     const upcoming = db.prepare(`${withNames} WHERE appointments.status = 'confirmed' AND appointments.scheduled_for >= ? ORDER BY appointments.scheduled_for ASC LIMIT 60`).all(nowIso).map(mapAppointment);\n     const countOpen = db.prepare(\"SELECT COUNT(*) AS count FROM appointments WHERE patient_id = ? AND status = 'requested'\");"
+    },
+    {
+      "at": 129.7,
+      "who": "code",
+      "what": "The same outage with the repair: no alarm, 0 of 54 visits too slow, longest wait 156 ms.",
+      "tone": "good"
+    },
+    {
+      "at": 165.6,
+      "who": "code",
+      "what": "With the repair and twice as many years of history: no alarm, 0 of 54 visits too slow, longest wait 259 ms.",
+      "tone": "good"
+    },
+    {
+      "at": 165.6,
+      "who": "code",
+      "what": "The pages show the same as before, only faster.",
+      "tone": "good"
+    },
+    {
+      "at": 165.7,
+      "who": "code",
+      "what": "The repair is tested and waits for a human.",
+      "tone": "good"
+    }
+  ]
+}

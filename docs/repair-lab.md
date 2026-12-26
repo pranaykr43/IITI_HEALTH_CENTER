@@ -38,6 +38,7 @@ Node's permission model reduces what a mistake can do. It is not a sandbox again
 | `lab/checks.js` | One check for each bug |
 | `lab/practice-copy.js` | Makes the throwaway copy |
 | `lab/recordings/` | One recording for each bug, and `runs.json` with every run |
+| `lab/recordings/outages/` | The investigations of the [practice outages](practice-outage.md) |
 | `docs/business-rules.md` | The rules that decide what is correct |
 
 ## Adding a bug

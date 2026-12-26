@@ -8,7 +8,12 @@ const { parentPort, workerData } = require('node:worker_threads');
 const express = require('express');
 const pino = require('pino');
 
-const { folder, checkEveryMs, windowMs, waiting, slowPageMs, maxHistory, misjudge = 1 } = workerData; // `misjudge` is for the tests
+const {
+  folder, checkEveryMs, windowMs, waiting, slowPageMs, maxHistory,
+  history = null, // play it again with exactly this much history
+  measure = { path: '/dashboard', ms: slowPageMs }, // the desk's page that should take this long
+  misjudge = 1, // for the tests
+} = workerData;
 const from = (state, file) => require(path.join(folder, state, 'src', file));
 const tell = (message) => parentPort.postMessage(message);
 
@@ -52,27 +57,34 @@ const logger = pino({ level: 'info', base: null }, {
 let app = null;
 let live = null;
 let services = null;
+let original = null; // the release without a repair, to compare their pages
 const monitor = createMonitor({
   db, logger, readQueue: () => services.appointments.getOutboxMetrics(), sliceMs: checkEveryMs, windowMs, memoryMb: () => 0,
 });
 const sessions = {};
 
 // What a real start does: bring the database up to date, then serve the new code.
-function release(state) {
+function build(state) {
   db.exec(fs.readFileSync(path.join(folder, state, 'src', 'db', 'schema.sql'), 'utf8'));
   const { setUpPages, addErrorPages } = from(state, 'http/pages');
   const { createRouter } = from(state, 'http/routes');
-  services = from(state, 'http/services').createServices({ db, config, logger });
+  const own = from(state, 'http/services').createServices({ db, config, logger });
   const next = express();
   setUpPages(next, config);
   next.use((req, res, done) => {
     const role = req.get('x-practice-role');
-    req.session = Object.hasOwn(sessions, role) ? services.auth.getSession(sessions[role]) : null;
+    req.session = Object.hasOwn(sessions, role) ? own.auth.getSession(sessions[role]) : null;
     done();
   });
-  next.use(createRouter({ ...services, metrics: { appointmentsCreated: 0 }, config: services.routesConfig, options: { limits: false } }));
+  next.use(createRouter({ ...own, metrics: { appointmentsCreated: 0 }, config: own.routesConfig, options: { limits: false } }));
   addErrorPages(next);
-  app = next;
+  return { pages: next, own };
+}
+
+function release(state) {
+  const { pages, own } = build(state);
+  app = pages;
+  services = own;
   live = state;
 }
 
@@ -106,7 +118,7 @@ function add(amount) {
 }
 // Returns whether the page was already slow enough.
 function matchHistory(pageMs) {
-  const wanted = Math.min(maxHistory, Math.round(rows * Math.min(4, slowPageMs / Math.max(1, pageMs))));
+  const wanted = Math.min(maxHistory, Math.round(rows * Math.min(4, measure.ms / Math.max(1, pageMs))));
   if (wanted < rows * 1.15) return true;
   add(wanted - rows);
   return false;
@@ -114,17 +126,25 @@ function matchHistory(pageMs) {
 function addHistory() {
   const count = db.prepare('SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?');
   const ids = db.prepare("SELECT id FROM appointments WHERE status = 'requested' LIMIT 8").pluck().all();
+  if (history !== null) return add(history);
   add(5_000);
   for (let round = 0; round < 6; round += 1) {
     // The quickest of a few tries, because a busy computer makes some of them look slow.
     const page = Math.min(...ids.map((id) => { const started = performance.now(); count.get(id); return performance.now() - started; })) * waiting * misjudge;
-    if (matchHistory(page)) break;
+    if (matchHistory(page * (measure.ms / slowPageMs))) break;
   }
+  return undefined;
 }
 
 release('healthy');
 fill();
 addHistory();
+
+let deskPageMs = null;
+setInterval(() => {
+  if (deskPageMs !== null) matchHistory(deskPageMs);
+  deskPageMs = null;
+}, 100);
 
 const site = express();
 site.use(monitor.middleware);
@@ -132,11 +152,18 @@ site.use(monitor.countAsPage);
 // The first measurement can be wrong on a busy computer. So while the bad release is live, the desk's
 // real page is measured too. Without this the page could stay just below the alarm's limit.
 site.use((req, res, next) => {
-  if (live === 'broken' && req.get('x-practice-role') === 'admin') {
-    const started = performance.now();
-    res.on('finish', () => matchHistory((performance.now() - started) * 1.15));
+  if (req.get('x-practice-compare')) {
+    original ??= build('original').pages;
+    return original(req, res, next);
   }
+  const started = performance.now();
   app(req, res, next);
+  // Pages are made in one go, so the page is ready here. The history is added later, outside of this
+  // visit, or the evidence would blame the visitor for it.
+  if (history === null && live === 'broken' && req.get('x-practice-role') === 'admin' && req.originalUrl === measure.path && res.writableEnded) {
+    deskPageMs = (performance.now() - started) * 1.15;
+  }
+  return undefined;
 });
 const server = http.createServer(site).listen(0, '127.0.0.1', () => {
   tell({ type: 'open', port: server.address().port, history: rows });
@@ -149,6 +176,7 @@ setInterval(async () => {
 // The monitor's own timer would do, but the page wants to hear about every check.
 setInterval(() => {
   monitor.check();
+  tell({ type: 'size', history: rows });
   const speed = monitor.targetStates().find((target) => target.id === 'speed');
   tell({ type: 'check', state: speed.state, text: speed.text, alarm: speed.alarm });
 }, checkEveryMs);

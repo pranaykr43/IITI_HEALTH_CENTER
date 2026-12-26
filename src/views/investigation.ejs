@@ -1,0 +1,118 @@
+<%- include('partials/head', { useLab: true, useInvestigation: true }) %>
+<%
+  const guilty = item.suspects.find((suspect) => suspect.guilty);
+  const names = Object.fromEntries(all.map((other) => [other.id, other.title]));
+  const solved = runs.filter((run) => run.solved).length;
+%>
+<body class="site">
+<%- include('partials/public-header', { headerLink: { href: '/lab', label: 'Repair lab' } }) %>
+<main id="main" class="page-shell lab investigation">
+  <header class="case-intro">
+    <h1><%= item.title %></h1>
+    <p class="hero-lede"><%= item.summary %></p>
+    <p class="section-note">A real run of the AI team, recorded on <%= item.date %> with <%= item.models.join(', ') %>. It took <%= Math.floor(item.seconds / 60) %> min <%= item.seconds % 60 %> s.</p>
+  </header>
+
+  <section aria-labelledby="facts-title">
+    <h2 id="facts-title">Three agents read the evidence</h2>
+    <p class="section-note"><%= item.alarm.text.replace(/^ALARM: /, 'The alarm said: ') %>. Each agent sees one kind of evidence and nothing else, so no agent can copy another one’s idea. Code drops every claim without a real source.</p>
+    <div class="readers">
+      <% item.readers.forEach((reader) => { %>
+        <article class="reader">
+          <h3><%= reader.name %></h3>
+          <p class="muted"><%= reader.sees %></p>
+          <ul>
+            <% reader.facts.forEach((fact) => { %><li><%- include('partials/lab-text', { text: fact.text }) %> <span class="source" title="The lines of evidence behind this"><%= fact.sources.length > 3 ? `${fact.sources[0]} to ${fact.sources[fact.sources.length - 1]}` : fact.sources.join(', ') %></span></li><% }) %>
+          </ul>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+
+  <section aria-labelledby="suspects-title">
+    <h2 id="suspects-title">A detective names one suspect</h2>
+    <p class="section-note">Seconds before the alarm, version 2.1 had gone live with <%= item.changes.length %> changes.</p>
+    <ul class="suspects">
+      <% item.suspects.forEach((suspect) => { %>
+        <li class="<%= suspect.guilty ? 'is-guilty' : '' %>">
+          <p class="suspect-name"><code><%= suspect.id %></code> <strong><%= suspect.title %></strong></p>
+          <% if (suspect.wrongIdea !== undefined && !suspect.guilty) { %>
+          <p>The detective suspected this one first: “<%- include('partials/lab-text', { text: suspect.wrongIdea }) %>” The test below proved the idea wrong.</p>
+          <span class="stamp stamp-requested">Cleared by the test</span>
+          <% } else { %>
+          <p><%- include('partials/lab-text', { text: suspect.guilty ? item.cause : suspect.why || 'The detective said nothing about this one.' }) %></p>
+          <span class="stamp stamp-<%= suspect.guilty ? 'rejected' : 'completed' %>"><%= suspect.guilty ? (item.solved ? 'Guilty' : 'Suspect') : 'Innocent' %></span>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section aria-labelledby="tests-title">
+    <h2 id="tests-title">Code tests the idea</h2>
+    <p class="section-note">An idea is not proof. So the same outage was played again on a practice copy of this website, each time with one difference. Each dot is a visitor: higher means a longer wait. Going live takes a moment by itself, so a visitor can wait right at that line.</p>
+    <ol class="experiments">
+      <% item.experiments.forEach((test) => { const c = test.chart; %>
+        <li>
+          <h3><%= test.title %></h3>
+          <svg viewBox="0 0 <%= c.width %> <%= c.height %>" role="img" aria-label="<%= test.visits %> visits after the release, <%= test.slow %> too slow, longest wait <%= test.longest %>">
+            <line class="axis" x1="0" x2="<%= c.width %>" y1="<%= c.height - 1 %>" y2="<%= c.height - 1 %>"/>
+            <line class="limit" x1="0" x2="<%= c.width %>" y1="<%= c.limitY %>" y2="<%= c.limitY %>"/>
+            <line class="mark" x1="<%= c.releaseX %>" x2="<%= c.releaseX %>" y1="<%= c.top %>" y2="<%= c.height %>"/>
+            <text x="<%= c.releaseX %>" y="14" text-anchor="middle">Release</text>
+            <% if (c.alarmX !== null) { %><line class="mark is-alarm" x1="<%= c.alarmX %>" x2="<%= c.alarmX %>" y1="<%= c.top %>" y2="<%= c.height %>"/><text class="is-alarm" x="<%= Math.min(c.alarmX, c.width - 18) %>" y="14" text-anchor="middle">Alarm</text><% } %>
+            <text class="limit-label" x="2" y="<%= c.limitY - 5 %>">Half a second</text>
+            <% c.dots.forEach((dot) => { %><% if (dot.slow) { %><rect class="is-slow" x="<%= dot.x - 3.5 %>" y="<%= dot.y - 3.5 %>" width="7" height="7"/><% } else { %><circle cx="<%= dot.x %>" cy="<%= dot.y %>" r="3"/><% } %><% }) %>
+          </svg>
+          <p class="verdict <%= test.rang ? 'is-bad' : 'is-good' %>"><%= test.rang ? `The alarm rang after ${test.alarmAfter}` : 'No alarm' %></p>
+          <p class="muted">After the release, <%= test.slow %> of <%= test.visits %> visits were too slow. Longest wait: <%= test.longest.replace(' ', '\u00a0') %>.</p>
+        </li>
+      <% }) %>
+    </ol>
+  </section>
+
+  <section aria-labelledby="repair-title">
+    <% if (item.edits.length) { %>
+      <h2 id="repair-title">The repair, written by an agent</h2>
+      <p class="section-note"><%- include('partials/lab-text', { text: item.repair }) %></p>
+      <%- include('partials/lab-diff', { diff: item.fixLines }) %>
+      <p class="section-note">Code also opened every page with and without the repair. They show the same, only faster. A person still decides whether it goes live.</p>
+    <% } else if (item.solved) { %>
+      <h2 id="repair-title">Nothing to repair in the release</h2>
+      <p class="section-note">The team proved that <%= guilty.id %> causes the outage, and changed no code. A person decides what to do about it.</p>
+    <% } else { %>
+      <h2 id="repair-title">The team needs a human</h2>
+      <p class="section-note">It stopped without a repair it could prove. It never ships a guess.</p>
+    <% } %>
+    <% if (item.advice) { %>
+      <h3>So it does not happen again</h3>
+      <p class="advice"><%- include('partials/lab-text', { text: item.advice }) %></p>
+    <% } %>
+    <details class="whole-log"><summary>Read the whole log</summary>
+      <ol class="timeline" tabindex="0" aria-label="What each agent did">
+        <% item.events.forEach((event) => { %>
+          <li class="event tone-<%= event.tone %>"><strong><%= event.name %></strong><div><p><%- include('partials/lab-text', { text: event.text }) %></p></div></li>
+        <% }) %>
+      </ol>
+    </details>
+  </section>
+
+  <section aria-labelledby="score-title">
+    <h2 id="score-title">Every investigation we recorded</h2>
+    <p class="section-note"><%= solved %> of <%= runs.length %> were solved. Runs that went wrong are listed too. Code compares the answer with the real cause, which no agent ever sees.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="score-title">
+      <table class="runs">
+        <thead><tr><th scope="col">Outage</th><th scope="col">Date</th><th scope="col">Solved</th><th scope="col">First idea right</th><th scope="col">Repairs tried</th><th scope="col">Time</th></tr></thead>
+        <tbody><% runs.forEach((run) => { %><tr><td><%= names[run.id] || run.id %></td><td><%= run.date %></td><td><%= run.solved ? 'Yes' : run.outcome === 'needs a human' ? 'Asked for a human' : 'Wrong' %><% if (run.note) { %><small><%= run.note %></small><% } %></td><td><%= run.theories ? (run.firstIdeaRight ? 'Yes' : 'No') : 'None yet' %></td><td><%= run.fixRounds %></td><td><%= Math.floor(run.seconds / 60) %> min <%= run.seconds % 60 %> s</td></tr><% }) %></tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="next-cases" aria-label="More investigations">
+    <% others.forEach((other) => { %><a href="/lab/investigation/<%= other.id %>"><%= other.title %></a><% }) %>
+    <% if (outageEnabled) { %><a class="button primary" href="/lab/outage">Cause the first outage yourself</a><% } %>
+  </nav>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

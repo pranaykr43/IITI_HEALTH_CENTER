@@ -45,8 +45,8 @@
       </section>
       <section data-stage="healthy" hidden>
         <h2 tabindex="-1">Everything works</h2>
-        <p>Now release version 2.1. It shows the desk how often each request was changed. All tests passed, and it was fast on the developer’s computer.</p>
-        <details><summary>See what changed</summary><%- include('partials/lab-diff', { diff: releaseDiff }) %></details>
+        <p>Now release version 2.1. It holds three changes. All tests passed, and it was fast on the developer’s computer.</p>
+        <% changes.forEach((change) => { %><details><summary><%= change.id %>: <%= change.title %></summary><%- include('partials/lab-diff', { diff: change.diff }) %></details><% }) %>
         <button class="button danger" type="button" data-action="release" data-mine>Release version 2.1</button>
       </section>
       <section data-stage="broken" hidden>
@@ -62,6 +62,17 @@
           <div><dt>Slowest query</dt><dd><code class="sql" data-evidence="sql"></code><span data-evidence="count"></span></dd></div>
           <div><dt>How the database runs it</dt><dd><code data-evidence="plan"></code><span data-evidence="meaning"></span></dd></div>
         </dl>
+        <% if (investigation) { %>
+        <div class="ai-help">
+          <button class="button secondary" type="button" data-ask>Ask the AI team</button>
+          <div data-answer role="group" aria-label="Answer of the AI team" tabindex="-1" hidden>
+            <ol class="ai-steps" data-steps aria-live="polite">
+              <% investigation.steps.forEach((step) => { %><li class="tone-<%= step.tone || 'plain' %>"><strong><%= step.name %></strong> <span><%- include('partials/lab-text', { text: step.text }) %></span></li><% }) %>
+            </ol>
+            <p class="section-note">Recorded on <%= investigation.date %>, when the team solved this same outage in <%= investigation.minutes %> minutes. <a href="/lab/investigation/change-counts" target="_blank" rel="noopener">See the whole investigation<span class="sr-only"> (opens in a new tab)</span></a></p>
+          </div>
+        </div>
+        <% } %>
         <h3 data-mine>What will you do?</h3>
         <div class="choices" data-mine>
           <div>
@@ -70,7 +81,7 @@
           </div>
           <div>
             <button class="button primary" type="button" data-action="repair">Release the repair</button>
-            <p>Version 2.2 gives the audit log an index, so the database can jump to the right lines.</p>
+            <p><%= byTheAi ? 'Version 2.2 holds the repair that the AI team wrote. The desk keeps its new feature.' : 'Version 2.2 gives the audit log an index, so the database can jump to the right lines.' %></p>
           </div>
         </div>
         <details><summary>See the repair</summary><%- include('partials/lab-diff', { diff: repairDiff }) %></details>

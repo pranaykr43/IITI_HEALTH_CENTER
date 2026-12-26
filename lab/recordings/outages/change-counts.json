@@ -1,0 +1,1355 @@
+{
+  "id": "change-counts",
+  "date": "2026-12-26",
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "seconds": 233,
+  "outcome": "repair ready",
+  "firstIdeaRight": true,
+  "theories": 1,
+  "fixRounds": 1,
+  "solved": true,
+  "alarm": {
+    "text": "ALARM: Pages are slow. 3 of 36 pages were too slow (8.3%)",
+    "releasedAt": 8019,
+    "alarmAt": 20230
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Show the desk how many requests a patient has open"
+    },
+    {
+      "id": "C2",
+      "title": "Show the desk how often each request was changed"
+    },
+    {
+      "id": "C3",
+      "title": "Say \"No doctor yet\" instead of \"Not assigned\""
+    }
+  ],
+  "programs": [],
+  "facts": {
+    "graph_reader": [
+      {
+        "text": "Waiting started at 12 seconds with doctors, patients, and the desk experiencing slow pages up to 1610 ms.",
+        "sources": [
+          "T7"
+        ]
+      },
+      {
+        "text": "Between 18 and 20 seconds, doctors, patients, and the desk waited again with load times reaching up to 1882 ms.",
+        "sources": [
+          "T10"
+        ]
+      },
+      {
+        "text": "The number of visitor types waiting at 12-14 s included doctors, patients, and the desk.",
+        "sources": [
+          "T7"
+        ]
+      },
+      {
+        "text": "Before 12 seconds, specifically between 2 and 10 seconds, no pages exceeded the half-second threshold.",
+        "sources": [
+          "T2",
+          "T3",
+          "T4",
+          "T5",
+          "T6"
+        ]
+      }
+    ],
+    "log_reader": [
+      {
+        "text": "The page GET /dashboard stood out with 82 percent of its time spent in the database.",
+        "sources": [
+          "A2"
+        ]
+      },
+      {
+        "text": "The query SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ? stood out, running 160 times with a typical duration of 19.3 ms, slowest 36.2 ms, and 3220.6 ms in total.",
+        "sources": [
+          "A4"
+        ]
+      },
+      {
+        "text": "The page GET /dashboard opened 25 times and had 2 slow requests.",
+        "sources": [
+          "A2"
+        ]
+      }
+    ],
+    "change_reader": [
+      {
+        "text": "Change C1 adds a query counting open appointments for each item in the queue that runs once per queue item and brings no index.",
+        "sources": [
+          "C1"
+        ]
+      },
+      {
+        "text": "Change C2 adds a query counting audit log entries for each item in the queue that runs once per queue item and brings no index.",
+        "sources": [
+          "C2"
+        ]
+      }
+    ]
+  },
+  "suspect": "C2",
+  "cause": "Change C2 introduces an unindexed query inside a loop over queue items, causing an N+1 database query problem that scans the audit_log table 160 times and severely slows down page load times.",
+  "ruledOut": [
+    {
+      "suspect": "C1",
+      "why": "C1 counts open appointments in a loop, whereas log facts specifically point to the audit_log query (SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?)."
+    },
+    {
+      "suspect": "C3",
+      "why": "C3 only changes a display text string from 'Not assigned' to 'No doctor yet' without adding any database queries or performance impact."
+    }
+  ],
+  "advice": "Always index columns used in queries inside loops, or avoid N+1 queries by using a JOIN.",
+  "experiments": [
+    {
+      "kind": "unchanged",
+      "title": "The same outage again, nothing changed",
+      "without": null,
+      "releasedAt": 7263,
+      "alarmAt": 21033,
+      "visits": 30,
+      "slow": 9,
+      "longestMs": 1392,
+      "history": 243592,
+      "dots": [
+        [
+          2651,
+          31
+        ],
+        [
+          3035,
+          5
+        ],
+        [
+          3508,
+          71
+        ],
+        [
+          3849,
+          6
+        ],
+        [
+          4254,
+          3
+        ],
+        [
+          4664,
+          10
+        ],
+        [
+          5064,
+          6
+        ],
+        [
+          5467,
+          2
+        ],
+        [
+          5876,
+          9
+        ],
+        [
+          6277,
+          5
+        ],
+        [
+          6738,
+          61
+        ],
+        [
+          7090,
+          9
+        ],
+        [
+          7508,
+          13
+        ],
+        [
+          7904,
+          4
+        ],
+        [
+          8315,
+          10
+        ],
+        [
+          8715,
+          5
+        ],
+        [
+          9118,
+          3
+        ],
+        [
+          9529,
+          8
+        ],
+        [
+          11263,
+          1336
+        ],
+        [
+          11266,
+          933
+        ],
+        [
+          11276,
+          536
+        ],
+        [
+          11280,
+          132
+        ],
+        [
+          11554,
+          3
+        ],
+        [
+          11961,
+          7
+        ],
+        [
+          12364,
+          5
+        ],
+        [
+          12769,
+          3
+        ],
+        [
+          14562,
+          1392
+        ],
+        [
+          14567,
+          989
+        ],
+        [
+          14569,
+          586
+        ],
+        [
+          14575,
+          183
+        ],
+        [
+          14804,
+          5
+        ],
+        [
+          15207,
+          3
+        ],
+        [
+          15615,
+          7
+        ],
+        [
+          16018,
+          5
+        ],
+        [
+          17786,
+          1371
+        ],
+        [
+          17794,
+          971
+        ],
+        [
+          17798,
+          567
+        ],
+        [
+          17799,
+          159
+        ],
+        [
+          18054,
+          8
+        ],
+        [
+          18455,
+          6
+        ],
+        [
+          18855,
+          3
+        ],
+        [
+          19263,
+          8
+        ]
+      ]
+    },
+    {
+      "kind": "without",
+      "title": "The same outage without C2",
+      "without": "C2",
+      "releasedAt": 7172,
+      "alarmAt": null,
+      "visits": 53,
+      "slow": 0,
+      "longestMs": 69,
+      "history": 243592,
+      "dots": [
+        [
+          2557,
+          30
+        ],
+        [
+          2937,
+          6
+        ],
+        [
+          3407,
+          69
+        ],
+        [
+          3751,
+          6
+        ],
+        [
+          4154,
+          4
+        ],
+        [
+          4569,
+          11
+        ],
+        [
+          4969,
+          6
+        ],
+        [
+          5369,
+          3
+        ],
+        [
+          5778,
+          10
+        ],
+        [
+          6182,
+          6
+        ],
+        [
+          6641,
+          61
+        ],
+        [
+          6990,
+          7
+        ],
+        [
+          7402,
+          14
+        ],
+        [
+          7796,
+          3
+        ],
+        [
+          8209,
+          11
+        ],
+        [
+          8608,
+          5
+        ],
+        [
+          9011,
+          3
+        ],
+        [
+          9420,
+          7
+        ],
+        [
+          9885,
+          68
+        ],
+        [
+          10225,
+          3
+        ],
+        [
+          10638,
+          9
+        ],
+        [
+          11036,
+          5
+        ],
+        [
+          11440,
+          3
+        ],
+        [
+          11848,
+          8
+        ],
+        [
+          12252,
+          5
+        ],
+        [
+          12649,
+          2
+        ],
+        [
+          13113,
+          62
+        ],
+        [
+          13460,
+          5
+        ],
+        [
+          13859,
+          2
+        ],
+        [
+          14269,
+          8
+        ],
+        [
+          14681,
+          5
+        ],
+        [
+          15082,
+          3
+        ],
+        [
+          15490,
+          7
+        ],
+        [
+          15894,
+          5
+        ],
+        [
+          16367,
+          69
+        ],
+        [
+          16710,
+          9
+        ],
+        [
+          17110,
+          6
+        ],
+        [
+          17510,
+          3
+        ],
+        [
+          17919,
+          8
+        ],
+        [
+          18323,
+          6
+        ],
+        [
+          18725,
+          3
+        ],
+        [
+          19131,
+          8
+        ],
+        [
+          19589,
+          66
+        ],
+        [
+          19931,
+          2
+        ],
+        [
+          20341,
+          8
+        ],
+        [
+          20742,
+          6
+        ],
+        [
+          21143,
+          3
+        ],
+        [
+          21550,
+          8
+        ],
+        [
+          21952,
+          6
+        ],
+        [
+          22352,
+          3
+        ],
+        [
+          22814,
+          64
+        ],
+        [
+          23157,
+          6
+        ],
+        [
+          23556,
+          2
+        ],
+        [
+          23964,
+          8
+        ],
+        [
+          24363,
+          6
+        ],
+        [
+          24765,
+          3
+        ],
+        [
+          25184,
+          7
+        ],
+        [
+          25585,
+          6
+        ],
+        [
+          26046,
+          64
+        ],
+        [
+          26398,
+          7
+        ],
+        [
+          26803,
+          6
+        ],
+        [
+          27203,
+          3
+        ],
+        [
+          27611,
+          8
+        ],
+        [
+          28010,
+          6
+        ],
+        [
+          28409,
+          3
+        ]
+      ]
+    },
+    {
+      "kind": "repair",
+      "title": "The same outage with the repair",
+      "without": null,
+      "releasedAt": 7497,
+      "alarmAt": null,
+      "visits": 54,
+      "slow": 0,
+      "longestMs": 71,
+      "history": 243592,
+      "dots": [
+        [
+          2722,
+          36
+        ],
+        [
+          3101,
+          7
+        ],
+        [
+          3587,
+          81
+        ],
+        [
+          3923,
+          7
+        ],
+        [
+          4319,
+          3
+        ],
+        [
+          4730,
+          10
+        ],
+        [
+          5126,
+          5
+        ],
+        [
+          5527,
+          3
+        ],
+        [
+          5949,
+          10
+        ],
+        [
+          6347,
+          7
+        ],
+        [
+          6812,
+          64
+        ],
+        [
+          7159,
+          8
+        ],
+        [
+          7572,
+          14
+        ],
+        [
+          7962,
+          4
+        ],
+        [
+          8370,
+          9
+        ],
+        [
+          8781,
+          6
+        ],
+        [
+          9190,
+          2
+        ],
+        [
+          9597,
+          8
+        ],
+        [
+          10074,
+          70
+        ],
+        [
+          10409,
+          2
+        ],
+        [
+          10831,
+          9
+        ],
+        [
+          11229,
+          6
+        ],
+        [
+          11630,
+          2
+        ],
+        [
+          12038,
+          8
+        ],
+        [
+          12443,
+          6
+        ],
+        [
+          12847,
+          3
+        ],
+        [
+          13325,
+          71
+        ],
+        [
+          13674,
+          7
+        ],
+        [
+          14079,
+          3
+        ],
+        [
+          14491,
+          8
+        ],
+        [
+          14897,
+          6
+        ],
+        [
+          15307,
+          2
+        ],
+        [
+          15723,
+          8
+        ],
+        [
+          16121,
+          5
+        ],
+        [
+          16578,
+          62
+        ],
+        [
+          16934,
+          8
+        ],
+        [
+          17332,
+          6
+        ],
+        [
+          17730,
+          2
+        ],
+        [
+          18150,
+          8
+        ],
+        [
+          18554,
+          6
+        ],
+        [
+          18954,
+          4
+        ],
+        [
+          19360,
+          8
+        ],
+        [
+          19834,
+          66
+        ],
+        [
+          20174,
+          2
+        ],
+        [
+          20583,
+          8
+        ],
+        [
+          20982,
+          6
+        ],
+        [
+          21380,
+          2
+        ],
+        [
+          21786,
+          8
+        ],
+        [
+          22185,
+          5
+        ],
+        [
+          22597,
+          3
+        ],
+        [
+          23060,
+          64
+        ],
+        [
+          23404,
+          5
+        ],
+        [
+          23804,
+          3
+        ],
+        [
+          24211,
+          8
+        ],
+        [
+          24612,
+          5
+        ],
+        [
+          25010,
+          2
+        ],
+        [
+          25429,
+          8
+        ],
+        [
+          25841,
+          6
+        ],
+        [
+          26300,
+          64
+        ],
+        [
+          26646,
+          8
+        ],
+        [
+          27051,
+          5
+        ],
+        [
+          27451,
+          3
+        ],
+        [
+          27858,
+          8
+        ],
+        [
+          28258,
+          5
+        ],
+        [
+          28656,
+          2
+        ],
+        [
+          29065,
+          8
+        ]
+      ]
+    },
+    {
+      "kind": "more_history",
+      "title": "With the repair and twice as many years of history",
+      "without": null,
+      "releasedAt": 8729,
+      "alarmAt": null,
+      "visits": 54,
+      "slow": 0,
+      "longestMs": 69,
+      "history": 487184,
+      "dots": [
+        [
+          3744,
+          31
+        ],
+        [
+          4121,
+          6
+        ],
+        [
+          4586,
+          70
+        ],
+        [
+          4924,
+          5
+        ],
+        [
+          5331,
+          3
+        ],
+        [
+          5743,
+          10
+        ],
+        [
+          6141,
+          6
+        ],
+        [
+          6541,
+          4
+        ],
+        [
+          6950,
+          9
+        ],
+        [
+          7348,
+          6
+        ],
+        [
+          7807,
+          62
+        ],
+        [
+          8154,
+          8
+        ],
+        [
+          8742,
+          191
+        ],
+        [
+          8963,
+          5
+        ],
+        [
+          9368,
+          9
+        ],
+        [
+          9769,
+          5
+        ],
+        [
+          10170,
+          3
+        ],
+        [
+          10576,
+          7
+        ],
+        [
+          11043,
+          69
+        ],
+        [
+          11381,
+          3
+        ],
+        [
+          11789,
+          7
+        ],
+        [
+          12187,
+          5
+        ],
+        [
+          12587,
+          3
+        ],
+        [
+          13000,
+          9
+        ],
+        [
+          13398,
+          5
+        ],
+        [
+          13796,
+          3
+        ],
+        [
+          14260,
+          64
+        ],
+        [
+          14600,
+          5
+        ],
+        [
+          15000,
+          2
+        ],
+        [
+          15409,
+          8
+        ],
+        [
+          15809,
+          5
+        ],
+        [
+          16220,
+          3
+        ],
+        [
+          16626,
+          8
+        ],
+        [
+          17026,
+          6
+        ],
+        [
+          17489,
+          66
+        ],
+        [
+          17834,
+          8
+        ],
+        [
+          18235,
+          5
+        ],
+        [
+          18632,
+          2
+        ],
+        [
+          19043,
+          9
+        ],
+        [
+          19441,
+          5
+        ],
+        [
+          19838,
+          3
+        ],
+        [
+          20245,
+          8
+        ],
+        [
+          20718,
+          65
+        ],
+        [
+          21059,
+          3
+        ],
+        [
+          21467,
+          8
+        ],
+        [
+          21878,
+          5
+        ],
+        [
+          22277,
+          2
+        ],
+        [
+          22687,
+          8
+        ],
+        [
+          23087,
+          5
+        ],
+        [
+          23484,
+          3
+        ],
+        [
+          23948,
+          63
+        ],
+        [
+          24294,
+          6
+        ],
+        [
+          24695,
+          2
+        ],
+        [
+          25101,
+          7
+        ],
+        [
+          25513,
+          5
+        ],
+        [
+          25914,
+          2
+        ],
+        [
+          26323,
+          8
+        ],
+        [
+          26724,
+          5
+        ],
+        [
+          27185,
+          64
+        ],
+        [
+          27532,
+          7
+        ],
+        [
+          27944,
+          5
+        ],
+        [
+          28344,
+          2
+        ],
+        [
+          28752,
+          8
+        ],
+        [
+          29164,
+          5
+        ],
+        [
+          29561,
+          3
+        ],
+        [
+          29969,
+          8
+        ],
+        [
+          30425,
+          61
+        ]
+      ]
+    }
+  ],
+  "repair": "Added an index on audit_log(aggregate_id) in src/db/schema.sql to allow fast index lookups for each audit log count query.",
+  "edits": [
+    [
+      "src/db/schema.sql",
+      "CREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments(doctor_id, scheduled_for);\nCREATE UNIQUE INDEX IF NOT EXISTS uq_confirmed_doctor_slot\n",
+      "CREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments(doctor_id, scheduled_for);\nCREATE INDEX IF NOT EXISTS idx_audit_log_aggregate_id ON audit_log(aggregate_id);\nCREATE UNIQUE INDEX IF NOT EXISTS uq_confirmed_doctor_slot\n"
+    ]
+  ],
+  "events": [
+    {
+      "at": 0.0,
+      "who": "code",
+      "what": "ALARM: Pages are slow. 3 of 36 pages were too slow (8.3%). Three readers start at once.",
+      "tone": "bad"
+    },
+    {
+      "at": 2.2,
+      "who": "graph_reader",
+      "what": "Waiting started at 12 seconds with doctors, patients, and the desk experiencing slow pages up to 1610 ms. (T7)"
+    },
+    {
+      "at": 2.2,
+      "who": "graph_reader",
+      "what": "Between 18 and 20 seconds, doctors, patients, and the desk waited again with load times reaching up to 1882 ms. (T10)"
+    },
+    {
+      "at": 2.2,
+      "who": "graph_reader",
+      "what": "The number of visitor types waiting at 12-14 s included doctors, patients, and the desk. (T7)"
+    },
+    {
+      "at": 2.2,
+      "who": "graph_reader",
+      "what": "Before 12 seconds, specifically between 2 and 10 seconds, no pages exceeded the half-second threshold. (T2, T3, T4, T5, T6)"
+    },
+    {
+      "at": 2.3,
+      "who": "change_reader",
+      "what": "Change C1 adds a query counting open appointments for each item in the queue that runs once per queue item and brings no index. (C1)"
+    },
+    {
+      "at": 2.3,
+      "who": "change_reader",
+      "what": "Change C2 adds a query counting audit log entries for each item in the queue that runs once per queue item and brings no index. (C2)"
+    },
+    {
+      "at": 2.3,
+      "who": "log_reader",
+      "what": "The page GET /dashboard stood out with 82 percent of its time spent in the database. (A2)"
+    },
+    {
+      "at": 2.3,
+      "who": "log_reader",
+      "what": "The query SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ? stood out, running 160 times with a typical duration of 19.3 ms, slowest 36.2 ms, and 3220.6 ms in total. (A4)"
+    },
+    {
+      "at": 2.3,
+      "who": "log_reader",
+      "what": "The page GET /dashboard opened 25 times and had 2 slow requests. (A2)"
+    },
+    {
+      "at": 21.4,
+      "who": "code",
+      "what": "The same outage again, nothing changed: the alarm rang after 14 s, 9 of 30 visits too slow, longest wait 1392 ms.",
+      "tone": "bad"
+    },
+    {
+      "at": 22.8,
+      "who": "detective",
+      "what": "list files"
+    },
+    {
+      "at": 24.2,
+      "who": "detective",
+      "what": "look at C1, C2, C3"
+    },
+    {
+      "at": 25.4,
+      "who": "detective",
+      "what": "ask how the database runs SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?"
+    },
+    {
+      "at": 27.1,
+      "who": "detective",
+      "what": "Suspects C2, \"Show the desk how often each request was changed\". Change C2 introduces an unindexed query inside a loop over queue items, causing an N+1 database query problem that scans the audit_log table 160 times and severely slows down page load times."
+    },
+    {
+      "at": 56.6,
+      "who": "code",
+      "what": "The same outage without C2: no alarm, 0 of 53 visits too slow, longest wait 69 ms.",
+      "tone": "good"
+    },
+    {
+      "at": 56.6,
+      "who": "code",
+      "what": "Without C2 there is no outage. The cause is proven.",
+      "tone": "good"
+    },
+    {
+      "at": 58.0,
+      "who": "repairer",
+      "what": "list files"
+    },
+    {
+      "at": 58.8,
+      "who": "repairer",
+      "what": "read src/db/schema.sql, src/services/insights-service.js, src/views/partials/slip.ejs"
+    },
+    {
+      "at": 60.0,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?"
+    },
+    {
+      "at": 61.8,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT aggregate_id, COUNT(*) AS count FROM audit_log GROUP BY aggregate_id"
+    },
+    {
+      "at": 63.0,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT aggregate_id, COUNT(*) AS count FROM audit_log WHERE aggregate_type = 'appointment' GROUP BY aggregate_id"
+    },
+    {
+      "at": 64.0,
+      "who": "repairer",
+      "what": "ask how the database runs EXPLAIN QUERY PLAN SELECT aggregate_id, COUNT(*) AS count FROM audit_log WHERE aggregate_type = 'appointment' GROUP BY aggregate_id -> refused: Only SELECT, INSERT, UPDATE and DELETE can be explained. To add an index, change src/db/schema.sql first."
+    },
+    {
+      "at": 65.3,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT aggregate_id FROM audit_log WHERE aggregate_type = 'appointment'"
+    },
+    {
+      "at": 66.4,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT audit_log.aggregate_id, COUNT(*) AS count FROM appointments JOIN audit_log ON audit_log.aggregate_id = appointments.id WHERE appointments.status = 'requested' GROUP BY audit_log.aggregate_id"
+    },
+    {
+      "at": 67.6,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT audit_log.aggregate_id, COUNT(*) AS count FROM audit_log JOIN appointments ON appointments.id = audit_log.aggregate_id WHERE appointments.status = 'requested' GROUP BY audit_log.aggregate_id"
+    },
+    {
+      "at": 68.8,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT appointments.id, COUNT(audit_log.id) AS count FROM appointments LEFT JOIN audit_log ON audit_log.aggregate_id = appointments.id WHERE appointments.status = 'requested' GROUP BY appointments.id"
+    },
+    {
+      "at": 69.9,
+      "who": "repairer",
+      "what": "read src/monitoring/query-timer.js, src/services/audit-service.js"
+    },
+    {
+      "at": 71.1,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT aggregate_id, COUNT(*) AS count FROM audit_log GROUP BY aggregate_id"
+    },
+    {
+      "at": 72.5,
+      "who": "repairer",
+      "what": "ask how the database runs CREATE INDEX idx_audit_log_aggregate_id ON audit_log(aggregate_id) -> refused: Only SELECT, INSERT, UPDATE and DELETE can be explained. To add an index, change src/db/schema.sql first."
+    },
+    {
+      "at": 76.3,
+      "who": "code",
+      "what": "gemini-3.5-flash-lite is busy (429), waiting 60 seconds"
+    },
+    {
+      "at": 141.1,
+      "who": "repairer",
+      "what": "change src/db/schema.sql"
+    },
+    {
+      "at": 145.1,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = ?"
+    },
+    {
+      "at": 149.1,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = '123'"
+    },
+    {
+      "at": 152.6,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT COUNT(*) AS count FROM audit_log WHERE aggregate_id = '123'"
+    },
+    {
+      "at": 156.7,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT COUNT(*) FROM audit_log WHERE aggregate_id = '123'"
+    },
+    {
+      "at": 167.1,
+      "who": "repairer",
+      "what": "ask how the database runs SELECT 1"
+    },
+    {
+      "at": 169.5,
+      "who": "repairer",
+      "what": "Added an index on audit_log(aggregate_id) in src/db/schema.sql to allow fast index lookups for each audit log count query.",
+      "code": "--- a/src/db/schema.sql\n+++ b/src/db/schema.sql\n@@ -51,6 +51,7 @@\n CREATE INDEX IF NOT EXISTS idx_appointments_patient ON appointments(patient_id, requested_at DESC);\n CREATE INDEX IF NOT EXISTS idx_appointments_status ON appointments(status, requested_at DESC);\n CREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments(doctor_id, scheduled_for);\n+CREATE INDEX IF NOT EXISTS idx_audit_log_aggregate_id ON audit_log(aggregate_id);\n CREATE UNIQUE INDEX IF NOT EXISTS uq_confirmed_doctor_slot\n   ON appointments(doctor_id, scheduled_for)\n   WHERE doctor_id IS NOT NULL AND scheduled_for IS NOT NULL AND status IN ('confirmed', 'completed');"
+    },
+    {
+      "at": 199.8,
+      "who": "code",
+      "what": "The same outage with the repair: no alarm, 0 of 54 visits too slow, longest wait 71 ms.",
+      "tone": "good"
+    },
+    {
+      "at": 232.9,
+      "who": "code",
+      "what": "With the repair and twice as many years of history: no alarm, 0 of 54 visits too slow, longest wait 69 ms.",
+      "tone": "good"
+    },
+    {
+      "at": 232.9,
+      "who": "code",
+      "what": "The pages show the same as before, only faster.",
+      "tone": "good"
+    },
+    {
+      "at": 233.0,
+      "who": "code",
+      "what": "The repair is tested and waits for a human.",
+      "tone": "good"
+    }
+  ]
+}

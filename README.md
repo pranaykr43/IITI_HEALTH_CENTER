@@ -22,6 +22,8 @@ The bug and the checks run live on a practice copy of the booking code. The AI's
 
 In the [practice outage](https://health-center.duckdns.org/lab/outage) you put a slow release on a practice clinic, wait for its alarm, read the evidence, and undo or repair the release. It runs live next to the real site, with limits so that the real site always goes first. [How the practice outage works](docs/practice-outage.md).
 
+When the alarm rings, a team of AI agents can look for the cause. Code tests their idea: it takes the suspect out and plays the same outage again. See [three recorded investigations](https://health-center.duckdns.org/lab), including one where the release was innocent.
+
 ## It watches itself
 
 The [live status page](https://health-center.duckdns.org/status) shows how fast the site is, whether pages fail, and which database queries take the most time. When a target is missed for a while, the app raises an alarm and saves the evidence. [How the monitoring works](docs/monitoring.md).

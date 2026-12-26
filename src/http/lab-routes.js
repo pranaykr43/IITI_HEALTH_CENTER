@@ -2,6 +2,8 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { createLabService } = require('../services/lab-service');
 const { TEAM } = require('../services/lab-presenter');
+const { loadInvestigations } = require('../services/investigations');
+const { NotFoundError } = require('../errors');
 
 const STATUS = {
   requested: { slip: 'requested', label: 'Requested' },
@@ -23,7 +25,15 @@ function createLabRouter({ lab = createLabService(), checksPerMinute = 30 } = {}
   const router = express.Router();
   const limiter = rateLimit({ windowMs: 60_000, limit: checksPerMinute, standardHeaders: 'draft-7', legacyHeaders: false });
 
-  router.get('/lab', (req, res) => res.render('lab', { title: 'Repair lab', cases: lab.cases, runs: lab.runs, team: TEAM }));
+  const investigations = loadInvestigations();
+
+  router.get('/lab', (req, res) => res.render('lab', { title: 'Repair lab', cases: lab.cases, runs: lab.runs, team: TEAM, investigations: investigations.items }));
+
+  router.get('/lab/investigation/:id', (req, res) => {
+    const item = investigations.items.find(({ id }) => id === req.params.id);
+    if (!item) throw new NotFoundError('There is no such investigation');
+    res.render('investigation', { title: item.title, item, others: investigations.items.filter((other) => other !== item), runs: investigations.runs, all: investigations.items });
+  });
 
   router.get('/lab/:id', (req, res) => {
     const item = lab.getCase(req.params.id);

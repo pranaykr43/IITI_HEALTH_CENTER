@@ -38,6 +38,11 @@
 .evidence>div{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
 .evidence dt{color:var(--ink-soft);font-size:14px}
 .evidence dd{display:grid;gap:4px;margin:0;overflow-wrap:anywhere}
+.ai-help{display:grid;gap:14px}
+.ai-steps{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:15px}
+.ai-steps li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.ai-steps strong{color:var(--ink-soft);font-size:14px;line-height:1.65}
+.ai-steps .tone-good span{color:var(--completed)}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .choices>div{display:grid;align-content:start;gap:8px}
 .choices p{color:var(--ink-soft);font-size:14.5px}
