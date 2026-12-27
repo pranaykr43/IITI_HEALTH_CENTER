@@ -194,6 +194,8 @@ function createReceptionist({ appointments, timeRequests, program, clinicTimeZon
   }
 
   return {
+    // The practice clinic of the outage page has no AI program, and shows no chat.
+    enabled: Boolean(program),
     typingWorks: () => program.available(),
     warmUp: () => program.warmUp(),
     mayWrite: (visitor) => program.mayWrite(visitor),

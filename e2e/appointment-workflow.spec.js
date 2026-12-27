@@ -55,7 +55,7 @@ test('appointment form blocks missing fields and rejects an invalid booking', as
   await expect(page.getByLabel('Phone number')).toHaveAttribute('required', '');
 
   await page.getByLabel('Phone number').fill('123');
-  await page.getByLabel('Age').fill('28');
+  await page.getByLabel('Age', { exact: true }).fill('28');
   await page.getByLabel('Brief description', { exact: true }).fill('Persistent headache');
   await page.getByLabel('Days with symptoms').fill('2');
   await page.getByRole('button', { name: 'Submit appointment request' }).click();

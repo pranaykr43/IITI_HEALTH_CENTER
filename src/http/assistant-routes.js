@@ -9,9 +9,13 @@ function addAssistantRoutes(router, { receptionist, requireRole, requireCsrf }) 
   const patient = requireRole('patient');
 
   router.get('/assistant', patient, (req, res) => {
-    const typing = receptionist.typingWorks();
-    if (typing) receptionist.warmUp();
-    res.render('assistant', { title: 'Receptionist', useAssistant: true, typing });
+    if (receptionist.typingWorks()) receptionist.warmUp();
+    res.render('assistant', { title: 'Receptionist', useAssistant: true });
+  });
+  // The popup is part of every page, so the AI is loaded only when somebody opens it.
+  router.post('/api/assistant/open', patient, requireCsrf, (req, res) => {
+    if (receptionist.typingWorks()) receptionist.warmUp();
+    res.status(204).end();
   });
   router.post('/api/assistant/show', patient, requireCsrf, (req, res) => res.json(receptionist.show(req.session.user, req.body)));
   router.post('/api/assistant/confirm', patient, requireCsrf, (req, res) => res.json(receptionist.confirm(req.session.user, req.body)));

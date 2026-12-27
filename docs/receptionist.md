@@ -1,6 +1,8 @@
 # The AI receptionist
 
-A chat at `/assistant` where a patient sees, books, moves and cancels visits.
+A chat where a patient sees, books, moves and cancels visits. It opens from the round button at the bottom right of every patient page, and has a page of its own at `/assistant`. On the front page the same button starts a demo with the chat open.
+
+The conversation stays in the browser tab while the patient moves between pages, and is removed when they sign out. Booking cards are never kept, because they hold a phone number.
 
 ```
 patient types ──► web app ──► AI program (Google ADK + Gemini)

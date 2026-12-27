@@ -149,6 +149,34 @@ test('only signed-in patients can use it, and only from this site', async () => 
   await doctor.post('show', { show: 'visits' }).expect(403);
 });
 
+test('the chat button is there for patients and on the front page, and nowhere else', async () => {
+  const clinic = await createClinic();
+  const popup = async (agent, page) => {
+    const { text } = await agent.get(page).set('Accept', 'text/html').expect(200);
+    if (!text.includes('data-chat-popup')) return 'none';
+    return text.includes('data-assistant') ? 'chat' : 'start';
+  };
+  const { agent, post } = await clinic.signIn('patient');
+  for (const page of ['/dashboard', '/appointments/new', '/notifications', '/']) assert.equal(await popup(agent, page), 'chat', page);
+  assert.equal(await popup(agent, '/assistant'), 'none', 'the page has the chat itself');
+  await post('open', {}).expect(204);
+  await agent.post('/api/assistant/open').expect(403);
+  for (const role of ['doctor', 'admin']) assert.equal(await popup((await clinic.signIn(role)).agent, '/dashboard'), 'none', role);
+  assert.equal(await popup(request(clinic.system.app), '/'), 'none', 'there is no demo to start here');
+  assert.equal(await popup(request(clinic.system.app), '/login/patient'), 'none');
+});
+
+test('the AI is loaded when somebody opens the popup, not on every page', async () => {
+  const clinic = await createClinic();
+  let started = 0;
+  clinic.program.warmUp = () => { started += 1; };
+  const { agent, post } = await clinic.signIn('patient');
+  await agent.get('/dashboard').set('Accept', 'text/html').expect(200);
+  assert.equal(started, 0);
+  await post('open', {}).expect(204);
+  assert.equal(started, 1);
+});
+
 function startProgram(options = {}) {
   const warnings = [];
   const program = createAssistantProgram({

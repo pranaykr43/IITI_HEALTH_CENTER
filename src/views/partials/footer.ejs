@@ -2,3 +2,4 @@
   <p><%- include('brand', { brandHref: '/' }) %></p>
   <p>An independent academic demonstration, not affiliated with or endorsed by IIT Indore. Use fictional information only.<% if (typeof labEnabled !== 'undefined' && labEnabled) { %> <a href="/lab">See how it repairs itself</a><% } %><% if (typeof statusPageEnabled !== 'undefined' && statusPageEnabled) { %><% if (typeof labEnabled !== 'undefined' && labEnabled) { %> ·<% } %> <a href="/status">Live status</a><% } %></p>
 </div></footer>
+<%- include('chat-popup') %>

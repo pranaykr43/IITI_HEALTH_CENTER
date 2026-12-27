@@ -205,6 +205,7 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
     res.locals.csrfToken = req.session ? req.session.csrfToken : '';
     res.locals.requestId = req.id;
     // Asked only by pages that show the bell.
+    if (receptionist.enabled) res.locals.chatTyping = receptionist.typingWorks;
     res.locals.unreadCount = () => (req.session ? inbox.unreadCount(req.session.user.id) : 0);
     res.locals.flash = { message: null, error: null };
     const raw = req.cookies?.[FLASH_COOKIE];
@@ -686,7 +687,7 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
     }
   });
 
-  addAssistantRoutes(router, { receptionist, requireRole, requireCsrf });
+  if (receptionist.enabled) addAssistantRoutes(router, { receptionist, requireRole, requireCsrf });
 
   router.get('/appointments/new', requireRole('patient'), (req, res) => res.render('appointment-new', {
     title: 'Book appointment',
