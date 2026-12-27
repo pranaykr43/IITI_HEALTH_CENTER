@@ -2,11 +2,12 @@
 
 const PAGE_LIMIT_MS = 500;
 // Slow by design, so they get their own limit. Sign-in hashes passwords slowly to stop guessing,
-// a lab check starts a separate program, and Google sign-in waits for Google.
+// a lab check starts a separate program, Google sign-in waits for Google, and a chat message for the AI.
 const OWN_LIMITS_MS = [
   [/^(GET|POST) \/lab\//, 5000],
   [/^POST .*(login|register|password|accounts|mfa)/, 2000],
   [/^GET \/auth\/google/, 2000],
+  [/^POST \/api\/assistant\/messages$/, 100_000], // the AI has its own time limits
 ];
 
 const WINDOW_MS = 2 * 60_000;

@@ -7,7 +7,7 @@ const ROLES = {
 
 const STEPS = [
   { role: 'patient', text: 'Ask for a visit. The form is already filled in for you.', button: 'Open the form', to: () => '/appointments/new' },
-  { role: 'admin', text: 'Your request is on the desk. Pick a doctor and a free time.', button: 'Go to the request', to: (visit) => `/dashboard#slip-${visit.id}` },
+  { role: 'admin', text: 'Your request is on the desk. Accept its time, or pick a doctor and a free time.', button: 'Go to the request', to: (visit) => `/dashboard#slip-${visit.id}` },
   { role: 'doctor', text: 'The visit is booked. Write down what happened.', button: 'Go to the visit', to: (visit) => `/dashboard#slip-${visit.id}` },
   { role: 'patient', text: 'The visit is over. Read what the doctor wrote.', button: 'Go to your slip', to: (visit) => `/dashboard#slip-${visit.id}` },
 ];

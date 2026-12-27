@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<body class="app">
+<%- include('partials/app-header', { activeNav: 'assistant' }) %>
+<main id="main" class="workspace assistant" data-assistant data-csrf="<%= csrfToken %>">
+  <div class="workspace-heading">
+    <div>
+      <h1>Receptionist</h1>
+      <p class="lede">See, book, move or cancel your visits. Nothing happens until you press Confirm, and an administrator accepts every new time.</p>
+    </div>
+  </div>
+  <noscript><p class="notice">The chat needs JavaScript. You can <a href="/appointments/new">request an appointment</a> with the form instead.</p></noscript>
+  <section class="chat" aria-label="Chat with the receptionist">
+    <div class="chat-log" role="log" aria-live="polite" data-log tabindex="0" aria-label="Messages">
+      <div class="chat-turn from-desk"><p class="chat-text"><%= typing ? 'Hello! Write what you need, for example “I have a fever, is a doctor free tomorrow morning?”, or use a button.' : 'Hello! Typed messages are off right now, but the buttons do everything.' %></p></div>
+    </div>
+    <div class="chat-foot">
+      <div class="chat-quick" role="group" aria-label="Quick actions">
+        <button type="button" class="chip" data-show="visits">My visits</button>
+        <button type="button" class="chip" data-show="times">Book a visit</button>
+        <% if (typing) { %><button type="button" class="chip" data-say="Is any doctor free tomorrow morning?">Free tomorrow morning?</button><% } %>
+      </div>
+      <form class="chat-form" data-chat-form>
+        <label class="sr-only" for="chat-text">Your message</label>
+        <input id="chat-text" name="text" type="text" maxlength="500" autocomplete="off" required placeholder="<%= typing ? 'Write a message' : 'Typing is off right now' %>"<%= typing ? '' : ' disabled' %>>
+        <button class="button primary" type="submit"<%= typing ? '' : ' disabled' %>>Send</button>
+      </form>
+      <p class="chat-note">An AI (Google Gemini) reads what you type. Use invented information only. Your name and phone number are not sent to it. It gives no medical advice; in an emergency call 112.</p>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

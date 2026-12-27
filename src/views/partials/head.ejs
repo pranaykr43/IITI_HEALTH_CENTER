@@ -22,6 +22,8 @@
   <% if (typeof useOutage !== 'undefined' && useOutage) { %><link rel="stylesheet" href="<%= fileUrl('/outage.css') %>">
   <script src="<%= fileUrl('/outage.js') %>" defer></script><% } %>
   <% if (typeof useInvestigation !== 'undefined' && useInvestigation) { %><link rel="stylesheet" href="<%= fileUrl('/investigation.css') %>"><% } %>
+  <% if (typeof useAssistant !== 'undefined' && useAssistant) { %><link rel="stylesheet" href="<%= fileUrl('/assistant.css') %>">
+  <script src="<%= fileUrl('/assistant.js') %>" defer></script><% } %>
   <% if (typeof useStatus !== 'undefined' && useStatus) { %><link rel="stylesheet" href="<%= fileUrl('/status.css') %>">
   <script src="<%= fileUrl('/status.js') %>" defer></script><% } %>
 </head>

@@ -18,7 +18,7 @@ const SWEEP_MS = 60_000;
 const MAX_BYTES = 3 * 1024 * 1024;
 const NAMES = { admin: ['admin@health.local', 'Nisha Verma'], doctor: ['doctor@health.local', 'Dr. Neel Shah'], patient: ['patient@health.local', 'Riya Kapoor'] };
 
-function createCopy({ config: siteConfig, logger, monitor, now }) {
+function createCopy({ config: siteConfig, logger, monitor, assistantProgram, now }) {
   const config = {
     ...siteConfig,
     nodeEnv: 'demo', dbPath: ':memory:',
@@ -33,7 +33,7 @@ function createCopy({ config: siteConfig, logger, monitor, now }) {
   const userIds = {};
   try {
     db.pragma(`max_page_count = ${Math.floor(MAX_BYTES / db.pragma('page_size', { simple: true }))}`);
-    services = createServices({ db, config, logger });
+    services = createServices({ db, config, logger, options: { assistantProgram } });
     seedDemoData({ db, config });
     addShowcaseData({ db, config, auth: services.auth });
     for (const [role, [email, name]] of Object.entries(NAMES)) {
@@ -98,7 +98,7 @@ function createCopy({ config: siteConfig, logger, monitor, now }) {
   return copy;
 }
 
-function createCopies({ config, logger, monitor, max = config.demoCopies, now = Date.now }) {
+function createCopies({ config, logger, monitor, assistantProgram, max = config.demoCopies, now = Date.now }) {
   const copies = new Map(); // token -> copy
 
   function remove(token) {
@@ -126,7 +126,7 @@ function createCopies({ config, logger, monitor, max = config.demoCopies, now = 
       if (now() - idlest.lastUsedAt < IDLE_MS) return null;
       remove(token);
     }
-    const copy = createCopy({ config, logger, monitor, now });
+    const copy = createCopy({ config, logger, monitor, assistantProgram, now });
     const token = crypto.randomBytes(32).toString('hex');
     copies.set(token, copy);
     return { token, copy };

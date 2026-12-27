@@ -9,6 +9,9 @@ const RECIPIENTS = {
   'appointment.completed': ['patient'],
   'appointment.cancelled': ['patient', 'doctor'],
   'appointment.rejected': ['patient'],
+  'appointment.move_requested': ['admins'],
+  'appointment.moved': ['patient', 'doctor'],
+  'appointment.move_declined': ['patient'],
 };
 
 function describe(row, formatDateTime) {
@@ -22,6 +25,14 @@ function describe(row, formatDateTime) {
       return forPatient
         ? { title: 'Your appointment is booked', text: `With ${doctor}, ${when}.` }
         : { title: 'New appointment for you', text: `${row.patient_name}, ${when}.` };
+    case 'appointment.move_requested':
+      return { title: 'A patient wants another time', text: `${row.patient_name} would like to move a visit with ${doctor}.` };
+    case 'appointment.moved':
+      return forPatient
+        ? { title: 'Your visit has a new time', text: `With ${doctor}, ${when}.` }
+        : { title: 'A visit was moved', text: `${row.patient_name}, now ${when}.` };
+    case 'appointment.move_declined':
+      return { title: 'Your visit stays at its old time', text: `The time you asked for did not work out. With ${doctor}, ${when}.` };
     case 'appointment.completed':
       return { title: 'Your visit is recorded', text: `The notes from ${doctor} are on your slip.` };
     case 'appointment.cancelled':

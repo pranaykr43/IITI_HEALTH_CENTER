@@ -1,0 +1,50 @@
+/* The receptionist: a chat on the left edge of the appointment slip's world. */
+.assistant{max-width:820px}
+.chat{display:flex;flex-direction:column;height:min(720px,calc(100vh - 150px));min-height:460px;border:1px solid var(--line);border-radius:var(--radius-l);background:var(--surface);overflow:hidden}
+.chat-log{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:22px}
+.chat-turn{display:grid;gap:10px;justify-items:start;max-width:min(620px,94%);outline:none}
+.chat-turn.from-patient{align-self:flex-end;justify-items:end}
+.chat-text{padding:10px 14px;border-radius:4px 14px 14px 14px;background:var(--surface-sunk);white-space:pre-line;overflow-wrap:anywhere}
+.from-patient .chat-text{border-radius:14px 14px 4px 14px;background:var(--pen);color:var(--on-pen)}
+.is-urgent .chat-text{background:var(--rejected-wash);color:var(--rejected);font-weight:600}
+.is-problem .chat-text{background:var(--requested-wash)}
+.chat-foot{display:grid;gap:12px;padding:14px 22px 16px;border-top:1.5px dashed var(--line-strong);background:var(--surface)}
+.chat-quick{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:36px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--pen);font-size:14px;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--pen);background:var(--pen-wash)}
+.chat-form{display:flex;gap:10px}
+.chat-form input{flex:1;min-width:0}
+.chat-note{color:var(--ink-faint);font-size:12.5px}
+.chat .card{width:100%;display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);box-shadow:var(--lift)}
+.chat .card[inert]{box-shadow:none;background:var(--surface-sunk)}
+.chat .card[inert] .card-actions,.chat .card[inert] .slot-days,.chat .card[inert] .slot-grid,.chat .card[inert] form,.chat .card[inert] .field{display:none}
+.chat .card[inert]:not(:has(h2,.card-facts)){display:none}
+.card h2{font-size:16px}
+.visit-card{border-left:4px solid var(--requested)}
+.visit-card.is-confirmed{border-left-color:var(--confirmed)}
+.visit-card{gap:4px!important}
+.visit-card .card-actions{margin-top:8px}
+.card-when{font-weight:600}
+.card-note{color:var(--ink-soft);font-size:14px}
+.card-actions{display:flex;flex-wrap:wrap;gap:10px}
+.card-actions:empty{display:none}
+.card-facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0}
+.card-facts dt{color:var(--ink-faint);font-size:13px}
+.card-facts dd{margin:0;font-weight:600}
+.chat .slot-day[aria-pressed="true"] small{color:var(--ink-soft)}
+.chat-wait{display:inline-flex;gap:5px;padding:14px;border-radius:4px 14px 14px 14px;background:var(--surface-sunk)}
+.chat-wait i{width:7px;height:7px;border-radius:50%;background:var(--ink-faint)}
+@media (prefers-reduced-motion:no-preference){
+  .chat-turn{animation:chat-in .22s ease-out}
+  .chat-wait i{animation:chat-dot 1s infinite ease-in-out}
+  .chat-wait i:nth-of-type(2){animation-delay:.15s}
+  .chat-wait i:nth-of-type(3){animation-delay:.3s}
+}
+@keyframes chat-in{from{transform:translateY(8px)}}
+@keyframes chat-dot{0%,60%,100%{opacity:.35}30%{opacity:1;transform:translateY(-3px)}}
+@media (max-width:640px){
+  .chat{height:calc(100vh - 120px);height:calc(100dvh - 120px)}
+  .chat-log{padding:16px}
+  .chat-foot{padding:12px 16px}
+  .chat-turn{max-width:100%}
+}

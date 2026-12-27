@@ -58,6 +58,12 @@
     </a>
   </section>
 
+  <% if (moves.length) { %>
+    <section aria-labelledby="moves-title" class="moves">
+      <h2 id="moves-title">Patients who want another time <span class="count-badge"><%= moves.length %></span></h2>
+      <% moves.forEach((item) => { %><%- include('partials/time-wish', { item, wish: wishes.get(item.id) }) %><% }) %>
+    </section>
+  <% } %>
   <div class="desk-grid">
     <section aria-labelledby="queue-title" class="slip-section">
       <h2 id="queue-title">Waiting for scheduling <span class="count-badge"><%= overview.queue.length %></span></h2>

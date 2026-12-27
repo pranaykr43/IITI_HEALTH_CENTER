@@ -44,6 +44,10 @@ function loadConfig(overrides = {}) {
     eventBus: overrides.eventBus ?? (env.EVENT_BUS || 'direct'),
     redisUrl: overrides.redisUrl ?? (env.REDIS_URL || 'redis://127.0.0.1:6379'),
     kafkaBrokers: overrides.kafkaBrokers ?? (env.KAFKA_BROKERS || '127.0.0.1:9092').split(',').map((broker) => broker.trim()).filter(Boolean),
+    // Reads typed messages in the receptionist chat. Without a key the chat works with buttons only. See docs/receptionist.md.
+    geminiApiKey: overrides.geminiApiKey ?? (env.GEMINI_API_KEY || null),
+    assistantModels: overrides.assistantModels ?? (env.ASSISTANT_MODELS || 'gemini-3.5-flash-lite,gemini-3.6-flash').split(',').map((model) => model.trim()).filter(Boolean),
+    assistantDailyLimit: Number(overrides.assistantDailyLimit ?? (env.ASSISTANT_DAILY_LIMIT || 200)),
     metricsToken: overrides.metricsToken ?? env.METRICS_TOKEN ?? null,
     mfaEncryptionKey: overrides.mfaEncryptionKey ?? env.MFA_ENCRYPTION_KEY ?? null,
     staffMfaRequired: overrides.staffMfaRequired ?? parseBoolean(env.STAFF_MFA_REQUIRED, nodeEnv === 'production', 'STAFF_MFA_REQUIRED'),
@@ -76,6 +80,8 @@ function loadConfig(overrides = {}) {
   if (!['direct', 'redis', 'kafka'].includes(config.eventBus)) throw new Error('EVENT_BUS must be direct, redis, or kafka');
   if (config.eventBus === 'redis' && !/^rediss?:\/\//.test(config.redisUrl)) throw new Error('REDIS_URL must start with redis:// or rediss://');
   if (config.eventBus === 'kafka' && (!config.kafkaBrokers.length || config.kafkaBrokers.some((broker) => !/^[A-Za-z0-9.-]+:\d{1,5}$/.test(broker)))) throw new Error('KAFKA_BROKERS must be a list such as kafka-1:9092,kafka-2:9092');
+  if (!config.assistantModels.length) throw new Error('ASSISTANT_MODELS must name at least one model');
+  if (!Number.isInteger(config.assistantDailyLimit) || config.assistantDailyLimit < 0) throw new Error('ASSISTANT_DAILY_LIMIT must be a whole number');
   if (config.alarmWebhookUrl === '') config.alarmWebhookUrl = null;
   if (config.alarmWebhookUrl !== null) {
     let parsed;

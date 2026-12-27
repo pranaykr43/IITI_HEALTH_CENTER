@@ -11,6 +11,7 @@ const { createMonitor } = require('../monitoring/monitor');
 const { createAlarmWebhook } = require('../monitoring/alarm-webhook');
 const { createDemo } = require('../demo/demo');
 const { describeTargets } = require('../services/status-presenter');
+const { createAssistantProgram } = require('../assistant/program');
 const { createServices } = require('./services');
 const { setUpPages, addErrorPages } = require('./pages');
 const { servePublicFiles } = require('./public-files');
@@ -24,7 +25,8 @@ function createApp(options = {}) {
   const config = loadConfig(options.config || {});
   const db = options.db || openDatabase(config.dbPath);
   const logger = options.logger || pino({ level: config.logLevel, redact: { paths: ['req.headers.authorization', 'req.headers.cookie', 'req.headers.x-csrf-token', 'req.headers.set-cookie', 'password', 'token', 'resetUrl'], censor: '[REDACTED]' } });
-  const services = createServices({ db, config, logger, options });
+  const assistantProgram = options.assistantProgram ?? createAssistantProgram({ apiKey: config.geminiApiKey, models: config.assistantModels, dailyLimit: config.assistantDailyLimit, logger });
+  const services = createServices({ db, config, logger, options: { ...options, assistantProgram } });
   const { auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa } = services;
   if (config.mfaEncryptionKeyIsDevelopmentDefault && config.nodeEnv === 'development') {
     logger.warn({ component: 'mfa' }, 'MFA_ENCRYPTION_KEY is not set; using the insecure development key');
@@ -82,7 +84,7 @@ function createApp(options = {}) {
     standardHeaders: 'draft-7',
     legacyHeaders: false,
   }));
-  const demo = config.demoCopies ? createDemo({ config, logger, monitor, ...options.demo }) : null;
+  const demo = config.demoCopies ? createDemo({ config, logger, monitor, assistantProgram, ...options.demo }) : null;
   if (demo) app.use(demo.router);
   app.use((req, res, next) => {
     req.session = auth.getSession(req.cookies.health_session);
@@ -174,7 +176,7 @@ function createApp(options = {}) {
 
   addErrorPages(app);
 
-  return { app, db, inbox: services.inbox, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, demo, outage, close: () => { monitor.stop(); demo?.close(); outage?.close(); db.close(); } };
+  return { app, db, inbox: services.inbox, timeRequests: services.timeRequests, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, demo, outage, close: () => { monitor.stop(); demo?.close(); outage?.close(); assistantProgram.close(); db.close(); } };
 }
 
 module.exports = { createApp };

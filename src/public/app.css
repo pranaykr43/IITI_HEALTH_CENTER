@@ -203,6 +203,7 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--pen)}
 .count-badge{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--requested-wash);color:var(--requested);font-family:var(--text);font-size:13px;font-weight:700}
 
 /* Empty states */
+.heading-actions{display:flex;flex-wrap:wrap;gap:10px}
 .empty{display:grid;justify-items:start;gap:10px;padding:34px;border:1.5px dashed var(--line-strong);border-radius:var(--radius-l);background:var(--surface)}
 .empty svg{width:64px;height:48px;color:var(--pen)}
 .empty h2,.empty h3{font-size:18px}
@@ -350,6 +351,13 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--pen)}
 .redrive-form{display:flex;flex-wrap:wrap;gap:8px;min-width:280px}
 .redrive-form input{flex:1;min-height:34px;padding:6px 10px}
 
+.time-wish{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 16px;border-radius:var(--radius-m);background:var(--requested-wash)}
+.time-wish p{display:grid;gap:2px;font-size:14.5px}
+.time-wish strong{color:var(--ink)}
+.time-wish span{color:var(--ink-soft)}
+.time-wish-actions{display:flex;flex-wrap:wrap;gap:10px}
+.moves{display:grid;gap:10px;margin-bottom:34px}
+.moves h2{font-size:19px;margin-bottom:4px}
 .inbox{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .inbox li{display:grid;grid-template-columns:10px 1fr auto;gap:4px 14px;padding:16px 20px;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface)}
 .inbox .inbox-dot{align-self:center;width:9px;height:9px;border-radius:50%}

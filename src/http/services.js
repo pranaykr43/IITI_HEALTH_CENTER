@@ -8,6 +8,8 @@ const { createHousekeepingService } = require('../services/housekeeping-service'
 const { createMfaService } = require('../services/mfa-service');
 const { createInsightsService } = require('../services/insights-service');
 const { createInboxService } = require('../services/inbox-service');
+const { createTimeRequestService } = require('../services/time-request-service');
+const { createReceptionist } = require('../assistant/receptionist');
 const { formatClinicDateTime } = require('../domain/clinic-time');
 const { createAuditService } = require('../services/audit-service');
 const { createUnconfiguredPasswordResetAdapter, createResendPasswordResetAdapter } = require('../notifications/password-reset-adapter');
@@ -30,8 +32,11 @@ function createServices({ db, config, logger, options = {} }) {
   const mfa = createMfaService({ db, config, now: options.now });
   const insights = createInsightsService(db, { clinicTimeZone: config.clinicTimeZone, slotMinutes: config.slotMinutes, now: options.now });
   const audit = createAuditService(db);
+  const timeRequests = createTimeRequestService(db, { appointments, insights, clinicTimeZone: config.clinicTimeZone, slotMinutes: config.slotMinutes, now: options.now });
   const inbox = createInboxService(db, { formatDateTime: (value) => formatClinicDateTime(value, config.clinicTimeZone) });
-  return { auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, insights, audit, inbox, routesConfig };
+  // All databases share one AI program, so a demo visitor does not start another one.
+  const receptionist = createReceptionist({ appointments, timeRequests, program: options.assistantProgram, clinicTimeZone: config.clinicTimeZone, now: options.now });
+  return { auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, insights, audit, inbox, timeRequests, receptionist, routesConfig };
 }
 
 module.exports = { createServices };

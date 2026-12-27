@@ -10,6 +10,12 @@ Please don't enter real personal or medical information. This is a student proje
 
 ![Administrator scheduling desk](docs/screenshots/scheduling-desk.png)
 
+## Ask the receptionist
+
+Patients can write "I have a fever, is a doctor free tomorrow morning?" and get free times to click. The AI (Google ADK and Gemini) only fills in cards. It has no access to the database, and nothing changes until the patient presses Confirm and an administrator accepts the time. If the AI is away, the same chat works with buttons. [How the receptionist works](docs/receptionist.md).
+
+![The receptionist chat: free times to choose from](docs/screenshots/receptionist.png)
+
 ## Break it yourself
 
 [**Open the repair lab**](https://health-center.duckdns.org/lab), choose a bug and break the app. Six AI agents then find the cause, write a test that proves it, fix the code and try to break their own fix. You approve the result.
@@ -152,6 +158,7 @@ This started in 2023 as a software engineering course project. That first versio
 
 - [Repair lab](docs/repair-lab.md)
 - [Practice outage](docs/practice-outage.md)
+- [AI receptionist](docs/receptionist.md)
 - [Business rules](docs/business-rules.md)
 - [Free deployment guide](docs/deploy-free.md)
 - [Configuration reference](docs/production-configuration.md)

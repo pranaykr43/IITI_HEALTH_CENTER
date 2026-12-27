@@ -11,7 +11,7 @@ The app times itself and raises an alarm when it stops working well. `/status` s
 | Messages go out | A message waits longer than 2 minutes, or the worker is silent for over a minute |
 | Memory stays low | The web process uses more than 300 MB |
 
-Times are measured on the server, from the moment the app first sees a request until the answer is sent. That includes most of the time spent waiting behind other visitors' queries. Sign-in and password pages have a limit of 2 seconds because hashing a password is slow on purpose. Lab checks have 5 seconds because each one starts a separate program. All numbers are in [`src/monitoring/targets.js`](../src/monitoring/targets.js).
+Times are measured on the server, from the moment the app first sees a request until the answer is sent. That includes most of the time spent waiting behind other visitors' queries. Sign-in and password pages have a limit of 2 seconds because hashing a password is slow on purpose. Lab checks have 5 seconds because each one starts a separate program. Messages to the AI receptionist wait for Google, so they never count as slow pages; a failed answer is logged instead. All numbers are in [`src/monitoring/targets.js`](../src/monitoring/targets.js).
 
 ## When an alarm starts and ends
 

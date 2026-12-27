@@ -114,6 +114,8 @@ test('sign-in and lab checks have their own limits', () => {
   assert.deepEqual(limitFor('GET /dashboard'), { limitMs: 500, usual: true });
   assert.deepEqual(limitFor('POST /auth/login/:role'), { limitMs: 2000, usual: false });
   assert.deepEqual(limitFor('GET /lab/:id/check/:state'), { limitMs: 5000, usual: false });
+  assert.deepEqual(limitFor('POST /api/assistant/messages'), { limitMs: 100_000, usual: false });
+  assert.equal(limitFor('POST /api/assistant/show').limitMs, 500);
 });
 
 test('a slow database query raises the alarm with the guilty query as evidence, then ends', async () => {
