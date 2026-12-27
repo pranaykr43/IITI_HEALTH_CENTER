@@ -13,7 +13,7 @@
 %>
       <p class="lede"><% if (next) { %>Your next visit is with <%= next.doctorName %> on <%= nextParts.weekday %> <%= nextParts.day %> <%= nextParts.month %> at <%= nextParts.time %> <%= clinicZoneLabel %>.<% } %><% if (waiting) { %> <%= waiting %> request<%= waiting === 1 ? ' is' : 's are' %> waiting to be scheduled; the time appears on the slip once it's booked.<% } %><% if (!next && !waiting) { %>Nothing open right now. Request an appointment and follow it here.<% } %></p>
     </div>
-    <div class="heading-actions"><a class="button secondary" href="/assistant">Ask the receptionist</a><a class="button primary" href="/appointments/new">Request an appointment</a></div>
+    <div class="heading-actions"><a class="button secondary" href="/assistant" data-chat-open>Ask the receptionist</a><a class="button primary" href="/appointments/new">Request an appointment</a></div>
   </div>
 
   <% if (!currentUser.mfaEnabled && !(typeof demo !== 'undefined' && demo)) { %>

@@ -35,7 +35,7 @@ async function signIn(page, role) {
 async function requestAppointment(page, phoneSuffix = Date.now()) {
   await page.goto('/appointments/new');
   await page.getByLabel('Phone number').fill(`555${String(phoneSuffix).slice(-7)}`);
-  await page.getByLabel('Age').fill('28');
+  await page.getByLabel('Age', { exact: true }).fill('28');
   await page.getByLabel('Brief description', { exact: true }).fill('Persistent headache for evaluation');
   await page.getByLabel('Days with symptoms').fill('2');
   await page.getByRole('button', { name: 'Submit appointment request' }).click();

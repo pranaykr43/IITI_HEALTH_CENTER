@@ -30,6 +30,29 @@
     return turn;
   }
 
+  // The conversation follows the patient from page to page in this tab. Booking cards are left out,
+  // because they hold a phone number. The key tells one signed-in patient from the next.
+  const KEY = 'chat-turns';
+  const owner = root.dataset.csrf.slice(0, 16);
+  let turns = [];
+  function remember(turn) {
+    turns = [...turns, turn].slice(-30);
+    try { sessionStorage.setItem(KEY, JSON.stringify({ owner, turns })); } catch { /* Then it is only on this page. */ }
+  }
+  function restore() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY));
+      if (saved?.owner === owner) turns = saved.turns;
+      else sessionStorage.removeItem(KEY);
+      turns.forEach((turn, index) => showAnswer(turn, index === turns.length - 1));
+    } catch { turns = []; }
+  }
+  function showAnswer({ from, text, cards: shown = [], urgent }, withCards = true) {
+    const turn = addTurn(from, text, ...(withCards ? shown : []).flatMap((card) => cards[card.type](card)));
+    if (urgent) turn.classList.add('is-urgent');
+    return turn;
+  }
+
   // Only the newest cards can be used, so an old button never does something unexpected.
   function retireCards() {
     log.querySelectorAll('.card:not([inert])').forEach((card) => { card.inert = true; });
@@ -106,20 +129,22 @@
     const response = await fetch(`/api/assistant/${path}`, {
       method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'x-csrf-token': root.dataset.csrf }, body: JSON.stringify(body),
     });
-    const answer = await response.json().catch(() => ({}));
+    const answer = response.status === 204 ? {} : await response.json().catch(() => ({}));
     if (response.status === 401 || response.status === 403) throw new Error('You are signed out. Please open the page again.');
     if (response.status === 404 && answer.error === 'not_found' && !answer.message) throw new Error('Please open the page again.');
     if (!response.ok) throw new Error(response.status < 500 && answer.message ? `${answer.message}.` : 'Something went wrong. Please try again.');
     return answer;
   }
 
-  // In a demo, the bar on top says whose turn it is. A confirmed visit moves it on.
-  async function refreshDemoBar() {
-    const bar = document.querySelector('.demo-bar');
-    if (!bar) return;
-    const response = await fetch('/assistant', { headers: { accept: 'text/html' } });
-    const fresh = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('.demo-bar');
-    if (fresh) bar.replaceWith(fresh);
+  // After a change, the page behind the chat shows it too: the list of visits, and in a demo the
+  // bar that says whose turn it is.
+  async function refreshPage() {
+    const parts = [document.querySelector('.demo-bar') && '.demo-bar', window.location.pathname === '/dashboard' && '#main'].filter(Boolean);
+    if (!parts.length) return;
+    const response = await fetch(window.location.pathname, { headers: { accept: 'text/html' } });
+    if (!response.ok || response.redirected) return;
+    const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+    parts.forEach((part) => { const next = fresh.querySelector(part); if (next) document.querySelector(part).replaceWith(next); });
   }
 
   // Runs one question at a time. A failed question leaves the cards usable.
@@ -127,16 +152,16 @@
     if (busy) return;
     busy = true;
     root.setAttribute('aria-busy', 'true');
-    if (said) addTurn('patient', said);
+    if (said) { addTurn('patient', said); remember({ from: 'patient', text: said }); }
     const wait = addTurn('desk', '', make('span', { class: 'chat-wait' }, make('span', { class: 'sr-only' }, 'One moment'), make('i'), make('i'), make('i')));
     const patience = setTimeout(() => wait.append(make('p', { class: 'chat-note' }, 'The AI is waking up. This can take half a minute.')), 6000);
     try {
       const answer = await post(path, body);
       retireCards();
       wait.remove();
-      const turn = addTurn('desk', answer.text, ...answer.cards.flatMap((card) => cards[card.type](card)));
-      if (path === 'confirm') refreshDemoBar().catch(() => {}); // the visit is saved either way
-      if (answer.urgent) turn.classList.add('is-urgent');
+      const turn = showAnswer({ from: 'desk', ...answer });
+      remember({ from: 'desk', text: answer.text, urgent: answer.urgent, cards: answer.cards.filter((card) => ['visits', 'times'].includes(card.type)) });
+      if (path === 'confirm') refreshPage().catch(() => {}); // the visit is saved either way
       if (document.activeElement !== input) turn.focus({ preventScroll: true });
     } catch (error) {
       wait.remove();
@@ -164,4 +189,12 @@
     input.value = '';
     run('messages', { text }, { said: text });
   });
+
+  // Whoever uses this tab next does not see the conversation.
+  document.addEventListener('submit', (event) => {
+    if (/\/(auth\/logout|demo\/leave)$/.test(event.target.action)) sessionStorage.removeItem(KEY);
+  });
+
+  if (!root.hasAttribute('data-chat-window')) restore();
+  else root.addEventListener('chat:open', () => { restore(); post('open', {}).catch(() => {}); }, { once: true });
 })();

@@ -82,6 +82,7 @@ function createCopy({ config: siteConfig, logger, monitor, assistantProgram, now
 
   const app = express();
   setUpPages(app, config);
+  app.locals.isDemoCopy = true;
   app.use(async (req, res, next) => {
     try {
       await sendMessages();

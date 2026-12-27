@@ -26,9 +26,9 @@ function createDemo({ config, logger, monitor, assistantProgram, now = Date.now,
   });
   // Another website must not be able to put a visitor into a demo.
   const fromThisSite = (req, res, next) => (['cross-site', 'same-site'].includes(req.get('sec-fetch-site')) ? goHome(res) : next());
-  const openAs = (res, copy, role) => {
+  const openAs = (res, copy, role, chat = false) => {
     copy.role = role;
-    return res.redirect(303, landingPage(role, copy.visit()));
+    return res.redirect(303, chat ? '/dashboard#chat' : landingPage(role, copy.visit()));
   };
 
   router.use((req, res, next) => {
@@ -46,11 +46,12 @@ function createDemo({ config, logger, monitor, assistantProgram, now = Date.now,
   router.post('/demo/start', fromThisSite, (req, res, next) => (req.demo ? next() : limiter(req, res, next)), (req, res, next) => {
     try {
       const role = Object.hasOwn(ROLES, String(req.body.role)) ? req.body.role : 'patient';
-      if (req.demo) return openAs(res, req.demo, role);
+      const chat = role === 'patient' && Boolean(req.body.chat);
+      if (req.demo) return openAs(res, req.demo, role, chat);
       const started = copies.start();
       if (!started) return goHome(res, 'Every demo copy is in use right now. Please try again in a few minutes.');
       res.cookie(DEMO_COOKIE, started.token, { ...cookie, maxAge: LIFETIME_MS });
-      return openAs(res, started.copy, role);
+      return openAs(res, started.copy, role, chat);
     } catch (error) { return next(error); }
   });
   router.post('/demo/role', fromThisSite, (req, res) => {

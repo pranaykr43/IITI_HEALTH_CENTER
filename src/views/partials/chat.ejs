@@ -1,0 +1,18 @@
+<%# The chat itself, for the page /assistant and for the popup. Needs: popup (true or false). %>
+<% const typing = chatTyping(); %>
+<div class="chat-log" role="log" aria-live="polite" data-log tabindex="0" aria-label="Messages">
+  <div class="chat-turn from-desk"><p class="chat-text"><%= typing ? 'Hello! Write what you need, for example “I have a fever, is a doctor free tomorrow morning?”, or use a button.' : 'Hello! Typed messages are off right now, but the buttons do everything.' %></p></div>
+</div>
+<div class="chat-foot">
+  <div class="chat-quick" role="group" aria-label="Quick actions">
+    <button type="button" class="chip" data-show="visits">My visits</button>
+    <button type="button" class="chip" data-show="times">Book a visit</button>
+    <% if (typing) { %><button type="button" class="chip" data-say="Is any doctor free tomorrow morning?">Free tomorrow?</button><% } %>
+  </div>
+  <form class="chat-form" data-chat-form>
+    <label class="sr-only" for="chat-text">Your message</label>
+    <input id="chat-text" name="text" type="text" maxlength="500" autocomplete="off" required placeholder="<%= typing ? 'Write a message' : 'Typing is off right now' %>"<%= typing ? '' : ' disabled' %>>
+    <button class="button primary" type="submit"<%= typing ? '' : ' disabled' %>>Send</button>
+  </form>
+  <p class="chat-note"><% if (popup) { %>Google’s AI reads what you type: use invented information only. No medical advice. Emergency: call 112.<% } else { %>An AI (Google Gemini) reads what you type. Use invented information only. Your name and phone number are not sent to it. It gives no medical advice; in an emergency call 112.<% } %></p>
+</div>

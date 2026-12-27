@@ -1,0 +1,23 @@
+<%# The round button at the bottom right, and the small window it opens. chatMode() in http/pages.js decides where. %>
+<% const mode = locals.chatMode?.(locals); if (mode) { %>
+<div class="chat-popup" data-chat-popup>
+  <section class="chat-window" id="chat-window" role="dialog" aria-labelledby="chat-window-title" tabindex="-1" hidden data-chat-window<% if (mode === 'chat') { %> data-assistant data-csrf="<%= csrfToken %>"<% } %>>
+    <header class="chat-head">
+      <div><h2 id="chat-window-title">Receptionist</h2><p>See, book, move or cancel visits</p></div>
+      <% if (mode === 'chat') { %><a href="/assistant" class="chat-head-button" aria-label="Open the chat as a page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></a><% } %>
+      <button type="button" class="chat-head-button" aria-label="Close the chat" data-chat-close><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <% if (mode === 'chat') { %><%- include('chat', { popup: true }) %><% } else { %>
+      <div class="chat-log"><div class="chat-turn from-desk">
+        <p class="chat-text">Hello! I can find a free doctor for you, book a visit, move it or cancel it.</p>
+        <p class="chat-text"><%= locals.demo ? 'Your demo is still open, so you can go on right away.' : 'Try me as an invented patient. You need no account, and your private copy is deleted after an hour.' %></p>
+        <form method="post" action="/demo/start"><input type="hidden" name="chat" value="1"><button class="button primary" type="submit" name="role" value="patient"><%= locals.demo ? 'Go on chatting' : 'Start chatting' %></button></form>
+      </div></div>
+    <% } %>
+  </section>
+  <button type="button" class="chat-launcher" aria-expanded="false" aria-controls="chat-window" aria-label="Chat with the receptionist" title="Chat with the receptionist" hidden data-chat-launcher>
+    <svg class="when-closed" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg>
+    <svg class="when-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+</div>
+<% } %>

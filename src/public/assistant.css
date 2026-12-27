@@ -15,10 +15,10 @@
 .chat-form{display:flex;gap:10px}
 .chat-form input{flex:1;min-width:0}
 .chat-note{color:var(--ink-faint);font-size:12.5px}
-.chat .card{width:100%;display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);box-shadow:var(--lift)}
-.chat .card[inert]{box-shadow:none;background:var(--surface-sunk)}
-.chat .card[inert] .card-actions,.chat .card[inert] .slot-days,.chat .card[inert] .slot-grid,.chat .card[inert] form,.chat .card[inert] .field{display:none}
-.chat .card[inert]:not(:has(h2,.card-facts)){display:none}
+[data-assistant] .card{width:100%;display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);box-shadow:var(--lift)}
+[data-assistant] .card[inert]{box-shadow:none;background:var(--surface-sunk)}
+[data-assistant] .card[inert] .card-actions,[data-assistant] .card[inert] .slot-days,[data-assistant] .card[inert] .slot-grid,[data-assistant] .card[inert] form,[data-assistant] .card[inert] .field{display:none}
+[data-assistant] .card[inert]:not(:has(h2,.card-facts)){display:none}
 .card h2{font-size:16px}
 .visit-card{border-left:4px solid var(--requested)}
 .visit-card.is-confirmed{border-left-color:var(--confirmed)}
@@ -31,7 +31,7 @@
 .card-facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0}
 .card-facts dt{color:var(--ink-faint);font-size:13px}
 .card-facts dd{margin:0;font-weight:600}
-.chat .slot-day[aria-pressed="true"] small{color:var(--ink-soft)}
+[data-assistant] .slot-day[aria-pressed="true"] small{color:var(--ink-soft)}
 .chat-wait{display:inline-flex;gap:5px;padding:14px;border-radius:4px 14px 14px 14px;background:var(--surface-sunk)}
 .chat-wait i{width:7px;height:7px;border-radius:50%;background:var(--ink-faint)}
 @media (prefers-reduced-motion:no-preference){
@@ -48,3 +48,46 @@
   .chat-foot{padding:12px 16px}
   .chat-turn{max-width:100%}
 }
+
+/* The popup at the bottom right. */
+.chat-popup{position:fixed;right:20px;bottom:20px;z-index:8;view-transition-name:chat-popup}
+.chat-launcher{display:grid;place-items:center;width:60px;height:60px;margin-left:auto;padding:0;border:0;border-radius:50%;background:var(--pen);color:var(--on-pen);box-shadow:0 2px 6px rgb(0 0 0 / .18),0 12px 28px -8px rgb(0 0 0 / .45);cursor:pointer}
+.chat-launcher[hidden],.chat-window[hidden]{display:none}
+.chat-launcher:hover{background:var(--pen-strong)}
+.chat-popup svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.chat-launcher .when-closed path:last-child{stroke-width:2.8}
+.chat-popup .when-open,.chat-popup.is-open .when-closed{display:none}
+.chat-popup.is-open .when-open{display:block}
+.chat-window{position:absolute;right:0;bottom:74px;display:flex;flex-direction:column;width:392px;height:min(620px,calc(100vh - 120px));border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 60px -16px rgb(0 0 0 / .45);overflow:hidden;outline:none;transform-origin:100% 100%}
+/* The demo bar on top stays reachable, because it says what to do next. */
+.demo-bar~.chat-popup .chat-window{height:min(620px,max(340px,calc(100vh - 196px)))}
+.chat-window:not([data-assistant]){height:auto}
+.chat-head{display:flex;align-items:center;gap:4px;padding:13px 10px 13px 18px;background:var(--pen);color:var(--on-pen)}
+.chat-head>div{flex:1;min-width:0}
+.chat-head h2{font-size:17px;line-height:1.25}
+.chat-head p{font-size:13px}
+.chat-head-button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.chat-head-button:hover{background:color-mix(in srgb,currentColor 16%,transparent);color:inherit}
+.chat-head-button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.chat-popup .chat-head-button svg{width:20px;height:20px}
+.chat-window .chat-log{padding:16px}
+.chat-window .chat-turn{max-width:100%}
+.chat-window .chat-text{font-size:15px}
+.chat-window .chat-foot{gap:10px;padding:12px 16px}
+.chat-window .chip{min-height:34px;padding:5px 11px;font-size:13.5px}
+.chat-window .chat-quick{gap:6px}
+.chat-window .chat-note{font-size:12px;line-height:1.4}
+body:has(.chat-popup) .site-footer{padding-bottom:76px}
+@media (prefers-reduced-motion:no-preference){
+  .chat-launcher{transition:transform .18s,background-color .18s}
+  .chat-launcher:hover{transform:scale(1.06)}
+  .chat-window{animation:chat-window-in .2s cubic-bezier(.2,.9,.3,1)}
+}
+@keyframes chat-window-in{from{transform:translateY(14px) scale(.96)}}
+@media (max-width:640px){
+  .chat-popup{right:14px;bottom:14px}
+  .chat-popup .chat-window[data-assistant]{position:fixed;inset:0;width:auto;height:auto;border:0;border-radius:0}
+  .chat-window:not([data-assistant]){width:min(392px,calc(100vw - 28px))}
+  .chat-popup.is-open .chat-window[data-assistant]+.chat-launcher{display:none}
+}
+@media print{.chat-popup{display:none}}

@@ -4,6 +4,15 @@ const { formatClinicDateTime, clinicDateParts } = require('../domain/clinic-time
 const { wantsJson } = require('./routes');
 const { fileUrl } = require('./public-files');
 
+// Where the chat button at the bottom right appears: "chat" for a patient, "start" on the front page
+// for somebody who can try the demo, and nowhere else.
+function chatMode(view) {
+  if (view.useAssistant || view.useLab || view.useOutage || view.useInvestigation || view.useStatus) return null;
+  const isPatient = view.currentUser?.role === 'patient' && Boolean(view.csrfToken) && Boolean(view.chatTyping);
+  if (isPatient && (!view.demo || view.isDemoCopy)) return 'chat';
+  return view.useHome && view.demoOffered ? 'start' : null;
+}
+
 function setUpPages(app, config) {
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxyHops);
@@ -13,6 +22,7 @@ function setUpPages(app, config) {
   app.set('view cache', ['production', 'demo'].includes(config.nodeEnv));
   app.locals.appName = 'Health Centre';
   app.locals.fileUrl = fileUrl;
+  app.locals.chatMode = chatMode;
   app.locals.labEnabled = config.labEnabled;
   app.locals.statusPageEnabled = config.statusPageEnabled;
   app.locals.clinicTimeZone = config.clinicTimeZone;
