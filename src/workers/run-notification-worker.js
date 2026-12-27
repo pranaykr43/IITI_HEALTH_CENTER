@@ -4,6 +4,8 @@ const { openDatabase } = require('../db');
 const { loadConfig } = require('../config');
 const { createAppointmentService } = require('../services/appointment-service');
 const { createConsoleNotificationAdapter } = require('../notifications/console-adapter');
+const { createInboxService } = require('../services/inbox-service');
+const { createEventBus } = require('../events/bus');
 const { createNotificationWorker } = require('./notification-worker');
 
 function positiveIntegerFromEnv(name, fallback) {
@@ -32,12 +34,20 @@ function main() {
   const db = openDatabase(dbPath);
   const appointments = createAppointmentService(db);
   const logger = pino({ level: config.logLevel, redact: { paths: ['req.headers.authorization', 'req.headers.cookie', 'req.headers.x-csrf-token', 'password', 'token', 'resetUrl'], censor: '[REDACTED]' } });
-  const adapter = createConsoleNotificationAdapter({
+  const log = createConsoleNotificationAdapter({
     write: (line) => logger.info({ component: 'notification-adapter' }, line),
+  });
+  const inbox = createInboxService(db);
+  const bus = createEventBus({ ...config, logger });
+  // Two jobs in one program: hand events from the outbox to the bus, and turn what arrives into messages.
+  bus.start(async (event) => {
+    inbox.record(event);
+    await log.deliver(event);
   });
   const worker = createNotificationWorker({
     appointments,
-    adapter,
+    adapter: bus,
+    ready: bus.ready,
     logger,
     pollIntervalMs: positiveIntegerFromEnv('NOTIFICATION_POLL_INTERVAL_MS', 1_000),
     processOptions,
@@ -50,6 +60,7 @@ function main() {
     logger.info({ signal }, 'notification worker shutting down');
     try {
       await worker.stop();
+      await bus.stop();
     } finally {
       db.close();
     }
@@ -57,7 +68,7 @@ function main() {
 
   process.once('SIGINT', () => { shutdown('SIGINT').catch((error) => { logger.error({ err: error }, 'worker shutdown failed'); process.exitCode = 1; }); });
   process.once('SIGTERM', () => { shutdown('SIGTERM').catch((error) => { logger.error({ err: error }, 'worker shutdown failed'); process.exitCode = 1; }); });
-  logger.info({ database: dbPath }, 'notification worker started with local console adapter');
+  logger.info({ database: dbPath, eventBus: bus.name }, 'notification worker started');
   worker.start().catch((error) => {
     logger.error({ err: error }, 'notification worker stopped unexpectedly');
     process.exitCode = 1;

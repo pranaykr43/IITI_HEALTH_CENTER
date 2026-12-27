@@ -19,7 +19,14 @@
     <div><dt>Retrying</dt><dd><%= outboxMetrics.failed %></dd></div>
     <div class="<%= outboxMetrics.dead ? 'is-alert' : '' %>"><dt>Failed for good</dt><dd><%= outboxMetrics.dead %></dd></div>
   </dl>
-  <p class="section-note">Oldest waiting: <%= outboxMetrics.oldestPendingAt ? `${outboxMetrics.oldestPendingAgeSeconds} seconds` : 'nothing waiting' %>. Worker last seen: <%= outboxMetrics.workerLastSeenAt ? `${formatDateTime(outboxMetrics.workerLastSeenAt)} (${workerAge}s ago, ${outboxMetrics.workerName})` : 'not yet' %>. Delivery currently goes to the local console adapter, not email.</p>
+  <%
+    const roads = {
+      direct: 'The worker puts each message straight behind the bell of the people it is for.',
+      redis: 'Events travel through Redis to the worker, which puts a message behind the bell of the people they are for. While Redis is away, events wait here.',
+      kafka: 'Events travel through Kafka to the worker, which puts a message behind the bell of the people they are for. While Kafka is away, events wait here.',
+    };
+  %>
+  <p class="section-note">Oldest waiting: <%= outboxMetrics.oldestPendingAt ? `${outboxMetrics.oldestPendingAgeSeconds} seconds` : 'nothing waiting' %>. Worker last seen: <%= outboxMetrics.workerLastSeenAt ? `${formatDateTime(outboxMetrics.workerLastSeenAt)} (${workerAge}s ago, ${outboxMetrics.workerName})` : 'not yet' %>. <%= roads[eventBus] %> Nothing is sent by email.</p>
 
   <section class="panel" aria-labelledby="events-title">
     <h2 id="events-title">Latest events</h2>

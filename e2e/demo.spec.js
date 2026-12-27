@@ -38,6 +38,16 @@ test('one click opens a private copy, and a visit can be followed through every 
   await expect(page.locator('.slip.is-followed')).toContainText('Paracetamol 500 mg as needed');
   expect(await serious(page)).toEqual([]);
 
+  // Every step also put a message behind the patient's bell.
+  await expect(page.locator('[data-bell-count]')).toBeVisible();
+  await page.getByRole('link', { name: /^Your notifications, \d+ new$/ }).click();
+  await expect(page.getByRole('heading', { name: 'Your visit is recorded' }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your appointment is booked' }).first()).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Mark all as read' }).click();
+  await expect(page.getByText('Nothing new.')).toBeVisible();
+  await expect(page.locator('[data-bell-count]')).toBeHidden();
+
   await page.getByRole('button', { name: 'Leave demo' }).click();
   await expect(page.getByRole('heading', { name: 'Try it now. No account needed.' })).toBeVisible();
 });

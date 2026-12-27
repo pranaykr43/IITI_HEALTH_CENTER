@@ -40,6 +40,10 @@ function loadConfig(overrides = {}) {
     // Runs a second app for a few minutes, so a real clinic leaves it off. It is part of the lab.
     practiceOutage: overrides.practiceOutage ?? parseBoolean(env.PRACTICE_OUTAGE, nodeEnv !== 'production', 'PRACTICE_OUTAGE'),
     alarmWebhookUrl: overrides.alarmWebhookUrl ?? env.ALARM_WEBHOOK_URL ?? null,
+    // How events travel from the outbox to the notification worker: direct, redis or kafka. See docs/events.md.
+    eventBus: overrides.eventBus ?? (env.EVENT_BUS || 'direct'),
+    redisUrl: overrides.redisUrl ?? (env.REDIS_URL || 'redis://127.0.0.1:6379'),
+    kafkaBrokers: overrides.kafkaBrokers ?? (env.KAFKA_BROKERS || '127.0.0.1:9092').split(',').map((broker) => broker.trim()).filter(Boolean),
     metricsToken: overrides.metricsToken ?? env.METRICS_TOKEN ?? null,
     mfaEncryptionKey: overrides.mfaEncryptionKey ?? env.MFA_ENCRYPTION_KEY ?? null,
     staffMfaRequired: overrides.staffMfaRequired ?? parseBoolean(env.STAFF_MFA_REQUIRED, nodeEnv === 'production', 'STAFF_MFA_REQUIRED'),
@@ -69,6 +73,9 @@ function loadConfig(overrides = {}) {
   if (config.metricsToken !== null && (typeof config.metricsToken !== 'string' || config.metricsToken.length < 32)) {
     throw new Error('METRICS_TOKEN must be at least 32 characters when configured');
   }
+  if (!['direct', 'redis', 'kafka'].includes(config.eventBus)) throw new Error('EVENT_BUS must be direct, redis, or kafka');
+  if (config.eventBus === 'redis' && !/^rediss?:\/\//.test(config.redisUrl)) throw new Error('REDIS_URL must start with redis:// or rediss://');
+  if (config.eventBus === 'kafka' && (!config.kafkaBrokers.length || config.kafkaBrokers.some((broker) => !/^[A-Za-z0-9.-]+:\d{1,5}$/.test(broker)))) throw new Error('KAFKA_BROKERS must be a list such as kafka-1:9092,kafka-2:9092');
   if (config.alarmWebhookUrl === '') config.alarmWebhookUrl = null;
   if (config.alarmWebhookUrl !== null) {
     let parsed;

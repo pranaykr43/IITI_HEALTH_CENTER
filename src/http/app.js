@@ -174,7 +174,7 @@ function createApp(options = {}) {
 
   addErrorPages(app);
 
-  return { app, db, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, demo, outage, close: () => { monitor.stop(); demo?.close(); outage?.close(); db.close(); } };
+  return { app, db, inbox: services.inbox, auth, accounts, passwordResets, googleOAuth, appointments, housekeeping, mfa, config, metrics, monitor, logger, demo, outage, close: () => { monitor.stop(); demo?.close(); outage?.close(); db.close(); } };
 }
 
 module.exports = { createApp };

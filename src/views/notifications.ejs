@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<body class="app">
+<%- include('partials/app-header', { activeNav: 'inbox' }) %>
+<main id="main" class="workspace">
+  <%- include('partials/flash') %>
+  <div class="workspace-heading">
+    <div>
+      <h1>Your notifications</h1>
+      <p class="lede"><%= unread ? `${unread} new message${unread === 1 ? '' : 's'}.` : 'Nothing new.' %></p>
+    </div>
+    <% if (unread) { %>
+      <form method="post" action="/notifications/read">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="button secondary" type="submit">Mark all as read</button>
+      </form>
+    <% } %>
+  </div>
+  <% if (!notifications.length) { %>
+    <div class="empty"><h2>No messages yet</h2><p>You get one here when something changes about an appointment.</p><a class="button primary" href="/dashboard">Go to your appointments</a></div>
+  <% } else { %>
+    <ul class="inbox"><% notifications.forEach((item) => { %>
+      <li class="<%= item.readAt ? '' : 'is-new' %>" data-notification="<%= item.eventType %>">
+        <span class="inbox-dot" aria-hidden="true"></span>
+        <h2><%= item.title %><% if (!item.readAt) { %><span class="sr-only"> (new)</span><% } %></h2>
+        <time datetime="<%= item.createdAt %>"><%= formatDateTime(item.createdAt) %></time>
+        <p><%= item.text %></p>
+      </li><% }) %>
+    </ul>
+  <% } %>
+</main>
+<%- include('partials/footer') %>
+</body>
+</html>

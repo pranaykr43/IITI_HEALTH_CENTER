@@ -12,6 +12,7 @@ services:
       TRUST_PROXY_HOPS: "1"
       DEMO_MODE: "true"
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set the HTTPS public base URL in .env}
+      EVENT_BUS: ${EVENT_BUS:-redis}
     expose: ["3000"]
     volumes:
       - health_data:/var/lib/health
@@ -36,18 +37,41 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       DEMO_MODE: "true"
       HEALTH_DB_PATH: /var/lib/health/data/health-centre.sqlite
+      EVENT_BUS: ${EVENT_BUS:-redis}
+      REDIS_URL: redis://redis:6379
+      KAFKA_BROKERS: ${KAFKA_BROKERS:-}
     volumes:
       - health_data:/var/lib/health
       - ${BACKUP_HOST_DIR:-/opt/health-centre/backups}:/var/lib/health/backups
     depends_on:
       web:
         condition: service_healthy
+      redis:
+        condition: service_started
     healthcheck:
       test: ["CMD", "node", "-e", "const D=require('better-sqlite3');const d=new D(process.env.HEALTH_DB_PATH,{readonly:true});const r=d.prepare('SELECT MAX(last_seen_at) AS t FROM notification_worker_heartbeats').get();d.close();process.exit(r.t&&Date.now()-Date.parse(r.t)<60000?0:1)"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  # Carries events to the worker. Only the other containers can reach it. It writes every event to
+  # disk before confirming it, and may use little memory because the server has 1 GB. See docs/events.md.
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always", "--save", "", "--maxmemory", "48mb", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    mem_limit: 96m
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "5" }
@@ -74,5 +98,6 @@ services:
 
 volumes:
   health_data:
+  redis_data:
   caddy_data:
   caddy_config:

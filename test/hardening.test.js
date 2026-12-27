@@ -203,7 +203,7 @@ test('housekeeping removes expired credentials and aged operational rows but kee
   insertEvent.run('recent-delivered', 'delivered', iso(-DAY_MS), iso(-DAY_MS), iso(-DAY_MS));
 
   const removed = createHousekeepingService(db, { now: () => nowMs }).run();
-  assert.deepEqual(removed, { sessions: 1, passwordResetTokens: 1, oauthTransactions: 0, mfaPendingLogins: 0, idempotencyKeys: 1, deliveredEvents: 1 });
+  assert.deepEqual(removed, { sessions: 1, passwordResetTokens: 1, oauthTransactions: 0, mfaPendingLogins: 0, idempotencyKeys: 1, deliveredEvents: 1, notifications: 0 });
   assert.deepEqual(db.prepare('SELECT id FROM sessions').all().map((row) => row.id), ['live']);
   assert.deepEqual(db.prepare('SELECT token_hash FROM password_reset_tokens').all().map((row) => row.token_hash), ['fresh']);
   assert.deepEqual(db.prepare('SELECT key FROM idempotency_keys').all().map((row) => row.key), ['recent']);

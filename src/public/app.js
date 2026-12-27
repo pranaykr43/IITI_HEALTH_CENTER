@@ -115,7 +115,28 @@
     });
   }
 
+  // Keeps the number on the bell up to date while the page stays open and visible.
+  function initBell() {
+    const bell = document.querySelector('[data-bell]');
+    if (!bell) return;
+    const count = bell.querySelector('[data-bell-count]');
+    const words = bell.querySelector('[data-bell-words]');
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const answer = await fetch('/api/notifications/unread', { headers: { accept: 'application/json' } });
+        if (answer.status === 401) clearInterval(timer);
+        if (!answer.ok) return;
+        const { unread } = await answer.json();
+        count.textContent = unread > 99 ? '99+' : String(unread);
+        count.hidden = unread === 0;
+        words.textContent = unread ? `, ${unread} new` : '';
+      } catch { /* The next try may work. */ }
+    }, 30_000);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    initBell();
     initPasswordToggles();
     initSubmitStates();
     initSlotPickers();

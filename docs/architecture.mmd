@@ -5,6 +5,8 @@ flowchart LR
   Service --> SQLite[(SQLite WAL)]
   SQLite --> Outbox[Transactional outbox]
   Outbox --> Worker[Retryable notification worker]
+  Worker <--> Carrier[Redis or Kafka]
+  Worker --> SQLite
   HTTP --> Ops[Admin queue operations + audited redrive]
   SQLite --> Backup[Online backup + staged restore]
   Ops --> SQLite

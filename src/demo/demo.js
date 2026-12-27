@@ -8,7 +8,7 @@ const { ROLES, describeDemo, landingPage } = require('./guide');
 const { setFlashCookie } = require('../http/flash');
 
 // Pages of the clinic itself. Everything else, such as the front page and the lab, stays the real site.
-const IN_THE_COPY = /^\/(dashboard|appointments|admin|doctor|account|api(?!\/auth\/))(\/|$)/;
+const IN_THE_COPY = /^\/(dashboard|appointments|notifications|admin|doctor|account|api(?!\/auth\/))(\/|$)/;
 const TOKEN = /^[0-9a-f]{64}$/;
 
 function createDemo({ config, logger, monitor, now = Date.now, startLimit = 20 }) {

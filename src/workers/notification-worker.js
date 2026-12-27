@@ -6,6 +6,8 @@ function createNotificationWorker({
   logger = console,
   pollIntervalMs = 1_000,
   processOptions = {},
+  // False while the adapter cannot be reached. Events then wait without using up their attempts.
+  ready = () => true,
 } = {}) {
   if (!appointments || typeof appointments.processOutboxOnce !== 'function') {
     throw new TypeError('appointments must provide processOutboxOnce(options)');
@@ -36,6 +38,11 @@ function createNotificationWorker({
   async function run() {
     while (!stopping) {
       try {
+        if (!ready()) {
+          appointments.recordWorkerHeartbeat(processOptions.workerName);
+          await waitForPoll();
+          continue;
+        }
         const result = await appointments.processOutboxOnce({ ...processOptions, adapter });
         if (!result) await waitForPoll();
       } catch (error) {

@@ -8,13 +8,14 @@ flowchart LR
   Caddy -->|private Docker network :3000| Web[Express web]
   Web -->|SQLite WAL| Data[(Persistent health_data volume)]
   Worker[Notification worker] -->|SQLite outbox| Data
+  Worker <-->|events| Redis[(Redis)]
   Web -. optional reset only .-> Resend[Resend API]
   Web --> Ready[/readyz]
 ```
 
-Compose exposes only Caddy on ports 80 and 443. Express and the worker have no host port. Caddy forwards one trusted proxy hop; Express accepts one hop for secure cookies and client address handling. The separate worker waits until the web service reports `/readyz`, then opens the same SQLite file in the named persistent volume. The app applies database migrations during startup.
+Compose exposes only Caddy on ports 80 and 443. Express, the worker and Redis have no host port. Caddy forwards one trusted proxy hop; Express accepts one hop for secure cookies and client address handling. The separate worker waits until the web service reports `/readyz`, then opens the same SQLite file in the named persistent volume. The app applies database migrations during startup.
 
-The worker uses the local console adapter for appointment outbox events. Those events include no email delivery of symptoms, phone, age, prescriptions, or visit notes. Optional Resend is used only for password reset links, with bounded retries. Its adapter logs neither recipient nor link. If no sender is configured, the reset page says no email was sent.
+The worker sends appointment events through Redis and turns them into messages in the app, see [events.md](events.md). Those events include no email delivery of symptoms, phone, age, prescriptions, or visit notes. Optional Resend is used only for password reset links, with bounded retries. Its adapter logs neither recipient nor link. If no sender is configured, the reset page says no email was sent.
 
 The runtime image is Node 24 Bookworm, builds native SQLite dependencies for ARM64, runs as the unprivileged `node` user, and contains only the application source and runtime scripts. The build context excludes local data, legacy files, tests, reports, environment files, and Git history. SQLite data and Caddy certificates use Docker volumes. Daily database backups are timestamped and checked for SQLite integrity and schema version before being retained.
 

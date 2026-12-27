@@ -72,8 +72,10 @@ function mapAppointment(row) {
 
 // Outbox events are retained and handed to delivery adapters, so they carry only the
 // identifiers and scheduling facts a notifier needs, never symptoms or prescriptions.
-function notificationPayload(appointment) {
+// The actor is included so that nobody is notified about something they did themselves.
+function notificationPayload(appointment, actorId = null) {
   return {
+    actorId,
     appointmentId: appointment.id,
     patientId: appointment.patientId,
     doctorId: appointment.doctorId,
@@ -119,7 +121,7 @@ function createAppointmentService(db, { clinicTimeZone = 'Asia/Kolkata', slotMin
     db.prepare(`
       INSERT INTO outbox_events (event_id, event_type, aggregate_id, payload_json, available_at, created_at)
       VALUES (?, 'appointment.requested', ?, ?, ?, ?)
-    `).run(crypto.randomUUID(), id, JSON.stringify(notificationPayload(appointment)), createdAt, createdAt);
+    `).run(crypto.randomUUID(), id, JSON.stringify(notificationPayload(appointment, actor.id)), createdAt, createdAt);
     db.prepare(`
       INSERT INTO audit_log (actor_user_id, action, aggregate_type, aggregate_id, metadata_json, created_at)
       VALUES (?, 'appointment.requested', 'appointment', ?, ?, ?)
@@ -168,7 +170,7 @@ function createAppointmentService(db, { clinicTimeZone = 'Asia/Kolkata', slotMin
     db.prepare(`
       INSERT INTO outbox_events (event_id, event_type, aggregate_id, payload_json, available_at, created_at)
       VALUES (?, 'appointment.confirmed', ?, ?, ?, ?)
-    `).run(crypto.randomUUID(), appointmentId, JSON.stringify(notificationPayload(appointment)), createdAt, createdAt);
+    `).run(crypto.randomUUID(), appointmentId, JSON.stringify(notificationPayload(appointment, actor.id)), createdAt, createdAt);
     db.prepare(`
       INSERT INTO audit_log (actor_user_id, action, aggregate_type, aggregate_id, metadata_json, created_at)
       VALUES (?, 'appointment.confirmed', 'appointment', ?, ?, ?)
@@ -197,7 +199,7 @@ function createAppointmentService(db, { clinicTimeZone = 'Asia/Kolkata', slotMin
     db.prepare(`
       INSERT INTO outbox_events (event_id, event_type, aggregate_id, payload_json, available_at, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
-    `).run(crypto.randomUUID(), `appointment.${nextStatus}`, appointmentId, JSON.stringify(notificationPayload(updated)), createdAt, createdAt);
+    `).run(crypto.randomUUID(), `appointment.${nextStatus}`, appointmentId, JSON.stringify(notificationPayload(updated, actor.id)), createdAt, createdAt);
     db.prepare(`
       INSERT INTO audit_log (actor_user_id, action, aggregate_type, aggregate_id, metadata_json, created_at)
       VALUES (?, ?, 'appointment', ?, '{}', ?)
@@ -222,7 +224,7 @@ function createAppointmentService(db, { clinicTimeZone = 'Asia/Kolkata', slotMin
     db.prepare(`
       INSERT INTO outbox_events (event_id, event_type, aggregate_id, payload_json, available_at, created_at)
       VALUES (?, 'appointment.completed', ?, ?, ?, ?)
-    `).run(crypto.randomUUID(), appointmentId, JSON.stringify(notificationPayload(updated)), createdAt, createdAt);
+    `).run(crypto.randomUUID(), appointmentId, JSON.stringify(notificationPayload(updated, actor.id)), createdAt, createdAt);
     db.prepare(`
       INSERT INTO audit_log (actor_user_id, action, aggregate_type, aggregate_id, metadata_json, created_at)
       VALUES (?, 'appointment.completed', 'appointment', ?, '{}', ?)
@@ -395,6 +397,7 @@ function createAppointmentService(db, { clinicTimeZone = 'Asia/Kolkata', slotMin
           eventType: candidate.event_type,
           aggregateId: candidate.aggregate_id,
           payload: JSON.parse(candidate.payload_json),
+          occurredAt: candidate.created_at,
           attempt: candidate.attempts + 1,
         },
       };

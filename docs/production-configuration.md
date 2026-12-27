@@ -12,6 +12,8 @@ Required values:
 
 Notification worker controls are optional. The defaults are a 1-second poll, 30-second claim lease, 5 attempts, 1-second retry base, and 60-second retry cap. `NOTIFICATION_MAX_ATTEMPTS` is hard-limited to 1–10; the exponential delay is capped by `NOTIFICATION_RETRY_MAX_MS`.
 
+`EVENT_BUS` is `redis` in Compose. With `kafka`, also set `KAFKA_BROKERS`, such as `kafka-1:9092,kafka-2:9092`. `REDIS_URL` is set by Compose. See [events.md](events.md).
+
 Production startup fails closed if secure cookies, the one-hop proxy, the HTTPS origin, or the demonstration flag is absent. Express does not publish its port to the host. Do not set a larger trust proxy hop count.
 
 Optional integrations:

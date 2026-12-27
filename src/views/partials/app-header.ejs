@@ -28,6 +28,12 @@
       <% items.forEach((item) => { %><a href="<%= item.href %>"<% if (item.key === current) { %> aria-current="page"<% } %>><%= item.label %><% if (item.key === 'security' && !currentUser.mfaEnabled) { %><span class="nav-dot" title="Two-factor authentication is off"><span class="sr-only"> (two-factor authentication off)</span></span><% } %></a><% }) %>
     </nav>
     <div class="account-menu">
+      <% const unread = unreadCount(); %>
+      <a class="bell" href="/notifications"<% if (current === 'inbox') { %> aria-current="page"<% } %><% if (!inDemo) { %> data-bell<% } %>>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0-6 6v4l-1.6 2.7A.9.9 0 0 0 5.2 17h13.6a.9.9 0 0 0 .8-1.3L18 13V9a6 6 0 0 0-6-6Zm-2.4 16a2.5 2.5 0 0 0 4.8 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="sr-only">Your notifications<span data-bell-words><%= unread ? `, ${unread} new` : '' %></span></span>
+        <span class="bell-count" aria-hidden="true" data-bell-count<%= unread ? '' : ' hidden' %>><%= unread > 99 ? '99+' : unread %></span>
+      </a>
       <span class="user-chip"><span class="user-name"><%= currentUser.name %></span><span class="user-role"><%= roleName %></span></span>
       <% if (!inDemo) { %><form method="post" action="/auth/logout">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
