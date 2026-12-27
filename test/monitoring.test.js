@@ -219,14 +219,16 @@ test('unknown addresses, floods and health checks cannot make the app look healt
 
 test('a visitor who gives up waiting still counts as a slow page', async () => {
   const system = createSystem();
-  system.app.get('/never', () => {});
+  const visitor = new AbortController();
+  // Counted from the arrival: on a busy computer the request can reach the app late.
+  system.app.get('/never', () => { setTimeout(() => visitor.abort(), 600); });
   // The new route is after the "not found" handler, so move it to the front of the router.
   const { stack } = system.app._router;
   stack.splice(stack.findIndex((layer) => layer.name === 'router'), 0, stack.pop());
   const server = http.createServer(system.app).listen(0);
   cleanups.push(() => server.close());
   await new Promise((resolve) => { server.once('listening', resolve); });
-  await assert.rejects(fetch(`http://127.0.0.1:${server.address().port}/never`, { signal: AbortSignal.timeout(600) }));
+  await assert.rejects(fetch(`http://127.0.0.1:${server.address().port}/never`, { signal: visitor.signal }));
   const page = await until(() => system.monitor.report().hour.pages.find((entry) => entry.route === 'GET /never'));
   assert.equal(page.slow, 1);
   assert.equal(page.failed, 0);

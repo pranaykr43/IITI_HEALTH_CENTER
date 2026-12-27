@@ -9,4 +9,5 @@ process.on('message', (message) => {
   if (message.text === 'tool') return process.send({ type: 'tool', id: message.id, call: 1, name: 'anything', args: {} });
   return process.send({ type: 'answer', id: message.id, text: `heard ${message.text}` });
 });
-process.send({ type: 'ready' });
+// "npm test" also starts this file by itself, without a parent to talk to. Then there is nothing to do.
+if (process.send) process.send({ type: 'ready' });
