@@ -59,6 +59,24 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Real Redis and Kafka, switched off in the middle.
+  carriers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        carrier: [redis, kafka]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - name: No message is lost while ${{ matrix.carrier }} is off
+        run: npm run carrier -- ${{ matrix.carrier }}
+
   update-and-undo:
     runs-on: ubuntu-latest
     strategy:

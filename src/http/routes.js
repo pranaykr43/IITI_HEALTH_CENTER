@@ -92,7 +92,7 @@ function emailKey(req) {
   return String(req.body?.email || '').trim().toLowerCase().slice(0, 320);
 }
 
-function createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, metrics, config, options = {} }) {
+function createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, inbox, metrics, config, options = {} }) {
   const router = express.Router();
   // A demo copy sits behind the limit of the whole site and has no sign-in to protect.
   const rateLimit = options.limits === false ? () => (req, res, next) => next() : expressRateLimit;
@@ -203,6 +203,8 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
     res.locals.currentUser = req.session ? req.session.user : null;
     res.locals.csrfToken = req.session ? req.session.csrfToken : '';
     res.locals.requestId = req.id;
+    // Asked only by pages that show the bell.
+    res.locals.unreadCount = () => (req.session ? inbox.unreadCount(req.session.user.id) : 0);
     res.locals.flash = { message: null, error: null };
     const raw = req.cookies?.[FLASH_COOKIE];
     if (raw) {
@@ -526,12 +528,30 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
     return renderOrJson(req, res, 'dashboard', model);
   });
 
+  router.get('/notifications', requireAuth, (req, res) => {
+    const userId = req.session.user.id;
+    return renderOrJson(req, res, 'notifications', {
+      title: 'Your notifications', unread: inbox.unreadCount(userId), notifications: inbox.list(userId),
+      ...(wantsJson(req) ? {} : { message: res.locals.flash.message, errorMessage: res.locals.flash.error }),
+    });
+  });
+  router.post('/notifications/read', requireAuth, requireCsrf, (req, res) => {
+    const read = inbox.markAllRead(req.session.user.id);
+    if (wantsJson(req)) return res.json({ read });
+    return res.redirect('/notifications');
+  });
+  // The bell asks this every half minute, so it says no more than a number.
+  router.get('/api/notifications/unread', requireAuth, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    return res.json({ unread: inbox.unreadCount(req.session.user.id) });
+  });
+
   router.get('/admin/accounts', requireRole('admin'), (req, res) => res.render('admin-accounts', {
     title: 'Accounts', accounts: accounts.listAccounts(),
     message: res.locals.flash.message, errorMessage: res.locals.flash.error,
   }));
   router.get('/admin/notifications', requireRole('admin'), (req, res) => res.render('admin-notifications', {
-    title: 'Notifications',
+    title: 'Notifications', eventBus: config.eventBus,
     outbox: appointments.listOutbox(),
     outboxMetrics: appointments.getOutboxMetrics(),
     notificationActivity: appointments.listRecentNotificationActivity(),

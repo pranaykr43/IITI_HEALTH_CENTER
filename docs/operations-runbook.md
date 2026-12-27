@@ -6,7 +6,7 @@
 
 ## Worker
 
-`docker compose ps worker` must report healthy. Its heartbeat is stored in the shared SQLite database. The worker polls the transactional outbox, claims events under leases, retries with bounded exponential delay, marks exhausted items terminal, and fences stale claims with tokens. On restart, expired leases become claimable. Appointment notification output uses a local console adapter. Password reset email, if enabled, is handled by the web process and Resend; this does not change appointment event delivery.
+`docker compose ps worker` must report healthy. Its heartbeat is stored in the shared SQLite database. The worker polls the transactional outbox, claims events under leases, retries with bounded exponential delay, marks exhausted items terminal, and fences stale claims with tokens. On restart, expired leases become claimable. Events travel through Redis and become messages in the app, see [events.md](events.md). If Redis is off they wait in the outbox; `docker compose up -d redis` starts it again and they go out by themselves. Password reset email, if enabled, is handled by the web process and Resend; this does not change appointment event delivery.
 
 If worker health fails, inspect only the last few lines of worker logs, check volume free space, ensure web readiness is healthy, then `docker compose restart worker`. A worker restart is safe: unfinished claims recover after lease expiry. Do not edit SQLite rows manually. Use the admin redrive workflow with an audit reason for terminal events where appropriate.
 

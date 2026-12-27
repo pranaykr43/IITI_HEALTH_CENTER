@@ -31,7 +31,7 @@ Run notifications as a separate process against the same SQLite file:
 npm run worker:notifications
 ```
 
-The default appointment adapter writes a local console summary; it does not send email. Keep the worker supervised and point it at the same `HEALTH_DB_PATH` as the web process. The production Compose setup starts a separate worker after the web service is healthy, shares a persistent SQLite volume, and exposes only Caddy on ports 80/443.
+The worker writes messages behind the bell in the app and logs a summary; it does not send email. `EVENT_BUS` chooses whether events travel directly, through Redis or through Kafka, see [events.md](events.md). Keep the worker supervised and point it at the same `HEALTH_DB_PATH` as the web process. The production Compose setup starts a separate worker after the web service is healthy, shares a persistent SQLite volume, and exposes only Caddy on ports 80/443.
 
 ## Browser regression suite
 

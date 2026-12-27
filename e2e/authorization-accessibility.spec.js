@@ -51,7 +51,7 @@ test('doctor sees only assigned appointments and cannot complete another doctorâ
 });
 
 test('home, login, patient, admin, and doctor pages have no serious axe violations', async ({ browser }) => {
-  // Thirteen pages and six sign-ins: give slower CI browsers room.
+  // Fourteen pages and six sign-ins: give slower CI browsers room.
   test.slow();
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -69,6 +69,7 @@ test('home, login, patient, admin, and doctor pages have no serious axe violatio
     { url: '/admin/audit', role: 'admin' },
     { url: '/dashboard', role: 'doctor' },
     { url: '/appointments/new', role: 'patient' },
+    { url: '/notifications', role: 'patient' },
   ];
   for (const entry of pages) {
     if (entry.role) await signIn(page, entry.role);

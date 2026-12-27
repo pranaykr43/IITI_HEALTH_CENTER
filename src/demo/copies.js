@@ -25,7 +25,7 @@ function createCopy({ config: siteConfig, logger, monitor, now }) {
     // Nobody signs in to a copy with a password, so it is random and its hash can be a quick one.
     // Fourteen accounts with the usual slow hash would hold up the whole site for seconds.
     demoPassword: crypto.randomBytes(24).toString('base64url'), passwordCost: 4,
-    staffMfaRequired: false, demoProtectedEmails: Object.values(NAMES).map(([email]) => email),
+    eventBus: 'direct', staffMfaRequired: false, demoProtectedEmails: Object.values(NAMES).map(([email]) => email),
     googleClientId: null, googleClientSecret: null, resendApiKey: null, emailFrom: null, emailEnabled: false,
   };
   const db = openDatabase(':memory:');
@@ -76,8 +76,8 @@ function createCopy({ config: siteConfig, logger, monitor, now }) {
 
   // Does the work of the separate worker program, so messages in the copy go out too.
   async function sendMessages() {
-    const nothing = { deliver: async () => {} };
-    for (let sent = 0; sent < 20; sent += 1) if (!await services.appointments.processOutboxOnce({ adapter: nothing, workerName: 'demo' })) return;
+    const straightToTheBell = { deliver: async (event) => { services.inbox.record(event); } };
+    for (let sent = 0; sent < 20; sent += 1) if (!await services.appointments.processOutboxOnce({ adapter: straightToTheBell, workerName: 'demo' })) return;
   }
 
   const app = express();

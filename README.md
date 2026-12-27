@@ -60,7 +60,7 @@ A few design decisions do most of the work:
 - **No double booking.** Appointments use fixed 15-minute slots inside each doctor's working hours. A unique index on `(doctor, time)` means two confirmed visits can't overlap, even if two administrators book at the same moment.
 - **Clinic time everywhere.** Times entered in the browser are read as IST, whatever time zone the server runs in, and shown back in IST.
 - **Nothing is lost or duplicated.** Creating or changing an appointment writes the change, an audit record and a notification event in one database transaction. Retrying a booking request with the same key returns the original appointment instead of creating a second one.
-- **Notifications run in a separate worker.** The worker picks up notification events, retries failures with increasing delays, and parks events that keep failing so an administrator can re-send them. Right now it logs to the console; there's no email provider connected.
+- **Notifications run in a separate worker.** The worker picks up notification events, retries failures with increasing delays, and parks events that keep failing so an administrator can re-send them. Events travel through Redis on the live server, or through Kafka with one setting changed, and end up behind the bell of the right people. GitHub's tests [switch Redis and Kafka off in the middle](docs/events.md) to check that no message is lost. Nothing is sent by email.
 - **Security.**
   - Passwords are hashed with bcrypt, and sessions are stored only as hashes.
   - Every form has a CSRF token, and repeated failed sign-ins are throttled.
@@ -116,6 +116,7 @@ Use `--mode production` for a private setup with no demo accounts. Updates go th
 |---|---|
 | `npm start` / `npm run dev` | Start the web server (`dev` restarts on file changes) |
 | `npm run worker:notifications` | Start the notification worker |
+| `npm run carrier -- redis` (or `kafka`) | Check that no message is lost when it is switched off (needs Docker) |
 | `npm run seed` / `npm run seed:showcase` | Add demo accounts / demo accounts plus sample data (not allowed in production) |
 | `npm run admin:create` | Create the first administrator on a production server (interactive) |
 | `npm run db:backup -- <file>` | Take a checked, consistent backup of the database |
@@ -133,6 +134,7 @@ src/
   db/            schema and migrations
   views/         EJS pages and partials
   public/        CSS, browser script, fonts
+  events/        carries events to the worker: directly, or through Redis or Kafka
   workers/       notification worker
 lab/             the repair lab: bugs, live checks, recorded AI runs, the practice outage
 test/            unit and integration tests

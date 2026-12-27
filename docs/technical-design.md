@@ -60,7 +60,7 @@ The original problem is not a missing JavaScript framework. Server-rendered HTML
 
 ### At-least-once notifications instead of exactly-once email
 
-The database transaction guarantees durable business state plus one outbox event. Delivery can be retried and may happen more than once, including after an adapter succeeds but the worker crashes before the acknowledgement commits. Exactly-once external email is not claimed because SMTP does not provide that guarantee; a provider integration should use a provider idempotency key or deduplicate by event ID. The built-in console adapter does not send real email.
+The database transaction guarantees durable business state plus one outbox event. Delivery can be retried and may happen more than once, including after an adapter succeeds but the worker crashes before the acknowledgement commits. Exactly-once external email is not claimed because SMTP does not provide that guarantee; a provider integration should use a provider idempotency key or deduplicate by event ID. Messages behind the bell are deduplicated by event ID and person. No email is sent. See [events.md](events.md).
 
 ## Acceptance criteria
 
@@ -69,5 +69,5 @@ The database transaction guarantees durable business state plus one outbox event
 - Patient login, appointment creation, patient listing, admin scheduling, doctor completion, and logout work through the browser.
 - Automated tests cover validation, authentication, ownership, idempotency, duplicate-slot rejection, state transitions, and outbox behavior.
 - `npm run demo` demonstrates a retry-safe appointment and a rejected double booking.
-- `npm run worker:notifications` runs a separately supervised worker with a local console adapter by default.
+- `npm run worker:notifications` runs a separately supervised worker that turns events into messages in the app.
 - `npm run benchmark` writes raw JSON with p50/p95/p99 latency and resource metadata; no benchmark number is documented unless the script actually produced it.

@@ -9,8 +9,9 @@ function createHousekeepingService(db, {
   idempotencyRetentionMs = 7 * DAY_MS,
   deliveredEventRetentionMs = 30 * DAY_MS,
   consumedTokenRetentionMs = DAY_MS,
+  notificationRetentionMs = 90 * DAY_MS,
 } = {}) {
-  for (const [name, value] of Object.entries({ idempotencyRetentionMs, deliveredEventRetentionMs, consumedTokenRetentionMs })) {
+  for (const [name, value] of Object.entries({ idempotencyRetentionMs, deliveredEventRetentionMs, consumedTokenRetentionMs, notificationRetentionMs })) {
     if (!Number.isInteger(value) || value < 60_000) throw new TypeError(`${name} must be an integer of at least one minute`);
   }
 
@@ -29,6 +30,8 @@ function createHousekeepingService(db, {
         .run(new Date(nowMs - idempotencyRetentionMs).toISOString()).changes,
       deliveredEvents: db.prepare("DELETE FROM outbox_events WHERE status = 'delivered' AND delivered_at <= ?")
         .run(new Date(nowMs - deliveredEventRetentionMs).toISOString()).changes,
+      notifications: db.prepare('DELETE FROM notifications WHERE created_at <= ?')
+        .run(new Date(nowMs - notificationRetentionMs).toISOString()).changes,
     };
   }).immediate;
 
