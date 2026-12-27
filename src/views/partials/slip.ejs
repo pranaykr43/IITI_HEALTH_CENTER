@@ -13,6 +13,7 @@
   const followed = typeof demo !== 'undefined' && demo && demo.visitId === item.id;
   const example = followed ? { test: 'Throat swab', medicine: 'Paracetamol 500 mg as needed', advice: 'Warm fluids and rest for two days' } : {};
   const closed = ['cancelled', 'rejected'].includes(item.status);
+  const wish = typeof wishes !== 'undefined' && wishes ? wishes.get(item.id) : null;
 %>
 <article class="slip slip-<%= item.status %><%= followed ? ' is-followed' : '' %>" data-appointment-id="<%= item.id %>" aria-labelledby="slip-<%= item.id %>">
   <div class="slip-body">
@@ -57,6 +58,7 @@
       </section>
     <% } %>
 
+    <% if (wish && viewer !== 'doctor') { %><%- include('time-wish', { item, wish }) %><% } %>
     <% if (viewer === 'admin' && item.status === 'requested') { %>
       <form method="post" action="/admin/appointments/<%= item.id %>/schedule" class="schedule-form" data-schedule-form>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">

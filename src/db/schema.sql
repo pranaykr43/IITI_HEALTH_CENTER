@@ -109,6 +109,16 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
 
+-- The time a patient would like. At most one for each visit; an administrator accepts or declines it.
+-- Adding the table needs no migration, and older versions ignore it.
+CREATE TABLE IF NOT EXISTS time_requests (
+  appointment_id TEXT PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('book', 'move')),
+  doctor_id INTEGER NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
+  wanted_for TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 -- What people see behind the bell. The unique rule makes an event that arrives twice harmless.
 -- Adding the table needs no migration, and older versions ignore it.
 CREATE TABLE IF NOT EXISTS notifications (

@@ -3,9 +3,10 @@ const express = require('express');
 const expressRateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const QRCode = require('qrcode');
-const { clinicDateParts } = require('../domain/clinic-time');
+const { clinicDateParts, formatClinicDateTime } = require('../domain/clinic-time');
 const { sessionDigest } = require('../services/auth-service');
 const { DEMO_COOKIE } = require('../demo/cookie');
+const { addAssistantRoutes } = require('./assistant-routes');
 const { FLASH_COOKIE, FLASH_MAX_LENGTH, setFlashCookie } = require('./flash');
 const {
   AppError,
@@ -92,7 +93,7 @@ function emailKey(req) {
   return String(req.body?.email || '').trim().toLowerCase().slice(0, 320);
 }
 
-function createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, inbox, metrics, config, options = {} }) {
+function createRouter({ auth, appointments, accounts, passwordResets, googleOAuth, mfa, insights, audit, inbox, timeRequests, receptionist, metrics, config, options = {} }) {
   const router = express.Router();
   // A demo copy sits behind the limit of the whole site and has no sign-in to protect.
   const rateLimit = options.limits === false ? () => (req, res, next) => next() : expressRateLimit;
@@ -497,7 +498,7 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
       if (user.role === 'patient') {
         const all = appointments.listForActor(user);
         return res.render('dashboard-patient', {
-          title: 'Your appointments', ...flash,
+          title: 'Your appointments', ...flash, wishes: timeRequests.all(user.id),
           active: all.filter((item) => ['requested', 'confirmed'].includes(item.status)),
           history: all.filter((item) => !['requested', 'confirmed'].includes(item.status)),
         });
@@ -505,8 +506,10 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
       if (user.role === 'doctor') {
         return res.render('dashboard-doctor', { title: 'Your schedule', ...flash, agenda: insights.doctorAgenda(user.doctorId) });
       }
+      const wishes = timeRequests.all();
       return res.render('dashboard-admin', {
-        title: 'Scheduling desk', ...flash,
+        title: 'Scheduling desk', ...flash, wishes,
+        moves: appointments.listForActor(user).filter((item) => wishes.get(item.id)?.kind === 'move'),
         overview: insights.adminOverview(),
         slotBoard: insights.slotBoard(),
         doctors: appointments.listDoctors(),
@@ -683,6 +686,8 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
     }
   });
 
+  addAssistantRoutes(router, { receptionist, requireRole, requireCsrf });
+
   router.get('/appointments/new', requireRole('patient'), (req, res) => res.render('appointment-new', {
     title: 'Book appointment',
     idempotencyKey: crypto.randomUUID(),
@@ -727,6 +732,20 @@ function createRouter({ auth, appointments, accounts, passwordResets, googleOAut
 
   router.post('/admin/appointments/:id/schedule', requireRole('admin'), requireCsrf, scheduleHandler);
   router.post('/api/admin/appointments/:id/schedule', requireRole('admin'), requireCsrf, scheduleHandler);
+
+  const answerWish = (answer, text) => (req, res, next) => {
+    try {
+      const appointment = answer(req.session.user, req.params.id, String(req.body.wantedFor || ''));
+      if (wantsJson(req)) return res.status(200).json({ appointment });
+      return redirectWithFlash(res, '/dashboard', 'message', text(appointment));
+    } catch (error) {
+      return dashboardErrorOr(req, res, next, error);
+    }
+  };
+  router.post('/admin/appointments/:id/accept-time', requireRole('admin'), requireCsrf,
+    answerWish(timeRequests.accept, (visit) => `Accepted. The visit is on ${formatClinicDateTime(visit.scheduledFor, config.clinicTimeZone)}.`));
+  router.post('/admin/appointments/:id/decline-move', requireRole('admin'), requireCsrf,
+    answerWish(timeRequests.declineMove, () => 'The visit stays at its old time, and the patient gets a message.'));
 
   const cancelHandler = (req, res, next) => {
     try {

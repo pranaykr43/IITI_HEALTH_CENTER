@@ -1,0 +1,18 @@
+<%# The time a patient would like. Needs: item (the visit), wish. %>
+<div class="time-wish" data-time-wish="<%= wish.kind %>">
+  <% if (currentUser.role === 'admin') { %>
+    <p><strong><%= wish.kind === 'move' ? 'Wants to move to' : 'Would like' %> <%= formatDateTime(wish.wantedFor) %></strong><span><%= wish.kind === 'move' ? `${item.patientName}, now ${formatDateTime(item.scheduledFor)} with ${wish.doctorName}` : `with ${wish.doctorName}` %></span></p>
+    <div class="time-wish-actions">
+      <form method="post" action="/admin/appointments/<%= item.id %>/accept-time">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="wantedFor" value="<%= wish.wantedFor %>">
+        <button class="button primary" type="submit">Accept this time</button>
+      </form>
+      <% if (wish.kind === 'move') { %><form method="post" action="/admin/appointments/<%= item.id %>/decline-move">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="wantedFor" value="<%= wish.wantedFor %>">
+        <button class="button secondary" type="submit">Keep the old time</button>
+      </form><% } %>
+    </div>
+  <% } else { %>
+    <p><strong><%= wish.kind === 'move' ? 'You asked to move this visit to' : 'You asked for' %> <%= formatDateTime(wish.wantedFor) %></strong><span><%= wish.kind === 'move' ? 'The old time stays until an administrator accepts the new one.' : `With ${wish.doctorName}. An administrator still has to accept it.` %></span></p>
+  <% } %>
+</div>
